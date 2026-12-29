@@ -1,53 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb"><meta name="description" content="LinkedHub — conversations, people and communities in one place.">
-<title>LinkedHub</title>
-<style>
-:root{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--panel2:#f0f3f8;--text:#172033;--muted:#8791a5;--line:#e8ecf2;--accent:#3978ed;--accent2:#2865d9;--bubble:#eaf1ff;--shadow:0 12px 40px #17203312}
-[data-theme=dark]{color-scheme:dark;--bg:#111722;--panel:#192231;--panel2:#222e40;--text:#edf2fb;--muted:#98a5b9;--line:#2b3749;--accent:#6b9cff;--accent2:#4c83f1;--bubble:#263b5c;--shadow:0 12px 40px #0005}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer}.app{min-height:100dvh;display:flex;justify-content:center;padding:20px}.shell{width:min(1180px,100%);height:min(850px,calc(100dvh - 40px));min-height:560px;background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);display:grid;grid-template-columns:340px 1fr;overflow:hidden}.sidebar{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0}.brandbar{height:72px;padding:0 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#4e91ff,#735de8);display:grid;place-items:center;color:white;font-weight:800;font-size:19px}.brand{font-weight:800;font-size:19px;letter-spacing:-.5px}.brand span{color:var(--accent)}.iconbtn{width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:19px}.iconbtn:hover{background:var(--panel2);color:var(--text)}.brandbar .spacer{flex:1}.searchwrap{padding:14px 16px 8px}.search{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 14px;border-radius:13px;outline:none}.search:focus{border-color:var(--accent)}.tabs{display:flex;padding:5px 12px;gap:4px}.tab{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 4px;border-radius:10px;font-size:13px;font-weight:650}.tab.active{background:var(--bubble);color:var(--accent)}.list{overflow:auto;padding:6px 8px 14px}.chatrow{display:flex;gap:12px;align-items:center;padding:11px 10px;border-radius:15px;cursor:pointer}.chatrow:hover,.chatrow.active{background:var(--panel2)}.avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#c5dcff,#8eaff5);color:#204b91;font-weight:750;font-size:15px;position:relative}.avatar.purple{background:linear-gradient(145deg,#e6d7ff,#b9a0ed);color:#593b8e}.avatar.green{background:linear-gradient(145deg,#c9f0dc,#8bd1ae);color:#236344}.avatar.orange{background:linear-gradient(145deg,#ffe1c5,#f4b37d);color:#8c4c1e}.online{position:absolute;width:11px;height:11px;border:2px solid var(--panel);background:#35c786;border-radius:50%;right:0;bottom:1px}.chatmeta{flex:1;min-width:0}.chatline{display:flex;justify-content:space-between;gap:8px}.chatname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.time,.preview{font-size:12px;color:var(--muted)}.preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.unread{background:var(--accent);color:white;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700}.main{display:flex;flex-direction:column;min-width:0;background:var(--panel)}.welcome{flex:1;display:grid;place-items:center;text-align:center;padding:30px}.welcomeicon{width:82px;height:82px;border-radius:27px;background:var(--bubble);color:var(--accent);display:grid;place-items:center;font-size:36px;margin:0 auto 18px}.welcome h1{margin:0 0 8px;font-size:25px;letter-spacing:-.7px}.welcome p{color:var(--muted);max-width:350px;margin:0}.conversation{display:none;flex-direction:column;height:100%;min-height:0}.conversation.open{display:flex}.convhead{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}.convhead .chatname{font-size:15px}.convhead .preview{margin:0}.messages{flex:1;overflow:auto;padding:22px clamp(14px,5vw,58px);display:flex;flex-direction:column;gap:12px;background:linear-gradient(var(--panel),var(--bg))}.day{text-align:center;color:var(--muted);font-size:11px;margin:4px 0 8px}.msg{max-width:min(76%,480px);padding:10px 13px;border-radius:16px;background:var(--panel2);align-self:flex-start;box-shadow:0 2px 5px #00008}.msg.mine{align-self:flex-end;background:var(--bubble)}.msg small{display:block;text-align:right;color:var(--muted);font-size:10px;margin-top:4px}.composer{display:flex;align-items:center;gap:9px;padding:13px 16px;border-top:1px solid var(--line)}.composer input{flex:1;min-width:0;border:0;background:var(--panel2);color:var(--text);padding:13px 16px;border-radius:18px;outline:none}.send{width:44px;height:44px;border:0;border-radius:15px;background:var(--accent);color:white;font-size:18px}.mobilebar{display:none}.empty{padding:30px;text-align:center;color:var(--muted)}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--text);color:var(--panel);padding:10px 16px;border-radius:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){.app{padding:0}.shell{height:100dvh;min-height:0;border:0;border-radius:0;display:block;position:relative}.sidebar{height:100%;border:0}.main{display:none;position:absolute;inset:0}.main.mobileopen{display:flex}.brandbar{height:62px;padding:0 16px}.searchwrap{padding:12px 14px 6px}.list{padding-bottom:78px}.mobilebar{display:flex;position:absolute;bottom:0;left:0;right:0;height:68px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);justify-content:space-around;z-index:3}.navitem{border:0;background:transparent;color:var(--muted);font-size:11px;display:grid;gap:2px;justify-items:center;min-width:58px}.navitem b{font-size:20px;font-weight:500}.navitem.active{color:var(--accent)}.convhead{height:64px;padding:0 10px}.back{display:block!important}.messages{padding:18px 14px}.msg{max-width:86%}.composer{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}.welcome{display:none}.main.mobileopen .welcome{display:grid}.main.mobileopen .conversation.open{display:flex}}
-.back{display:none}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3978ef">
+<meta name="description" content="LinkedHub — conversations, people and communities in one place.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+<title>LinkedHub — Connect with your people</title>
 </head>
 <body>
-<div class="app"><div class="shell">
-<aside class="sidebar" id="sidebar">
-<header class="brandbar"><div class="logo">L</div><div class="brand">Linked<span>Hub</span></div><div class="spacer"></div><button class="iconbtn" id="newChat" aria-label="New chat">＋</button><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">◐</button></header>
-<div class="searchwrap"><input class="search" id="search" placeholder="Search conversations…" aria-label="Search conversations"></div>
-<div class="tabs"><button class="tab active" data-tab="all">All</button><button class="tab" data-tab="unread">Unread</button><button class="tab" data-tab="groups">Groups</button></div>
-<div class="list" id="chatList"></div>
-<nav class="mobilebar"><button class="navitem active" data-page="chats"><b>▤</b>Chats</button><button class="navitem" data-page="contacts"><b>♙</b>Contacts</button><button class="navitem" data-page="calls"><b>◖</b>Calls</button><button class="navitem" data-page="settings"><b>⚙</b>Settings</button></nav>
+<div class="app-shell">
+<aside class="rail">
+  <div class="brand"><div class="brand-mark">L</div><div class="brand-name">Linked<span>Hub</span></div></div>
+  <div class="rail-label">Workspace</div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="nav-button active" data-view="chats"><span class="nav-icon">▤</span><span class="nav-text">Messages</span><span class="nav-count">•</span></button>
+    <button class="nav-button" data-view="contacts"><span class="nav-icon">♙</span><span class="nav-text">Contacts</span></button>
+    <button class="nav-button" data-view="calls"><span class="nav-icon">◖</span><span class="nav-text">Calls</span></button>
+  </nav>
+  <div class="rail-label" style="margin-top:22px">Personal</div>
+  <nav class="nav"><button class="nav-button" data-view="settings"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></button></nav>
+  <div class="rail-spacer"></div>
+  <button class="nav-button" id="themeButton"><span class="nav-icon" id="themeIcon">◐</span><span class="nav-text">Toggle theme</span></button>
+  <button class="profile-mini" id="profileMini" style="border:0;background:transparent;text-align:left;width:100%">
+    <div class="avatar" id="miniAvatar">CB</div><div class="profile-copy"><div class="profile-name" id="miniName">Cedrick Bajar</div><div class="profile-status">My account</div></div><span class="mini-menu" id="miniMenu">⋯</span>
+  </button>
 </aside>
-<main class="main" id="main"><section class="welcome"><div><div class="welcomeicon">✦</div><h1>Welcome to LinkedHub</h1><p>Choose a conversation to start messaging, or create a new chat to connect with your people.</p></div></section>
-<section class="conversation" id="conversation"><header class="convhead"><button class="iconbtn back" id="back">‹</button><div class="avatar" id="convAvatar">AM</div><div class="chatmeta"><div class="chatname" id="convName"></div><div class="preview" id="convStatus">online</div></div><div class="spacer"></div><button class="iconbtn" aria-label="Search in chat" id="chatSearch">⌕</button><button class="iconbtn" aria-label="More options" id="more">⋯</button></header><div class="messages" id="messages"></div><form class="composer" id="composer"><button type="button" class="iconbtn" id="attach" aria-label="Attach">＋</button><input id="messageInput" placeholder="Write a message…" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">➤</button></form></section></main>
-</div></div><div class="toast" id="toast"></div>
+<section class="list-panel">
+  <div class="mobile-top"><div class="mobile-brand"><div class="brand-mark">L</div>Linked<span style="color:var(--primary)">Hub</span></div><button class="icon-button" id="themeButtonMobile" aria-label="Toggle theme">◐</button></div>
+  <header class="panel-head"><div class="panel-title-row"><div><div class="panel-title" id="listTitle">Messages</div><div class="subtle" id="listSubtitle">Your conversations, all in one place</div></div><button class="round-button" id="newChat" aria-label="New chat" title="New chat">＋</button></div></header>
+  <div class="search-box" id="listSearchWrap"><span>⌕</span><input id="listSearch" type="search" placeholder="Search conversations…" aria-label="Search conversations"></div>
+  <div class="filter-row" id="filterRow"><button class="filter-chip active" data-filter="all">All</button><button class="filter-chip" data-filter="unread">Unread</button><button class="filter-chip" data-filter="groups">Groups</button><button class="filter-chip" id="newGroup" style="margin-left:auto">＋ Group</button></div>
+  <div class="scroll-list" id="chatList" aria-live="polite"></div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="active" data-view="chats"><b>▤</b>Chats</button><button data-view="contacts"><b>♙</b>People</button><button data-view="calls"><b>◖</b>Calls</button><button data-view="settings"><b>⚙</b>Settings</button>
+  </nav>
+</section>
+<main class="workspace" id="workspace">
+  <section class="welcome" id="welcome"><div class="welcome-inner"><div class="welcome-art">✦</div><h1>Good conversations<br>start here.</h1><p>Your people, your groups, and your conversations — together in one calm space. Pick a chat or start something new.</p><div style="display:flex;gap:9px;justify-content:center;margin-top:22px"><button class="primary-button" id="welcomeNewChat">Start a chat</button><button class="secondary-button" id="welcomeGroup">Create a group</button></div></div></section>
+  <section class="conversation" id="conversation">
+    <header class="conversation-head"><button class="icon-button back-button" id="backButton" aria-label="Back to chats">‹</button><div style="position:relative"><div class="avatar" id="convAvatar">AM</div><i class="presence" id="convPresence" style="display:none"></i></div><div class="person-copy"><div class="person-name" id="convName">Conversation</div><div class="person-preview" id="convStatus">online</div></div><div class="head-actions"><button class="icon-button" id="attachButton" aria-label="Attach a file" title="Attach file">⌁</button><button class="icon-button" id="moreButton" aria-label="Conversation options" title="Conversation options">⋯</button></div></header>
+    <div class="message-stream" id="messageStream" aria-live="polite"><div class="date-pill">Today</div></div>
+    <div class="composer-wrap"><div class="reply-preview" id="replyPreview"></div><form class="composer" id="messageForm"><input type="file" id="fileInput" hidden><button type="button" class="icon-button" id="attachButtonAlt" aria-label="Attach">＋</button><textarea id="messageInput" rows="1" placeholder="Write a message…" aria-label="Write a message"></textarea><button class="send-button" type="submit" aria-label="Send message">➤</button></form></div>
+  </section>
+  <section class="page-view" id="pageView" style="display:none"></section>
+</main>
+</div>
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal" id="modalContent"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+<script>if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 <script>
-const people=[
-{id:1,name:"Alex Morgan",initials:"AM",color:"",status:"online",time:"now",preview:"Sounds good! See you soon.",unread:2,group:false,messages:[["them","Hey! How's the new project going?","9:32"],["me","Really well. The new workspace is coming together.","9:34"],["them","Sounds good! See you soon.","9:36"]]},
-{id:2,name:"Design Circle",initials:"DC",color:"purple",status:"8 members",time:"9:20",preview:"Mia: Shared the latest mockups",unread:5,group:true,messages:[["them","Mia: Shared the latest mockups","9:12"],["me","These look fantastic. Love the new direction!","9:18"]]},
-{id:3,name:"Jordan Lee",initials:"JL",color:"green",status:"last seen recently",time:"Yesterday",preview:"Thanks for the update 👍",unread:0,group:false,messages:[["them","Thanks for the update 👍","Yesterday"]]},
-{id:4,name:"Product Team",initials:"PT",color:"orange",status:"12 members",time:"Mon",preview:"You: I'll add it to the roadmap",unread:0,group:true,messages:[["them","Can we review the roadmap this week?","Mon"],["me","I'll add it to the roadmap","Mon"]]},
-{id:5,name:"Sam Rivera",initials:"SR",color:"purple",status:"online",time:"Sun",preview:"Voice message",unread:0,group:false,messages:[["them","Voice message","Sun"]]}
-];let activeId=null,tab="all",page="chats";const $=s=>document.querySelector(s);
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900)}
-function render(){const q=$("#search").value.toLowerCase();const list=people.filter(p=>(tab==="all"||(tab==="unread"&&p.unread)||(tab==="groups"&&p.group))&&(p.name.toLowerCase().includes(q)||p.preview.toLowerCase().includes(q)));$("#chatList").innerHTML=list.length?list.map(p=>`<div class="chatrow ${activeId===p.id?"active":""}" data-id="${p.id}"><div class="avatar ${p.color}">${p.initials}${p.status==="online"?'<i class="online"></i>':""}</div><div class="chatmeta"><div class="chatline"><span class="chatname">${p.name}</span><span class="time">${p.time}</span></div><div class="chatline"><span class="preview">${p.preview}</span>${p.unread?'<span class="unread">'+p.unread+'</span>':""}</div></div></div>`).join(""):'<div class="empty">No conversations found</div>';document.querySelectorAll(".chatrow").forEach(el=>el.onclick=()=>openChat(+el.dataset.id))}
-function openChat(id){activeId=id;const p=people.find(x=>x.id===id);p.unread=0;$("#convName").textContent=p.name;$("#convAvatar").textContent=p.initials;$("#convAvatar").className="avatar "+p.color;$("#convStatus").textContent=p.status;$("#messages").innerHTML='<div class="day">Today</div>'+p.messages.map(m=>`<div class="msg ${m[0]==="me"?"mine":""}">${escapeHtml(m[1])}<small>${m[2]}</small></div>`).join("");$("#conversation").classList.add("open");$("#main").classList.add("mobileopen");render();$("#messages").scrollTop=$("#messages").scrollHeight}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("#chatList").onclick=e=>{const row=e.target.closest(".chatrow");if(row)openChat(+row.dataset.id)};
-$("#search").addEventListener("input",render);
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render()});
-$("#composer").onsubmit=e=>{e.preventDefault();const input=$("#messageInput"),value=input.value.trim();if(!value||activeId===null)return;const p=people.find(x=>x.id===activeId),time=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});p.messages.push(["me",value,time]);p.preview=value;p.time=time;input.value="";openChat(activeId)};
-$("#themeBtn").onclick=()=>{const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("lh-theme",dark?"dark":"light")};
-document.documentElement.dataset.theme=localStorage.getItem("lh-theme")||"light";
-$("#back").onclick=()=>$("#main").classList.remove("mobileopen");
-$("#newChat").onclick=()=>toast("New chat — contacts are coming soon");
-$("#attach").onclick=()=>toast("Attachments will be available soon");
-$("#chatSearch").onclick=()=>{const q=prompt("Search this conversation");if(q){const hit=people.find(p=>p.id===activeId).messages.some(m=>m[1].toLowerCase().includes(q.toLowerCase()));toast(hit?"Message found":"No matching messages")}};
-$("#more").onclick=()=>toast("More conversation options coming soon");
-document.querySelectorAll(".navitem").forEach(b=>b.onclick=()=>{page=b.dataset.page;document.querySelectorAll(".navitem").forEach(x=>x.classList.toggle("active",x===b));if(page!=="chats")toast(page[0].toUpperCase()+page.slice(1)+" view is coming soon")});
-render();
+document.getElementById('themeButtonMobile').addEventListener('click',()=>document.getElementById('themeButton').click());
+document.getElementById('attachButtonAlt').addEventListener('click',()=>document.getElementById('attachButton').click());
 </script>
-</body></html>
+</body>
+</html>
