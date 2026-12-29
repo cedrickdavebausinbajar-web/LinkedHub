@@ -1,20 +1,46 @@
 # LinkedHub
 
-A mobile-first, Telegram-inspired messaging interface built from scratch with original LinkedHub branding.
+A responsive, mobile-first messaging UI inspired by familiar chat applications, with original LinkedHub branding.
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step, package manager, backend, or external service is required.
+Open `index.html` in a modern browser. There is no build step, package manager, framework, or backend. The app uses browser local storage to keep its demo data and preferences on the current device.
 
-## Included
+For the installable/offline experience, serve the folder over HTTPS or localhost (service workers do not run from ordinary `file://` URLs).
 
-- Responsive mobile-first layout with desktop two-pane view
-- Light and dark themes (preference stored in browser local storage)
-- Chat list with search and All / Unread / Groups filters
-- Sample one-to-one and group conversations
-- Message composer with local in-page message updates
-- Mobile navigation and conversation back navigation
+## Features
 
-## Current scope
+- Responsive layout: compact navigation on smaller screens and a three-pane workspace on desktop
+- Light and dark appearance, saved between visits
+- Searchable chat list with All, Unread, and Groups filters
+- Sample direct and group conversations
+- Send messages locally, with timestamps and read-state styling
+- Add contacts and create group conversations
+- Contacts directory with profile previews
+- Calls history with clear-history control
+- Editable local profile
+- Settings for appearance, compact mode, notifications, sounds, and read receipts
+- Export local app data as JSON and reset the demo state
+- Web app manifest, SVG app icon, and service-worker shell cache
 
-This is the front-end foundation. Conversations and contacts are sample data held in the browser session; there is no authentication, server sync, push notification, or real-time messaging backend yet.
+## Project files
+
+- `index.html` — semantic app shell and page structure
+- `styles.css` — responsive design system and components
+- `app.js` — app state, rendering, and interactions
+- `manifest.webmanifest` — install metadata
+- `sw.js` — basic offline cache
+- `icon.svg` — app icon
+
+## Important scope notes
+
+LinkedHub is currently a front-end prototype. Messages, contacts, groups, settings, and call history are stored only in the browser's local storage. Messages are not delivered to other people. There is no account authentication, server database, real-time transport, push notification service, or actual voice/video calling yet. The attachment control adds a local message note with the selected file name; it does not upload the file.
+
+## Next engineering milestones
+
+1. Add authentication and a secure user profile service.
+2. Add a database schema for conversations, participants, messages, attachments, and read receipts.
+3. Add real-time message delivery and server-side authorization.
+4. Add secure file storage and upload validation.
+5. Add WebRTC calling and push notifications.
+6. Add automated accessibility, browser, and end-to-end tests.
