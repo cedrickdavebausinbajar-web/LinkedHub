@@ -23,6 +23,10 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - Export local app data as JSON and reset the demo state
 - Web app manifest, SVG app icon, and service-worker shell cache
 
+## Validation
+
+A GitHub Actions workflow runs a JavaScript syntax check and Node.js smoke tests on pushes and pull requests targeting `main`. Run the same checks locally with `node --check app.js` and `node --test tests/smoke.test.cjs`.
+
 ## Project files
 
 - `index.html` — semantic app shell and page structure
