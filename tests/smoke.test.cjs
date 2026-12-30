@@ -651,3 +651,26 @@ test('LinkedHub brand home controls navigate through the shared Chats route and 
  assert.doesNotMatch(html,/class="mobile-brand" href="#chats"/);
  assert.match(css,/\.more-menu-heading \.more-menu-mark\.brand-mark/);
 });
+
+
+test('Chats and Groups share the mobile LinkedHub app header and primary navigation',()=>{
+ const html=read('index.html'),app=read('app.js'),css=read('styles.css');
+ assert.match(html,/<header class="mobile-top" aria-label="LinkedHub app header">/);
+ assert.match(html,/class="mobile-brand" data-view="chats"/);
+ assert.match(html,/id="themeButtonMobile"/);
+ assert.match(html,/id="mobileSettingsButton" data-view="settings"/);
+ assert.match(app,/activeView==='groups'\?'Groups'/);
+ assert.match(app,/Your group conversations/);
+ assert.match(css,/\.mobile-top\{position:relative/);
+});
+test('Feed and Profile show the same visible LinkedHub logo, wordmark, theme and settings chrome on mobile',()=>{
+ const app=read('app.js'),css=read('styles.css'),sw=read('sw.js');
+ assert.match(app,/class="facefeed-brand" data-view="chats"/);
+ assert.match(app,/class="brand-wordmark">Linked<span>Hub<\/span>/);
+ assert.match(app,/class="profile-page-top section-page-topbar"/);
+ assert.match(app,/data-section-theme/);
+ assert.match(app,/data-view="settings" aria-label="Open settings"/);
+ assert.match(css,/#pageView \.facefeed-brand \.brand-wordmark\{\s*display:inline!important/);
+ assert.match(css,/#pageView \.profile-page-top\.section-page-topbar/);
+ assert.match(sw,/linkedhub-shell-v38/);
+});
