@@ -329,6 +329,8 @@ window.addEventListener('keydown',e=>{
  const menu=$('#mobileMoreMenu');
  if(menu&&!menu.hidden){closeMobileMoreMenu();$('[data-mobile-more]')?.focus({preventScroll:true});return}
  if(activeChat){$('#backButton')?.click();return}
+ if(activeChannelId){$('#channelBack')?.click();return}
+ if($('#pageView')?.style.display==='block'&&$('#pageBack')){$('#pageBack').click();return}
 });
 window.addEventListener('popstate',()=>{handlingPopState=true;const route=history.state?.route||'chats';if(route.startsWith('chat:')){openChat(route.slice(5))}else if(route.startsWith('channel:')){openChannel(route.slice(8))}else if(['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(route)){showListView(route)}else{showListView('chats')}handlingPopState=false});
 document.addEventListener('DOMContentLoaded',init);
