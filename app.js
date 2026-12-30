@@ -304,3 +304,4 @@ window.addEventListener('popstate',()=>{handlingPopState=true;const route=histor
 document.addEventListener('DOMContentLoaded',init);
 })();
 /* Navigation regression coverage: groups and archived chats are first-class list routes. */
+
