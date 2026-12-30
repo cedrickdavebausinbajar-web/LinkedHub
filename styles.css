@@ -854,3 +854,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .feed-media img,.feed-media video{display:block;width:100%;max-height:min(70vh,680px);object-fit:contain;background:#080b12;border-radius:14px}
 .feed-media audio{display:block;width:100%;max-width:100%}
 @media(max-width:700px){.feed-media img,.feed-media video{max-height:62vh;border-radius:11px}}
+
+
+/* Consistent keyboard feedback for every primary, More and settings destination */
+.nav-button:focus-visible,.mobile-nav button:focus-visible,.mobile-more-menu button:focus-visible,.settings-nav-item:focus-visible{outline:2px solid var(--primary);outline-offset:3px;position:relative;z-index:2}
+.mobile-more-menu button.active{background:var(--primary-soft);color:var(--primary)}
+.settings-nav-item{scroll-margin-inline:12px;touch-action:pan-x}
+.settings-section[role="region"]:focus{outline:none}
