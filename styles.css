@@ -201,3 +201,46 @@
 #importDataFile{display:none}.settings-section .setting-row:has(#importData){align-items:center}
 
 @media(max-width:700px){.mobile-nav{position:fixed;z-index:70;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:calc(6px + env(safe-area-inset-bottom));background:var(--surface);box-shadow:0 -5px 20px #14233a0a}.mobile-nav button{flex:1;min-width:0;touch-action:manipulation}.list-panel{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.page-view{padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
+
+/* Premium navigation refresh */
+.nav{gap:6px}
+.rail-label{font-size:9px;letter-spacing:1.7px;padding:13px 12px 9px;color:var(--muted)}
+.nav-button{height:48px;border-radius:14px;gap:14px;padding:0 14px;font-size:12px;font-weight:700;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav-button:hover{transform:translateX(2px)}
+.nav-button.active{background:linear-gradient(100deg,var(--primary-soft),color-mix(in srgb,var(--primary-soft) 35%,transparent));box-shadow:inset 3px 0 0 var(--primary)}
+.nav-icon{width:22px;height:22px;display:grid;place-items:center;font-size:19px}
+.nav-button.active .nav-icon{color:var(--primary)}
+.mobile-nav button b,.more-menu-icon svg{display:grid;place-items:center}
+.mobile-nav button b svg,.more-menu-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mobile-nav button{transition:color .18s ease,background .18s ease,transform .18s ease}
+.mobile-nav button.active{background:transparent;color:var(--primary)}
+.mobile-nav button.active:before{content:'';position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 4px 4px;background:var(--primary)}
+.mobile-nav button.active b{transform:translateY(-1px)}
+.mobile-nav button span{font-size:10px;font-weight:700;letter-spacing:.05px}
+.mobile-nav button[data-mobile-more].active{background:transparent}
+.mobile-nav button:active{transform:scale(.96)}
+.mobile-more-menu{border-radius:22px!important;padding:12px!important;gap:3px!important;box-shadow:0 20px 60px #07152d30!important;backdrop-filter:blur(18px)}
+.more-menu-heading{display:flex;align-items:center;justify-content:space-between;padding:7px 9px 12px}
+.more-menu-heading strong{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.more-menu-heading small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.more-menu-mark{height:34px;width:34px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#4d9cff,#6859e8);color:white;font-weight:850;font-size:16px;box-shadow:0 5px 14px #3978ef35}
+.mobile-more-menu button{min-height:52px;border-radius:13px;padding:7px 9px;gap:11px}
+.mobile-more-menu button:hover{background:var(--surface-2)}
+.mobile-more-menu button>span:first-child.more-menu-icon{height:36px;width:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--surface-2);color:var(--primary)}
+.more-menu-icon svg{width:19px;height:19px}
+.mobile-more-menu button>span:nth-child(2){flex:1;min-width:0}
+.mobile-more-menu strong{font-size:12px;font-weight:750}
+.mobile-more-menu small{font-size:10px}
+.more-menu-arrow{font-size:22px;color:var(--muted);padding:0 5px}
+.more-menu-divider{height:1px;background:var(--line);margin:5px 5px}
+.more-menu-icon.accent{background:var(--primary-soft)!important}
+@media(max-width:700px){
+ .mobile-nav{height:calc(72px + env(safe-area-inset-bottom));grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 10px calc(7px + env(safe-area-inset-bottom));gap:4px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 -8px 28px #0b18300d}
+ .mobile-nav button{height:54px;min-height:54px;gap:4px;border-radius:12px}
+ .mobile-nav button b{height:24px;display:grid;place-items:center}
+ .mobile-nav button b svg{width:22px;height:22px}
+ .mobile-nav button span{font-size:10px}
+ .mobile-nav button.active:before{left:31%;right:31%}
+ .list-panel{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mobile-more-menu{bottom:calc(82px + env(safe-area-inset-bottom));left:12px;right:12px;max-height:min(70dvh,520px);overflow:auto}
+}
