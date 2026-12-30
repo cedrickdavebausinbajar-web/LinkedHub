@@ -223,3 +223,6 @@ test('group administration supports granular admin capabilities and scheduled an
 
 
 test('group activity center tracks membership and announcement events, filters searchable audit history, and exports CSV',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['group-activity-section','function renderActivity','groupActivitySearch','groupActivityFilter','groupActivityExport','activityCategory','Member added','Member removed','Member role updated','Join request approved','Announcement deleted','text/csv;charset=utf-8'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.group-activity-stats'));assert.ok(css.includes('.group-activity-row'));});
+
+
+test('group engagement insights summarize participation, topic activity, reports, date ranges and daily trends',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['groupInsightsRange','groupInsightsSummary','groupTopicInsights','groupContributorInsights','groupActivityTrend','function renderInsights','Active contributors','Most active topics','Daily messages'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.group-insights-summary'));assert.ok(css.includes('.group-trend-column'));});
