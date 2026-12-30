@@ -897,3 +897,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mobile-more-menu{position:fixed!important;z-index:190!important;left:auto!important;right:14px!important;top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;width:min(340px,calc(100vw - 28px));max-height:min(72dvh,620px);overflow:auto;overscroll-behavior:contain}
 .mobile-more-menu[hidden]{display:none!important}
 @media(max-width:700px){.profile-editor-backdrop{padding:10px}.profile-editor-dialog{max-height:calc(92dvh - env(safe-area-inset-bottom));border-radius:19px}.profile-editor-dialog>header{padding:17px}.profile-editor-form{padding:15px 17px 18px}.mobile-more-menu{left:12px!important;right:12px!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;width:auto}}
+
+/* Keep profile identity below the cover; only the avatar overlaps the banner. */
+.tiktok-profile .profile-identity{margin-top:0;align-items:flex-start}
+.tiktok-profile .profile-avatar-wrap{position:relative;z-index:1;margin-top:-43px}
+.tiktok-profile .profile-identity-copy{flex:1;min-width:0;padding:8px 0 0}
+@media(max-width:700px){
+ .tiktok-profile .profile-identity{margin-top:0;align-items:flex-start}
+ .tiktok-profile .profile-avatar-wrap{margin-top:-35px}
+ .tiktok-profile .profile-identity-copy{padding-top:7px}
+}
