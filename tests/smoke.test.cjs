@@ -160,3 +160,15 @@ test('outgoing messages expose truthful delivery lifecycle indicators', () => {
   assert.match(app, /messageStatusMarkup\(m\)/);
   assert.ok(css.includes('.message-delivery-status.is-read'));
 });
+
+
+test('edited messages preserve revision history and expose a history viewer', () => {
+  const app = read('app.js');
+  const css = read('styles.css');
+  assert.match(app, /m\.editHistory=Array\.isArray\(m\.editHistory\)\?m\.editHistory:\[\]/);
+  assert.match(app, /m\.editHistory\.push\(\{text:m\.text,editedAt:Date\.now\(\)\}\)/);
+  assert.match(app, /function openMessageEditHistory\(messageId\)/);
+  assert.match(app, /data-message-action="history"/);
+  assert.match(app, /openMessageEditHistory\(action\.dataset\.messageId\)/);
+  assert.ok(css.includes('.edit-history-dialog'));
+});
