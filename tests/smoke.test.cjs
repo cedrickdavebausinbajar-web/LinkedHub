@@ -42,7 +42,7 @@ test('core interaction entry points exist', () => {
 test('local state migration fills missing settings and profile defaults', () => {
   const app = read('app.js');
   assert.match(app, /settings:\{\.\.\.defaults\.settings,\.\.\.\(x\.settings\|\|\{\}\)\}/);
-  assert.match(app, /profile:\{\.\.\.defaults\.profile,\.\.\.\(x\.profile\|\|\{\}\)\}/);
+  assert.ok(app.includes("profile:{...defaults.profile,...(x.profile||{}),following:Array.isArray(x.profile?.following)?x.profile.following:[]}"));
 });
 
 test('profile page has a working route back to its parent section', () => {
@@ -307,7 +307,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.equal(app.includes('$$$('),false);
  assert.ok(app.includes("const viewButton=target.closest('button[data-view]')"));
  assert.ok(app.includes("document.addEventListener('click',e=>"));
- assert.ok(app.includes("if(!['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"));
+ assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"));
  const html=read('index.html'),css=read('styles.css');
  assert.ok(html.includes('id="mobileMoreMenu"'));
  for(const view of ['chats','groups','contacts','calls','settings']) assert.ok(html.includes('data-view="'+view+'"'));
@@ -338,7 +338,7 @@ test('mobile chat header places the conversation name above a complete non-scrol
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v32/);
+ assert.match(worker,/linkedhub-shell-v35/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
@@ -441,7 +441,7 @@ test('Contacts and Calls are available only inside More navigation on desktop an
  const mobile=mobileStart>=0&&mobileEnd>mobileStart?html.slice(mobileStart,mobileEnd):'';
  assert.ok(!rail.includes('data-view="contacts"')&&!rail.includes('data-view="calls"'),'Contacts and Calls must not remain in desktop rail');
  assert.ok(!mobile.includes('data-view="contacts"')&&!mobile.includes('data-view="calls"'),'Contacts and Calls must not remain in bottom navigation');
- assert.ok(app.includes("primary=['chats','groups']"),'More must be active for secondary sections');
+ assert.ok(app.includes("primary=['chats','feed','groups']"),'More must be active for secondary sections');
  assert.ok(app.includes("if(!['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"),'Both routes must remain valid');
  assert.ok(app.includes("if(view==='contacts')renderContacts()"),'Contacts route must keep its renderer');
  assert.ok(app.includes("else if(view==='calls')renderCalls()"),'Calls route must keep its renderer');
