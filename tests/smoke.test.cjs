@@ -126,3 +126,6 @@ test('voice messages support microphone recording UI and local playback', () => 
 
 
 test('photo and video attachments have local storage, previews, and a media viewer', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/accept="image\/\*,video\/\*"/); assert.match(app,/function openMediaDB\(\)/); assert.match(app,/function storeMedia\(id,blob\)/); assert.match(app,/function sendMediaFile\(file\)/); assert.match(app,/function openMediaViewer\(id\)/); assert.match(app,/data-media-open/); assert.ok(css.includes('.media-viewer')); assert.ok(css.includes('.media-image-open')); });
+
+
+test('stories support local creation, 24-hour expiry, and timed viewing', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="storiesStrip"/); assert.match(app,/function liveStories\(\)/); assert.match(app,/Date\.now\(\)-86400000/); assert.match(app,/function createStory\(\)/); assert.match(app,/function openStoryViewer\(ownerId\)/); assert.match(app,/function showStoryFrame\(index\)/); assert.match(app,/setInterval\(\(\)=>\{/); assert.ok(css.includes('.story-viewer')); assert.ok(css.includes('.story-progress-track')); });
