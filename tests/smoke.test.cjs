@@ -44,6 +44,8 @@ test('profile page has a working route back to its parent section', () => {
   const app = read('app.js');
   assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
   assert.ok(app.includes("b.onclick=()=>showListView('chats')"));
+  assert.ok(app.includes("$('#backButton').onclick=()=>{activeChat=null;cancelReply();$('#conversation').classList.remove('visible');$('#workspace').classList.remove('mobile-visible');$('#welcome').style.display='grid';$('#pageView').style.display='none';renderChatList();renderNav()};"));
+  assert.ok(app.includes("window.addEventListener('keydown',e=>{if(e.key!=='Escape')return"));
 });
 
 test('compact preference changes layout density', () => {
@@ -313,5 +315,5 @@ test('navigation boot and list interactions use multi-element selectors safely',
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v25/);
+ assert.match(worker,/linkedhub-shell-v27/);
 });
