@@ -96,3 +96,10 @@
 
 /* Disappearing-message timer */
 .message-expiry-label{display:inline-block;margin-left:7px;font-size:10px;color:var(--muted);opacity:.85}
+
+/* Device-local passcode lock */
+.app-lock-overlay{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;padding:22px;background:var(--bg,#f3f6fb);color:var(--text);backdrop-filter:blur(18px)}
+.app-lock-card{width:min(100%,360px);padding:28px 23px;border:1px solid var(--line);border-radius:22px;background:var(--surface);text-align:center;box-shadow:0 24px 80px #0002}
+.app-lock-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 17px;border-radius:18px;background:var(--primary);color:#fff;font-size:30px;font-weight:850}
+.app-lock-card h1{margin:0;font-size:21px}.app-lock-card>p{margin:8px 0 20px;color:var(--muted);font-size:13px}
+.app-lock-card form{display:grid;gap:10px}.app-lock-card input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);font:inherit;font-size:18px;letter-spacing:5px;text-align:center}.app-lock-card .primary-button{width:100%;padding:12px}.app-lock-card small{min-height:16px;color:var(--red);font-size:11px}
