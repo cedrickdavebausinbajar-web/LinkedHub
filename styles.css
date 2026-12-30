@@ -1167,3 +1167,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .section-page-topbar .topbar-action{width:38px;height:38px}
  .section-page-topbar .profile-menu-trigger{padding:8px 10px;font-size:11px}
 }
+
+/* Brand home controls are real navigation buttons, not inert hash links. */
+.mobile-brand,.facefeed-brand{border:0;background:transparent;padding:0;cursor:pointer;text-align:left}
+.mobile-brand:focus-visible,.facefeed-brand:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
+.more-menu-heading .more-menu-mark.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#377df5,#7957e8);color:#fff;box-shadow:0 5px 14px #456ee52b}
+.more-menu-heading .more-menu-mark.brand-mark svg{width:100%;height:100%;padding:5px}
