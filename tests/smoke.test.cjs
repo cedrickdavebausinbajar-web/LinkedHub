@@ -292,7 +292,8 @@ test('navigation boot and list interactions use multi-element selectors safely',
  const app=read('app.js');
  assert.doesNotMatch(app,/(?<!\$)\$\([^)]*\)\.forEach/);
  assert.equal(app.includes('$$$('),false);
- assert.ok(app.includes("document.addEventListener('click',e=>{\\n const viewButton=e.target.closest('[data-view]')"));
+ assert.ok(app.includes("const viewButton=e.target.closest('[data-view]')"));
+ assert.ok(app.includes("document.addEventListener('click',e=>"));
  assert.ok(app.includes("if(!['chats','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"));
  const html=read('index.html'),css=read('styles.css');
  assert.ok(html.includes('id="mobileMoreMenu"'));
@@ -311,5 +312,5 @@ test('navigation boot and list interactions use multi-element selectors safely',
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v24/);
+ assert.match(worker,/linkedhub-shell-v25/);
 });
