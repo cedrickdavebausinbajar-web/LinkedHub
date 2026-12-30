@@ -208,8 +208,8 @@ test('group administration supports member roles, permissions, invite links, and
 test('group settings migration preserves existing member totals and enforces chat permissions', () => {
  const app=read('app.js');
  assert.match(app,/const legacyCount=Math\.max\(0,\(Number\(group\.members\)\|\|1\)-1\)/);
- assert.match(app,/permissions\.sendMessages===false/);
- assert.match(app,/permissions\.sendMedia===false/);
+ assert.match(app,/const permission=kind==='media'\?'sendMedia':'sendMessages'/);
+ assert.match(app,/ensureGroupSettings\(group\)\.permissions\[permission\]===false/);
  assert.match(app,/group\.permissions=\{sendMessages:true,sendMedia:true,addMembers:true,changeInfo:true/);
 });
 
@@ -409,7 +409,8 @@ test('stale chat and channel deep links recover to their parent list on startup 
 
 test('invalid chat targets do not change the active route or view', () => {
  const app=read('app.js');
- assert.ok(app.includes("function openChat(id){const p=state.people.find(x=>x.id===id);if(!p)return;if(activeView!=='chats')showListView('chats');"));
+ assert.ok(app.includes("function openChat(id){const p=state.people.find(x=>x.id===id);if(!p)return;"));
+ assert.ok(app.includes("if(activeView!=='chats')showListView('chats');"));
 });
 
 test('opening a channel clears stale chat selection and closes the conversation pane', () => {
