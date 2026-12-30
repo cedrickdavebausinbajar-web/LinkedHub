@@ -324,3 +324,46 @@
  .setting-copy{min-width:0}
  .setting-description{font-size:10px}
 }
+
+
+/* Premium Settings and conversation action system */
+#pageView .settings-section{overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 12px 34px rgba(24,42,70,.055);margin:0 0 16px;transition:border-color .2s,box-shadow .2s}
+#pageView .settings-heading{display:flex;align-items:center;min-height:46px;padding:0 19px;background:linear-gradient(100deg,var(--primary-soft),transparent 78%);border-bottom:1px solid var(--line);font-size:10px;font-weight:850;letter-spacing:1.25px;text-transform:uppercase;color:var(--primary)}
+#pageView .setting-row{min-height:76px;padding:14px 18px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);transition:background .18s}
+#pageView .setting-row:last-child{border-bottom:0}
+#pageView .setting-row:hover{background:color-mix(in srgb,var(--primary) 4%,var(--surface))}
+#pageView .setting-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:var(--primary-soft);color:var(--primary);font-size:19px}
+#pageView .setting-copy{flex:1;min-width:0}
+#pageView .setting-title{font-size:13px;font-weight:750;color:var(--text)}
+#pageView .setting-description{margin-top:4px;font-size:11px;line-height:1.5;color:var(--muted)}
+#pageView .secondary-button,#pageView .danger-button,#pageView .notification-permission-row button{min-height:39px;padding:0 14px;border-radius:12px;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}
+#pageView button:focus-visible,.settings-nav-item:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 42%,transparent);outline-offset:3px}
+#pageView button:active{transform:scale(.97)}
+#pageView button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+#pageView .toggle{width:48px;height:28px;flex:0 0 48px;border-radius:99px;cursor:pointer;transition:background .2s,box-shadow .2s}
+#pageView .toggle:after{width:22px;height:22px;transition:transform .2s}
+#pageView .toggle.on:after{transform:translateX(20px)}
+#pageView .notification-permission-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+#pageView .notification-permission-row strong{display:block;font-size:12px;color:var(--text)}
+#pageView .notification-permission-row small{display:block;margin-top:4px;font-size:10px;color:var(--muted)}
+#pageView .device-session-actions{display:flex;flex-wrap:wrap;gap:9px;padding:15px 18px}
+#pageView .login-activity-list,#pageView .device-session-list{padding:4px 18px}
+#pageView .settings-nav{padding:10px 2px 15px;gap:9px}
+#pageView .settings-nav-item{min-height:46px;padding:0 16px;border-radius:15px;font-size:11px;font-weight:800}
+#pageView .settings-nav-item.active{box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 22%,transparent)}
+.conversation-head .head-actions{gap:5px;scrollbar-width:none}
+.conversation-head .head-actions .icon-button{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);transition:background .18s,color .18s,transform .18s,border-color .18s}
+.conversation-head .head-actions .icon-button:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.conversation-head .head-actions .call-action{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+.conversation-head .head-actions .call-action:active{transform:scale(.93)}
+@media(max-width:700px){
+ #pageView .settings-section{border-radius:18px;margin-bottom:12px}
+ #pageView .settings-heading{min-height:43px;padding:0 14px}
+ #pageView .setting-row{min-height:72px;padding:12px;gap:11px}
+ #pageView .setting-icon{width:38px;height:38px;flex-basis:38px;border-radius:12px}
+ #pageView .setting-title{font-size:12px}
+ #pageView .setting-description{font-size:10px}
+ #pageView .secondary-button,#pageView .danger-button{padding:0 11px}
+ .conversation-head .head-actions{max-width:calc(100vw - 188px);gap:4px}
+ .conversation-head .head-actions .icon-button{width:35px;height:35px;flex-basis:35px;border-radius:11px}
+}
