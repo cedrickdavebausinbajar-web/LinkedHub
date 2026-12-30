@@ -1287,3 +1287,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   #pageView .section-topbar-actions .topbar-action,
   #pageView .profile-top-actions .topbar-action{width:34px;height:34px}
 }
+
+
+/* One identical section header contract: Feed and Profile now share the exact same chrome. */
+#pageView .profile-page>.facefeed-header{position:sticky;top:0;z-index:35;width:100%;max-width:none;margin:0 0 18px}
+#pageView .profile-page>.facefeed-header .facefeed-header-inner{max-width:900px}
+#pageView .profile-page>.facefeed-header .section-topbar-actions{margin-left:auto}
+#pageView .profile-page>.facefeed-header .facefeed-brand,
+#pageView .facefeed-shell>.facefeed-header .facefeed-brand{min-width:max-content}
+@media(max-width:700px){
+ #pageView .profile-page>.facefeed-header{margin-bottom:14px}
+ #pageView .profile-page>.facefeed-header .facefeed-header-inner{padding:0;min-height:44px}
+}
