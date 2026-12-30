@@ -30,4 +30,4 @@ jobs:
           node --check app.js
           node --check auth.js
       - name: Run project smoke tests
-        run: node --test tests/smoke.test.cjs
+        run: node --test tests/*.test.cjs
