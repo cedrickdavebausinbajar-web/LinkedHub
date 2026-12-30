@@ -724,7 +724,7 @@ test('Feed publishing, likes, comments, reposts and deletes persist through Supa
  assert.match(app,/setFeedRepost\(post\.id,next\)/);
  assert.match(app,/addFeedComment\(post\.id,value\)/);
  assert.match(app,/deleteFeedPost\(b\.dataset\.feedDelete\)/);
- assert.match(app,/createFeedPost\(text,file\|\|null\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/mediaUrl\?client\.storage\.from\('feed-media'\)/);assert.match(client,/from\('feed-media'\)\.upload/);assert.match(client,/media_path:mediaPath/);
+ assert.match(app,/createFeedPost\(text,file\|\|null\)/);assert.match(app,/data-feed-media-url/);assert.match(client,/row\\.media_path\\?client\\.storage\\.from\\('feed-media'\\)\\.getPublicUrl/);assert.match(client,/from\('feed-media'\)\.upload/);assert.match(client,/media_path:mediaPath/);
 });
 
 
