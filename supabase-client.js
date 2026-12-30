@@ -143,7 +143,8 @@
       for (const row of comments.data || []) { const list=commentsByPost.get(row.post_id)||[];list.push({id:row.id,authorId:row.author_id,author:row.profiles?.full_name||'Member',text:row.body,createdAt:new Date(row.created_at).getTime()});commentsByPost.set(row.post_id,list); }
       return (posts.data || []).map(row => {
         const author=row.profiles||{}, mine=row.author_id===user.id, postLikes=likesByPost.get(row.id)||[], postReposts=repostsByPost.get(row.id)||[];
-        const mediaUrl=row.media_path?client.storage.from('feed-media').getPublicUrl(row.media_path).data.publicUrl:null;\n        return {id:row.id,ownerId:mine?'me':row.author_id,authorId:row.author_id,text:row.body,createdAt:new Date(row.created_at).getTime(),comments:commentsByPost.get(row.id)||[],likes:postLikes.length,reposts:postReposts.length,likedByMe:postLikes.includes(user.id),repostedByMe:postReposts.includes(user.id),mediaPath:row.media_path||null,mediaUrl,mediaName:row.media_name||null,mediaType:row.media_type||null,mediaKind:row.media_kind||null,author:{id:row.author_id,name:author.full_name||'Member',username:author.username||'member',avatarUrl:author.avatar_url||null}};
+        const mediaUrl=row.media_path?client.storage.from('feed-media').getPublicUrl(row.media_path).data.publicUrl:null;
+        return {id:row.id,ownerId:mine?'me':row.author_id,authorId:row.author_id,text:row.body,createdAt:new Date(row.created_at).getTime(),comments:commentsByPost.get(row.id)||[],likes:postLikes.length,reposts:postReposts.length,likedByMe:postLikes.includes(user.id),repostedByMe:postReposts.includes(user.id),mediaPath:row.media_path||null,mediaUrl,mediaName:row.media_name||null,mediaType:row.media_type||null,mediaKind:row.media_kind||null,author:{id:row.author_id,name:author.full_name||'Member',username:author.username||'member',avatarUrl:author.avatar_url||null}};
       });
     },
     async createFeedPost(body, file = null) {
