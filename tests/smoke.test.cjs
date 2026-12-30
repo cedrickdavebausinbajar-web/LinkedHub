@@ -392,6 +392,13 @@ test('conversation header has no duplicate or dead action controls', () => {
 });
 
 
+test('stale chat and channel deep links recover to their parent list on startup and browser back', () => {
+ const app=read('app.js');
+ assert.ok(app.includes("if(state.people.some(p=>p.id===id))openChat(id);else{showListView('chats');replaceRoute('chats')}"));
+ assert.ok(app.includes("if((state.channels||[]).some(ch=>ch.id===id)){openChannel(id)}else{showListView('channels');replaceRoute('channels')}"));
+ assert.ok(app.includes("if((state.channels||[]).some(ch=>ch.id===id))openChannel(id);else{showListView('channels');replaceRoute('channels')}"));
+});
+
 test('invalid chat targets do not change the active route or view', () => {
  const app=read('app.js');
  assert.ok(app.includes("function openChat(id){const p=state.people.find(x=>x.id===id);if(!p)return;if(activeView!=='chats')showListView('chats');"));
