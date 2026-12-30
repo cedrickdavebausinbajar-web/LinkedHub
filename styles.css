@@ -793,3 +793,54 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){
  .feed-post,.feed-filter-tabs button,.profile-post-media img,.profile-post-media video{transition:none!important}
 }
+
+
+/* Premium creator surfaces: balanced spacing, responsive stats and clear focus */
+.feed-page,.profile-page{width:min(100%,820px);margin-inline:auto}
+.feed-post,.feed-composer,.social-profile{box-shadow:0 8px 28px rgba(15,28,55,.055);border-radius:20px}
+.feed-post{transition:border-color .18s ease,box-shadow .18s ease}
+.feed-post:hover{border-color:color-mix(in srgb,var(--primary) 28%,var(--line));box-shadow:0 12px 32px rgba(15,28,55,.075)}
+.feed-author:focus-visible,.feed-post-footer button:focus-visible,.profile-content-tabs button:focus-visible,.profile-post-tile:focus-visible,.profile-actions button:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.profile-page-top{padding-bottom:4px}
+.tiktok-profile{border-radius:24px}
+.profile-cover{position:relative;isolation:isolate}
+.profile-cover:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,17,40,.18),transparent 70%)}
+.profile-identity-copy{overflow-wrap:anywhere}
+.profile-bio{max-width:58ch}
+.profile-content-tabs{position:sticky;top:0;z-index:2;background:var(--surface);border-radius:0 0 12px 12px}
+.profile-post-tile{transition:transform .18s ease,filter .18s ease}
+.profile-post-tile:active{transform:scale(.985)}
+@media(max-width:700px){
+ .feed-page,.profile-page{width:100%;padding:16px 12px calc(92px + env(safe-area-inset-bottom))}
+ .feed-page-heading,.profile-page-top{align-items:center;margin-bottom:14px}
+ .feed-page-heading h1,.profile-page-top h1{font-size:26px}
+ .feed-composer,.feed-post{border-radius:17px;margin-bottom:12px}
+ .feed-post-head .avatar{width:40px;height:40px}
+ .feed-post-footer{gap:5px;flex-wrap:wrap}
+ .feed-post-footer button{padding:8px 7px}
+ .feed-post-footer>span{margin-left:auto}
+ .tiktok-profile{padding:0 14px 16px;border-radius:19px}
+ .profile-cover{height:108px;margin:0 -14px}
+ .profile-identity{gap:11px;margin-top:-35px;align-items:flex-end}
+ .profile-avatar-wrap .avatar{width:76px;height:76px;font-size:23px}
+ .profile-identity-copy{padding-bottom:2px}
+ .profile-identity-copy h2{font-size:19px}
+ .profile-handle{margin-bottom:4px}
+ .profile-bio{font-size:12px}
+ .tiktok-profile .profile-stats{justify-content:space-between;margin-top:13px;padding:12px 0}
+ .tiktok-profile .profile-stats>div{flex:1;min-width:0;padding:0 8px;text-align:center}
+ .tiktok-profile .profile-stats>div:first-child{padding-left:0}
+ .tiktok-profile .profile-stats strong{font-size:17px}
+ .tiktok-profile .profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .tiktok-profile .profile-actions button{min-width:0;width:100%}
+ .profile-content-tabs{margin-top:13px}
+ .profile-post-grid{gap:3px}
+ .profile-post-preview{aspect-ratio:1/1}
+}
+@media(max-width:360px){
+ .profile-identity{align-items:center}
+ .profile-avatar-wrap .avatar{width:66px;height:66px}
+ .profile-identity-copy h2{font-size:17px}
+ .profile-stats span{font-size:10px}
+ .feed-post-footer>span{width:100%;margin-left:0}
+}
