@@ -248,3 +248,11 @@ test('group trust centre supports appeals, reviewer decisions, persistent case t
  assert.match(app,/save\(\);render\(\);toast\('Appeal decision saved'\)/);
  assert.ok(css.includes('.trust-case'));assert.ok(css.includes('.trust-metric-grid'));assert.ok(css.includes('.trust-event'));
 });
+
+test('appeal workflow validates evidence, prevents duplicate open cases, enforces review transitions and records decision reasons',()=>{
+ const app=read('app.js'),css=read('styles.css');
+ for(const marker of ['function createGroupAppeal(group,reason,evidence=','function transitionGroupAppeal(group,itemId,nextStatus,note=','under_review','Only an authorized moderator can review appeals.','A review decision needs a reason.','You already have an open appeal.','Submitted evidence','data-review-case='])assert.ok(app.includes(marker),'missing '+marker);
+ assert.match(app,/allowed=\{pending:\['under_review'\],under_review:\['upheld','overturned'\]\}/);
+ assert.match(app,/item\.timeline=item\.timeline\.slice\(0,100\)/);
+ assert.ok(css.includes('.trust-evidence'));assert.ok(css.includes('.trust-status.under_review'));
+});
