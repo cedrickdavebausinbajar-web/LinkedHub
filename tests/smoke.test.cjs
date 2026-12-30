@@ -529,3 +529,6 @@ test('legacy demo conversations restore their seeded message history when saved 
 
 
 test('saved conversation recovery ignores malformed people and message records',()=>{const app=read('app.js');assert.ok(app.includes("x.people.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.id==='string'&&p.id.trim())"));assert.ok(app.includes("messages:Array.isArray(p.messages)?p.messages.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)):[]"));});
+
+
+test('group topic recovery filters malformed topic and message records and normalizes message fields',()=>{const app=read('app.js');assert.ok(app.includes("group.topics.filter(topic=>topic&&typeof topic==='object'&&!Array.isArray(topic)&&typeof topic.id==='string'&&topic.id.trim())"));assert.ok(app.includes("topic.messages.filter(message=>message&&typeof message==='object'&&!Array.isArray(message)&&typeof message.id==='string'&&message.id.trim())"));assert.ok(app.includes("message.reactions=message.reactions&&typeof message.reactions==='object'&&!Array.isArray(message.reactions)?message.reactions:{}"));});
