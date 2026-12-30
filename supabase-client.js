@@ -21,7 +21,7 @@
   async function ensureProfile(user, values = {}) {
     if (!user || !user.id) throw new Error('A signed-in user is required.');
     const { data: current, error: readError } = await client.from('profiles')
-      .select('id,username,full_name,bio,avatar_url').eq('id', user.id).maybeSingle();
+      .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom').eq('id', user.id).maybeSingle();
     if (readError) throw readError;
     const meta = user.user_metadata || {};
     const row = {
@@ -30,6 +30,13 @@
       full_name: values.full_name || current?.full_name || meta.full_name || meta.name || user.email?.split('@')[0] || '',
       bio: current?.bio || '',
       avatar_url: values.avatar_url || current?.avatar_url || meta.avatar_url || null,
+      banner_url: current?.banner_url || null,
+      avatar_position_x: current?.avatar_position_x ?? 50,
+      avatar_position_y: current?.avatar_position_y ?? 50,
+      avatar_zoom: current?.avatar_zoom ?? 100,
+      banner_position_x: current?.banner_position_x ?? 50,
+      banner_position_y: current?.banner_position_y ?? 50,
+      banner_zoom: current?.banner_zoom ?? 100,
       updated_at: new Date().toISOString()
     };
     const { data, error } = await client.from('profiles')
@@ -99,7 +106,7 @@
           updated_at: new Date().toISOString()
         })
         .eq('id', user.id)
-        .select('id,username,full_name,bio,avatar_url,updated_at')
+        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at')
         .single();
       if (error) throw error;
       return data;
@@ -127,8 +134,11 @@
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
-      if (!String(path).startsWith(user.id + '/')) throw new Error('You can only remove your own profile media.');
-      const { error } = await client.storage.from('profile-media').remove([path]);
+      let objectPath = String(path);
+      const publicPrefix = '/storage/v1/object/public/profile-media/';
+      if (objectPath.includes(publicPrefix)) objectPath = decodeURIComponent(objectPath.split(publicPrefix).pop().split('?')[0]);
+      if (!objectPath.startsWith(user.id + '/')) throw new Error('You can only remove your own profile media.');
+      const { error } = await client.storage.from('profile-media').remove([objectPath]);
       if (error) throw error;
     },
     ensureProfile
