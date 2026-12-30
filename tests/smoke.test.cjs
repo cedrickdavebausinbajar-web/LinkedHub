@@ -532,3 +532,5 @@ test('saved conversation recovery ignores malformed people and message records',
 
 
 test('group topic recovery filters malformed topic and message records and normalizes message fields',()=>{const app=read('app.js');assert.ok(app.includes("group.topics.filter(topic=>topic&&typeof topic==='object'&&!Array.isArray(topic)&&typeof topic.id==='string'&&topic.id.trim())"));assert.ok(app.includes("topic.messages.filter(message=>message&&typeof message==='object'&&!Array.isArray(message)&&typeof message.id==='string'&&message.id.trim())"));assert.ok(app.includes("message.reactions=message.reactions&&typeof message.reactions==='object'&&!Array.isArray(message.reactions)?message.reactions:{}"));});
+test('profile editor supports validated profile photo upload, preview and removal',()=>{const app=read('app.js'),css=read('styles.css');assert.match(app,/id="profileAvatarInput" type="file" accept="image\/\*"/);assert.match(app,/state\.profile\.avatarMediaKey=key/);assert.match(app,/removeAvatar\.onclick=async/);assert.match(app,/Choose a photo smaller than 10 MB/);assert.match(app,/Profile photo preview/);assert.match(css,/\.profile-editor-avatar img/);});
+
