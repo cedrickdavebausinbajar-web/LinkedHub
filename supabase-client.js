@@ -66,6 +66,54 @@
         p_new_owner_id: newOwnerId
       });
     },
+    async loadPublicProfile(identifier) {
+      const value = String(identifier || '').trim().replace(/^@/, '').toLowerCase();
+      if (!value) throw new Error('A username or profile ID is required.');
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+      let query = client.from('profiles')
+        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at');
+      query = uuid ? query.eq('id', value) : query.eq('username', value);
+      const { data, error } = await query.maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    async getProfileFollowState(profileId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (!profileId) throw new Error('A profile ID is required.');
+      const [following, followers, outgoing] = await Promise.all([
+        client.from('profile_follows').select('follower_id', { count: 'exact', head: true }).eq('follower_id', profileId),
+        client.from('profile_follows').select('following_id', { count: 'exact', head: true }).eq('following_id', profileId),
+        client.from('profile_follows').select('following_id').eq('follower_id', user.id).eq('following_id', profileId).maybeSingle()
+      ]);
+      const failure = following.error || followers.error || outgoing.error;
+      if (failure) throw failure;
+      return { followingCount: following.count || 0, followerCount: followers.count || 0, isFollowing: !!outgoing.data, isSelf: user.id === profileId };
+    },
+    async followProfile(profileId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (!profileId || user.id === profileId) throw new Error('You cannot follow your own profile.');
+      const { error } = await client.from('profile_follows')
+        .upsert({ follower_id: user.id, following_id: profileId }, { onConflict: 'follower_id,following_id', ignoreDuplicates: true });
+      if (error) throw error;
+      return this.getProfileFollowState(profileId);
+    },
+    async unfollowProfile(profileId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (!profileId || user.id === profileId) throw new Error('Invalid profile to unfollow.');
+      const { error } = await client.from('profile_follows').delete()
+        .eq('follower_id', user.id).eq('following_id', profileId);
+      if (error) throw error;
+      return this.getProfileFollowState(profileId);
+    },
     async loadProfile() {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
