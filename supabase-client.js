@@ -58,6 +58,36 @@
         p_new_owner_id: newOwnerId
       });
     },
+    async loadProfile() {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data, error } = await client.from('profiles')
+        .select('id,username,full_name,bio,avatar_url,updated_at')
+        .eq('id', user.id).single();
+      if (error) throw error;
+      return data;
+    },
+    async saveProfile(values = {}) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const username = String(values.username || '').trim().toLowerCase();
+      const full_name = String(values.full_name || '').trim();
+      const bio = String(values.bio || '').trim();
+      if (!full_name || !/^[a-z0-9_]{3,24}$/.test(username) || bio.length > 160) {
+        throw new Error('Check your name, username, and bio length.');
+      }
+      const { data, error } = await client.from('profiles')
+        .update({ username, full_name, bio, updated_at: new Date().toISOString() })
+        .eq('id', user.id)
+        .select('id,username,full_name,bio,avatar_url,updated_at')
+        .single();
+      if (error) throw error;
+      return data;
+    },
     ensureProfile
   };
   window.LinkedHubSupabase = api;
