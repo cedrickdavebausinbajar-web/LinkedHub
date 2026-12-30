@@ -12,6 +12,7 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "app/**"
+      - "tests/**"
       - "*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android-debug.yml"
