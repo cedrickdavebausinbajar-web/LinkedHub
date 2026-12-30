@@ -63,6 +63,17 @@
         event: payload.eventType
       }));
     }
+    for (const table of ['conversation_members', 'messages']) {
+      feedRealtimeChannel.on('postgres_changes', {
+        event: '*', schema: 'public', table
+      }, payload => announce({
+        status: 'conversation-list-change',
+        table: payload.table,
+        conversationId: payload.new?.conversation_id || payload.old?.conversation_id || null,
+        senderId: payload.new?.sender_id || null,
+        event: payload.eventType
+      }));
+    }
     feedRealtimeChannel.subscribe(status => {
       announce({ status: 'feed-realtime', state: status });
     });
@@ -300,7 +311,8 @@
             avatarUrl: peer.avatar_url || null
           },
           lastMessage: last?.content || '',
-          lastAt: last?.created_at || conversation.created_at
+          lastAt: last?.created_at || conversation.created_at,
+          lastSenderId: last?.sender_id || null
         }];
       });
     },
