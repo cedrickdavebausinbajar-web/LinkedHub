@@ -47,15 +47,15 @@ test('local state migration fills missing settings and profile defaults', () => 
 
 test('profile page has a working route back to its actual parent section', () => {
   const app = read('app.js');
-  assert.match(app,/function installPageBack\\(\\)\\{const host=\\$\\('#pageView'\\);if\\(!host\\)return;\\$\\('#pageBack'\\)\\?\\.remove\\(\\)/);
-  assert.match(app,/const parentView=activeView==='profile'\\?profileReturnView:activeView/);
-  assert.match(app,/showListView\\(destination\\);handlingPopState=false;replaceRoute\\(destination\\)/);
-  assert.match(app,/view==='profile'&&activeView!=='profile'\\)profileReturnView=activeView/);
-  assert.match(app,/function pushRoute\\(route\\)/);
-  assert.match(app,/function replaceRoute\\(route\\)/);
-  assert.match(app,/window\\.addEventListener\\('popstate',\\(\\)=>\\{handlingPopState=true/);
-  assert.match(app,/window\\.addEventListener\\('keydown',e=>\\{\\s*const focusedMoreMenu=\\$\\('#mobileMoreMenu'\\)/);
-  assert.match(app,/if\\(e\\.key!=='Escape'\\)return/);
+  assert.ok(app.includes("function installPageBack(){const host=$('#pageView');if(!host)return;$('#pageBack')?.remove()"));
+  assert.ok(app.includes("const parentView=activeView==='profile'?profileReturnView:activeView"));
+  assert.ok(app.includes("showListView(destination);handlingPopState=false;replaceRoute(destination)"));
+  assert.ok(app.includes("view==='profile'&&activeView!=='profile')profileReturnView=activeView"));
+  assert.match(app,/function pushRoute\(route\)/);
+  assert.match(app,/function replaceRoute\(route\)/);
+  assert.match(app,/window\.addEventListener\('popstate',\(\)=>\{handlingPopState=true/);
+  assert.match(app,/window\.addEventListener\('keydown',e=>\{\s*const focusedMoreMenu=\$\('#mobileMoreMenu'\)/);
+  assert.match(app,/if\(e\.key!=='Escape'\)return/);
 });
 
 test('compact preference changes layout density', () => {
