@@ -53,7 +53,8 @@ test('profile page has a working route back to its parent section', () => {
   assert.match(app,/function replaceRoute\(route\)/);
   assert.match(app,/\$\('#backButton'\)\.onclick=\(\)=>\{replaceRoute\(activeView==='chats'\?'chats':activeView\);activeChat=null;cancelReply\(\)/);
   assert.match(app,/window\.addEventListener\('popstate',\(\)=>\{handlingPopState=true/);
-  assert.match(app,/window\.addEventListener\('keydown',e=>\{\s*const focusedMoreMenu=\$\('#mobileMoreMenu'\)/);\n  assert.match(app,/if\(e\.key!=='Escape'\)return/);
+  assert.match(app,/window\.addEventListener\('keydown',e=>\{\s*const focusedMoreMenu=\$\('#mobileMoreMenu'\)/);
+  assert.match(app,/if\(e\.key!=='Escape'\)return/);
 });
 
 test('compact preference changes layout density', () => {
