@@ -320,8 +320,8 @@ test('navigation boot and list interactions use multi-element selectors safely',
 test('deep links restore the selected LinkedHub view when the app is opened or refreshed', () => {
  const app=read('app.js');
  assert.match(app,/const initialRoute=decodeURIComponent\(location\.hash\.slice\(1\)\)/);
- assert.match(app,/if\(initialRoute\.startsWith\('chat:'\)\)openChat/);
- assert.match(app,/else if\(initialRoute\.startsWith\('channel:'\)\)openChannel/);
+ assert.ok(app.includes("if(initialRoute.startsWith('chat:')){const id=initialRoute.slice(5);if(state.people.some(p=>p.id===id))openChat(id);else{showListView('chats');replaceRoute('chats')}}"));
+ assert.ok(app.includes("else if(initialRoute.startsWith('channel:')){const id=initialRoute.slice(8);if((state.channels||[]).some(ch=>ch.id===id))openChannel(id);else{showListView('channels');replaceRoute('channels')}}"));
  assert.match(app,/else replaceRoute\('chats'\)/);
 });
 
@@ -412,6 +412,6 @@ test('opening a channel clears stale chat selection and closes the conversation 
 test('channel detail back action restores the channels route and navigation state', () => {
  const app=read('app.js');
  assert.ok(app.includes("$('#channelBack').onclick=()=>{activeChannelId=null;replaceRoute('channels');renderChannels();renderNav()}"));
- assert.ok(app.includes("else if(route.startsWith('channel:')){openChannel(route.slice(8))}"));
+ assert.ok(app.includes("else if(route.startsWith('channel:')){const id=route.slice(8);if((state.channels||[]).some(ch=>ch.id===id)){openChannel(id)}else{showListView('channels');replaceRoute('channels')}}"));
  assert.ok(app.includes("else if(['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(route)){showListView(route)}"));
 });
