@@ -22,6 +22,7 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - Record voice messages using the browser microphone, with a live timer, animated waveform, cancel control, and inline playback; short recordings are stored locally in browser storage
 - Attach photos and videos with inline previews, video playback, and a full-screen media viewer; binary files are kept in browser IndexedDB on this device
 - Create text stories with selectable backgrounds, browse story rings, and view updates with timed progress bars; stories expire after 24 hours and stay local to this browser
+- Create and browse broadcast channels, subscribe or unsubscribe, and publish text posts to locally stored channel feeds
 - Add contacts and create group conversations
 - Contacts directory with profile previews
 - Calls history with clear-history control
