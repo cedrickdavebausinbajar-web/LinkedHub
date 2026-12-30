@@ -58,3 +58,5 @@ LinkedHub is currently a front-end prototype. Messages, contacts, groups, settin
 4. Add secure file storage and upload validation.
 5. Add WebRTC calling and push notifications.
 6. Add automated accessibility, browser, and end-to-end tests.
+
+- Create polls and quizzes in chats and groups with 2–6 options, single or multiple voting, answer results, quiz correctness feedback, and poll closing; votes are stored locally on this device
