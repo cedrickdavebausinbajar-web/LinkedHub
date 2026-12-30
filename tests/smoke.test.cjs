@@ -226,3 +226,6 @@ test('group activity center tracks membership and announcement events, filters s
 
 
 test('group engagement insights summarize participation, topic activity, reports, date ranges and daily trends',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['groupInsightsRange','groupInsightsSummary','groupTopicInsights','groupContributorInsights','groupActivityTrend','const renderInsights=','Active contributors','Most active topics','Daily messages'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.group-insights-summary'));assert.ok(css.includes('.group-trend-column'));});
+
+
+test('group analytics include membership history, net member growth and admin activity rankings',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['function groupMembershipEvent','membershipHistory','groupMembershipInsights','groupAdminInsights','groupMembershipHistoryList','Joined / approved','Net change','Current members','Member history','groupMembershipEvent(group'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.group-membership-event'));assert.ok(css.includes('.group-membership-dot'));});
