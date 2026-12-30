@@ -1,3 +1,5 @@
+test('mobile theme control toggles the shared theme state and reflects the next action',()=>{const app=read('app.js'),html=read('index.html');assert.ok(html.includes('id="themeButtonMobile"'));assert.ok(app.includes("$('#themeButtonMobile').onclick=()=>setTheme(state.theme==='dark'?'light':'dark')"));assert.ok(app.includes("mobileTheme.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme')"));});
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
