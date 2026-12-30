@@ -86,3 +86,15 @@ test('own messages can be edited or deleted with confirmation', () => {
   assert.match(app, /Delete this message\? This cannot be undone\./);
   assert.ok(css.includes('.message-actions'));
 });
+
+
+test('conversation message search finds and navigates matching messages', () => {
+  const app = read('app.js');
+  const html = read('index.html');
+  const css = read('styles.css');
+  assert.ok(app.includes('function updateMessageSearch()'));
+  assert.ok(app.includes('function jumpToMessage(direction)'));
+  assert.match(html, /id="messageSearchInput"/);
+  assert.match(html, /id="messageSearchNext"/);
+  assert.ok(css.includes('.message.search-current'));
+});
