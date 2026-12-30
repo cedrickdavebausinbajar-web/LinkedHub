@@ -184,3 +184,11 @@ test('each conversation can customize and reset its own theme and wallpaper',()=
 
 
 test('messages can be opened in external translation with a saved per-chat target language',()=>{const app=read('app.js'),css=read('styles.css');for(const feature of ['const translationLanguages=','function chatTranslationLanguage(p)','function openMessageTranslation(messageId)','function translationUrl(text,language)'])assert.ok(app.includes(feature),'missing '+feature);assert.match(app,/data-message-action="translate"/);assert.match(app,/p\.translationLanguage=select\.value/);assert.match(app,/translate\.google\.com/);assert.match(app,/target="_blank" rel="noopener noreferrer"/);assert.ok(css.includes('.translation-dialog'));});
+
+test('group administration supports member roles, permissions, invite links, and join requests', () => {
+ const app=read('app.js'),html=read('index.html'),css=read('styles.css');
+ for(const feature of ['function groupRole(group,userId=\'me\')','function ensureGroupSettings(group)','function openGroupManagement()','function processGroupInvite()']) assert.ok(app.includes(feature),'missing '+feature);
+ for(const action of ['data-role-member','data-remove-member','createGroupInvite','data-copy-invite','data-revoke-invite','data-accept-request','data-reject-request','data-group-permission']) assert.ok(app.includes(action),'missing '+action);
+ assert.match(app,/ownerId:'me'/);assert.match(app,/memberIds:\['me',\.\.\.members\.map/);assert.match(app,/history\.replaceState/);
+ assert.match(html,/id="groupAdminButton"/);assert.ok(css.includes('.group-admin-dialog'));assert.ok(css.includes('.group-admin-member'));
+});
