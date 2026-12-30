@@ -290,10 +290,10 @@ test('local backup export is versioned and restore validates before replacing st
 
 test('navigation boot and list interactions use multi-element selectors safely', () => {
  const app=read('app.js');
- assert.doesNotMatch(app,/(?<!\\$)\\$\\([^)]*\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\[data-view\\]'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\.nav-button'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\.mobile-nav button'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\[data-message\\]'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\[data-filter\\]'\\)\\.forEach/);
+ assert.doesNotMatch(app,/(?<!\$)\$\([^)]*\)\.forEach/);
+ assert.match(app,/\$\$\('\[data-view\]'\)\.forEach/);
+ assert.match(app,/\$\$\('\.nav-button'\)\.forEach/);
+ assert.match(app,/\$\$\('\.mobile-nav button'\)\.forEach/);
+ assert.match(app,/\$\$\('\[data-message\]'\)\.forEach/);
+ assert.match(app,/\$\$\('\[data-filter\]'\)\.forEach/);
 });
