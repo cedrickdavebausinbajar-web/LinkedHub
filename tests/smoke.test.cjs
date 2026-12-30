@@ -455,3 +455,6 @@ test('desktop More navigation exposes Contacts and Calls without duplicating pri
  const menuStart=html.indexOf('id="mobileMoreMenu"'),menuEnd=html.indexOf('<nav class="mobile-nav"',menuStart),menu=html.slice(menuStart,menuEnd);
  for(const view of ['contacts','calls']) assert.ok(menu.includes('data-view="'+view+'"'),'More must retain '+view);
 });
+
+
+test('More navigation exposes menu semantics and supports keyboard item navigation',()=>{const app=read('app.js'),html=read('index.html');assert.match(html,/data-mobile-more[^>]*aria-haspopup="menu"/);assert.match(html,/id="mobileMoreMenu" role="menu"/);assert.match(html,/role="menuitem"/);assert.match(app,/e\.key==='ArrowDown'\|\|e\.key==='ArrowUp'\|\|e\.key==='Home'\|\|e\.key==='End'/);assert.match(app,/items\[next\]\?\.focus\(\{preventScroll:true\}\)/);});
