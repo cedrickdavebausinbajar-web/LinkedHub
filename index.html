@@ -37,8 +37,19 @@
   <div class="filter-row" id="filterRow"><button class="filter-chip active" data-filter="all">All</button><button class="filter-chip" data-filter="unread">Unread</button><button class="filter-chip" data-filter="groups">Groups</button><button class="filter-chip" id="newGroup" style="margin-left:auto">＋ Group</button></div>
   <div class="folder-tabs" id="folderTabs" aria-label="Chat folders"></div>
   <section class="stories-strip" id="storiesStrip" aria-label="Stories"></section><div class="scroll-list" id="chatList" aria-live="polite"></div>
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <button class="active" data-view="chats"><b>▤</b>Chats</button><button data-view="contacts"><b>♙</b>People</button><button data-view="channels"><b>◉</b>Channels</button><button data-view="scheduled"><b>◷</b>Scheduled</button><button data-view="calls"><b>◖</b>Calls</button><button data-view="settings"><b>⚙</b>Settings</button>
+  <div class="mobile-more-menu" id="mobileMoreMenu" hidden aria-label="More navigation">
+    <button type="button" data-view="channels"><span>◉</span><span><strong>Channels</strong><small>Broadcasts and updates</small></span></button>
+    <button type="button" data-view="saved"><span>☆</span><span><strong>Saved Messages</strong><small>Your personal cloud</small></span></button>
+    <button type="button" data-view="scheduled"><span>◷</span><span><strong>Scheduled Messages</strong><small>Messages to send later</small></span></button>
+    <button type="button" data-folder="archived"><span>▣</span><span><strong>Archived Chats</strong><small>Hidden conversations</small></span></button>
+    <button type="button" data-action="new-group"><span>＋</span><span><strong>New Group</strong><small>Start a group conversation</small></span></button>
+  </div>
+  <nav class="mobile-nav" aria-label="Main navigation">
+    <button type="button" class="active" data-view="chats"><b>▤</b><span>Chats</span></button>
+    <button type="button" data-view="contacts"><b>♙</b><span>Contacts</span></button>
+    <button type="button" data-view="calls"><b>◖</b><span>Calls</span></button>
+    <button type="button" data-view="settings"><b>⚙</b><span>Settings</span></button>
+    <button type="button" data-mobile-more aria-expanded="false"><b>⋯</b><span>More</span></button>
   </nav>
 </section>
 <main class="workspace" id="workspace">
