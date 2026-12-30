@@ -442,3 +442,15 @@ test('Contacts and Calls are available only inside More navigation on desktop an
  assert.ok(app.includes("if(view==='contacts')renderContacts()"),'Contacts route must keep its renderer');
  assert.ok(app.includes("else if(view==='calls')renderCalls()"),'Calls route must keep its renderer');
 });
+
+
+test('desktop More navigation exposes Contacts and Calls without duplicating primary rail destinations',()=>{
+ const html=read('index.html'),css=read('styles.css');
+ const railStart=html.indexOf('<aside class="rail"'),railEnd=html.indexOf('</aside>',railStart),rail=html.slice(railStart,railEnd);
+ assert.ok(rail.includes('data-mobile-more'),'desktop rail must expose More');
+ assert.ok(rail.includes('aria-controls="mobileMoreMenu"'),'More trigger must identify its menu');
+ assert.ok(css.includes('@media(min-width:701px){.mobile-more-menu{position:fixed;z-index:130;'),'desktop More menu must be visible and positioned');
+ for(const view of ['channels','saved','scheduled','settings']) assert.ok(css.includes('button[data-view="'+view+'"]{display:none}'),'hide duplicate '+view+' in desktop More');
+ const menuStart=html.indexOf('id="mobileMoreMenu"'),menuEnd=html.indexOf('<nav class="mobile-nav"',menuStart),menu=html.slice(menuStart,menuEnd);
+ for(const view of ['contacts','calls']) assert.ok(menu.includes('data-view="'+view+'"'),'More must retain '+view);
+});
