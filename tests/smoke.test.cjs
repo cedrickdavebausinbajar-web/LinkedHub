@@ -313,7 +313,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.ok(app.includes("$$('.mobile-nav button').forEach"));
  assert.ok(app.includes("$$('[data-message]').forEach"));
  assert.ok(app.includes("$$('[data-filter]').forEach"));
- assert.ok(app.includes("b.textContent='‹ Back to chats';b.setAttribute('aria-label','Back to chats');b.onclick=()=>showListView('chats')"));
+ assert.ok(app.includes("b.textContent='‹ Back to chats';b.setAttribute('aria-label','Back to chats');b.onclick=()=>{handlingPopState=true;showListView('chats');handlingPopState=false;replaceRoute('chats')}"));
 });
 
 
