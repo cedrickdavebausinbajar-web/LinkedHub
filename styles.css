@@ -64,3 +64,7 @@
 
 /* Unread and browser notification affordances */
 .nav-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--primary);color:white;font-size:10px;font-weight:800;line-height:1}.nav-unread-badge[hidden],.nav-count[hidden]{display:none}.mobile-nav .nav-unread-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:15px;height:15px;font-size:9px}.mobile-nav button{position:relative}.notification-permission-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0}.notification-permission-row strong,.notification-permission-row small{display:block}.notification-permission-row strong{font-size:12px}.notification-permission-row small{margin-top:4px;color:var(--muted);font-size:10px}
+
+
+/* Telegram-inspired local message delivery indicators */
+.message-delivery-status{display:inline-block;margin-left:4px;font-size:12px;font-weight:800;letter-spacing:-2px;vertical-align:-1px;color:var(--muted)}.message-delivery-status.is-sending{letter-spacing:0;font-size:11px}.message-delivery-status.is-delivered{color:var(--muted)}.message-delivery-status.is-read{color:#36a5ed}.message-delivery-status.is-failed{letter-spacing:0;color:var(--red);font-weight:900}
