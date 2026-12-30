@@ -297,7 +297,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  const app=read('app.js');
  assert.doesNotMatch(app,/(?<!\$)\$\([^)]*\)\.forEach/);
  assert.equal(app.includes('$$$('),false);
- assert.ok(app.includes("const viewButton=e.target.closest('[data-view]')"));
+ assert.ok(app.includes("const viewButton=e.target.closest('button[data-view]')"));
  assert.ok(app.includes("document.addEventListener('click',e=>"));
  assert.ok(app.includes("if(!['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"));
  const html=read('index.html'),css=read('styles.css');
@@ -360,4 +360,15 @@ test('all navigation controls share one capture-phase route controller and remai
  assert.ok(css.includes('z-index:130'));
  assert.ok(css.includes('.nav-button:focus-visible'));
  assert.ok(css.includes('touch-action:manipulation'));
+});
+
+
+test('premium visual system uses consistent SVG icons and polished layouts across primary app surfaces',()=>{
+ const app=read('app.js'),html=read('index.html'),css=read('styles.css');
+ assert.ok(app.includes('const icon=(name,size=20)=>'));
+ for(const name of ['messages','groups','contacts','channels','saved','scheduled','calls','settings','bell','shield','device','account'])assert.ok(app.includes(name+':')||app.includes("'"+name+"'"),'missing icon '+name);
+ for(const id of ['conversationVoiceCallButton','conversationVideoCallButton','groupTopicsButton','groupCommunityButton','groupAdminButton','conversationAppearanceButton','conversationArchiveButton','conversationNotificationsButton','disappearingMessagesButton','pinnedMessagesButton','searchMessagesButton','attachButton','moreButton'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.ok(html.includes('class="lh-icon"'));
+ for(const selector of ['.settings-nav-item.active','.settings-section','.contact-card:hover','.channel-card:hover','.conversation-head','.composer:focus-within','.mobile-more-menu .more-menu-icon svg'])assert.ok(css.includes(selector),'missing premium styling '+selector);
+ assert.ok(css.includes('prefers-reduced-motion'));
 });
