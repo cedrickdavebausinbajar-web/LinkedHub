@@ -15,6 +15,7 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - Searchable chat list with All, Unread, and Groups filters
 - Sample direct and group conversations
 - Send messages locally, with timestamps and read-state styling
+- React to any message with 👍 ❤️ 😂 😮; counts and your selected reactions toggle and persist in local storage
 - Add contacts and create group conversations
 - Contacts directory with profile previews
 - Calls history with clear-history control
