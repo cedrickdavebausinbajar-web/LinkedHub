@@ -310,7 +310,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  const html=read('index.html'),css=read('styles.css');
  assert.ok(html.includes('id="mobileMoreMenu"'));
  for(const view of ['chats','groups','contacts','calls','settings']) assert.ok(html.includes('data-view="'+view+'"'));
- assert.ok(html.includes('data-mobile-more'));
+ assert.ok(!html.includes('data-mobile-more'),'Menu trigger is rendered only inside the Profile page');assert.ok(read('app.js').includes('profile-menu-trigger'),'Profile header must provide the Menu trigger');
  assert.ok(html.indexOf('<nav class="mobile-nav"')>html.indexOf('<section class="list-panel">'));
  assert.ok(html.includes('data-folder="archived"'));
  assert.ok(css.includes('.mobile-nav{position:fixed'));
