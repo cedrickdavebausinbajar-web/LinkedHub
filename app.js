@@ -170,7 +170,8 @@ function renderFeed(){
  $$('[data-feed-like]').forEach(b=>b.onclick=()=>{const post=state.feedPosts.find(p=>p.id===b.dataset.feedLike);if(!post)return;post.likes=Math.max(0,Number(post.likes)||0)+(post.likedByMe?-1:1);post.likedByMe=!post.likedByMe;save();renderFeed()});
  $$('[data-feed-comment-form]').forEach(form=>form.onsubmit=e=>{e.preventDefault();const post=state.feedPosts.find(p=>p.id===form.dataset.feedCommentForm),value=String(form.elements.comment.value||'').trim();if(!post||!value)return;post.comments=Array.isArray(post.comments)?post.comments:[];post.comments.push({id:'comment-'+Date.now(),author:state.profile.name||'You',text:value,createdAt:Date.now()});save();renderFeed()});
  $$('[data-feed-filter]').forEach(b=>b.onclick=()=>{const following=b.dataset.feedFilter==='following';$$('[data-feed-filter]').forEach(x=>x.classList.toggle('active',x===b));$$('.feed-post').forEach(card=>{const post=state.feedPosts.find(p=>p.id===card.dataset.feedPost);card.hidden=following&&post?.ownerId!=='me'&&!(state.profile.following||[]).includes(post?.ownerId)})});
- hydrateProfileAvatars();hydrateFeedMedia();
+ hydrateProfileAvatars();
+ hydrateFeedMedia();
 }async function startFeedLive(){
  if(feedLiveStream){toast('Your live preview is already running');return}
  if(!navigator.mediaDevices?.getUserMedia){toast('Camera access requires a supported browser and secure connection');return}
