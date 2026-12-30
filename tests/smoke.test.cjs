@@ -297,3 +297,8 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.match(app,/\$\$\('\[data-message\]'\)\.forEach/);
  assert.match(app,/\$\$\('\[data-filter\]'\)\.forEach/);
 });
+
+test('service worker cache version is bumped for the repaired interaction bundle', () => {
+ const worker=read('sw.js');
+ assert.match(worker,/linkedhub-shell-v23/);
+});
