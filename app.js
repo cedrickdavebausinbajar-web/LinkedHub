@@ -471,5 +471,5 @@ window.addEventListener('keydown',e=>{
  if($('#pageView')?.style.display==='block'&&$('#pageBack')){$('#pageBack').click();return}
 });
 window.addEventListener('popstate',()=>{handlingPopState=true;const route=history.state?.route||'chats';if(route.startsWith('chat:')){const id=route.slice(5);if(state.people.some(p=>p.id===id))openChat(id);else{showListView('chats');replaceRoute('chats')}}else if(route.startsWith('channel:')){const id=route.slice(8);if((state.channels||[]).some(ch=>ch.id===id)){openChannel(id)}else{showListView('channels');replaceRoute('channels')}}else if(['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(route)){showListView(route)}else{showListView('chats');replaceRoute('chats')}handlingPopState=false});
-document.addEventListener('DOMContentLoaded',init);
+document.addEventListener('DOMContentLoaded',()=>{if(window.LinkedHubSupabase?.requireAuth)window.LinkedHubSupabase.requireAuth(init);else init();});
 })();
