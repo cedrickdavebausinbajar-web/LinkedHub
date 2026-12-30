@@ -919,3 +919,120 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .avatar{overflow:hidden}
 .avatar img{object-fit:cover;object-position:var(--avatar-x,50%) var(--avatar-y,50%);transform:scale(calc(var(--avatar-zoom,100%)/100));transform-origin:center}
 .profile-banner-image{object-fit:cover;object-position:var(--banner-x,50%) var(--banner-y,50%);transform:scale(calc(var(--banner-zoom,100%)/100));transform-origin:center}
+
+
+/* Facebook-inspired Feed refresh — presentation only; no feed behavior changes. */
+.feed-page{
+  width:100%;max-width:720px;margin:0 auto;padding:22px 20px 44px;
+}
+.feed-page-heading{
+  align-items:center;margin-bottom:14px;padding:0 2px;
+}
+.feed-page-heading h1{font-size:30px;letter-spacing:-.7px}
+.feed-page-heading p{font-size:13px}
+.feed-create-shortcut{width:42px;height:42px;border-radius:50%;box-shadow:none}
+.feed-filter-tabs{
+  gap:0;margin:0 0 14px;border:0;border-bottom:1px solid var(--line);
+}
+.feed-filter-tabs button{
+  flex:1;padding:13px 10px;border-bottom:3px solid transparent;
+  border-radius:0;font-size:13px;
+}
+.feed-filter-tabs button.active{border-color:var(--primary);color:var(--primary)}
+.feed-composer,.feed-post{
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);box-shadow:0 1px 2px #18283d12;
+  padding:15px 16px;margin:0 0 13px;
+}
+.feed-composer{padding:15px 16px 10px}
+.feed-compose-top{align-items:center;gap:11px}
+.feed-compose-top>.avatar{width:42px;height:42px;font-size:13px}
+.feed-compose-field{background:var(--surface-2);border-radius:24px;padding:10px 15px}
+.feed-compose-prompt{display:none}
+.feed-compose-field textarea{
+  min-height:38px;max-height:130px;padding:0;font-size:14px;line-height:1.45;
+}
+.feed-compose-actions{
+  border-top:1px solid var(--line);padding-top:10px;margin-top:12px;gap:8px;
+}
+.feed-upload-label{
+  border:0;border-radius:8px;background:transparent;padding:9px 10px;
+}
+.feed-upload-label:hover{background:var(--surface-2)}
+.feed-compose-actions .subtle{font-size:10px}
+.feed-compose-actions .primary-button{min-width:92px;border-radius:8px}
+.feed-live-panel{
+  border-radius:12px;padding:15px 16px;margin-bottom:13px;
+  box-shadow:0 1px 2px #18283d0d;
+}
+.feed-live-start,.feed-live-end{border-radius:8px}
+.feed-post{padding:15px 16px 8px}
+.feed-post-head{align-items:center}
+.feed-author{gap:10px}
+.feed-author .avatar{width:42px;height:42px;font-size:13px}
+.feed-author>span{gap:3px}
+.feed-author strong{font-size:14px;letter-spacing:-.1px}
+.feed-author small{font-size:11px}
+.feed-post-text{font-size:14px;line-height:1.55;margin:13px 0 15px}
+.feed-media{border-radius:3px;margin:12px -16px 0}
+.feed-media img,.feed-media video{
+  width:100%;max-height:620px;object-fit:contain;background:#111;
+}
+.feed-attachment-name{padding:7px 0}
+.feed-post-footer{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+  padding:7px 0;margin-top:8px;border-top:1px solid var(--line);
+}
+.feed-post-footer button{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:39px;padding:8px 5px;border:0;border-radius:7px;
+  font-size:13px;color:var(--muted);
+}
+.feed-post-footer button:hover{background:var(--surface-2);color:var(--primary)}
+.feed-post-footer button small{font-size:12px;color:inherit}
+.feed-comment-count{
+  display:flex;align-items:center;justify-content:center;
+  margin:0;font-size:12px;white-space:nowrap;
+}
+.feed-comments{padding:7px 0 0;border-top:1px solid var(--line)}
+.feed-comment{
+  margin:6px 0;padding:8px 11px;border-radius:12px;
+  background:var(--surface-2);font-size:12px;color:var(--text);
+}
+.feed-comment-author{border:0;background:transparent;padding:0;color:var(--text);font-weight:800;cursor:pointer}
+.feed-comment-form{align-items:center;margin:9px 0 4px}
+.feed-comment-form input{
+  min-height:40px;border:0;border-radius:22px;padding:10px 15px;
+  background:var(--surface-2);font-size:13px;
+}
+.feed-comment-form button{border-radius:8px}
+.feed-empty{border-radius:12px;box-shadow:0 1px 2px #18283d0d}
+.feed-local-note{margin:15px 0;font-size:10px}
+:root:not([data-theme=dark]) .feed-page{--feed-canvas:#f0f2f5}
+:root:not([data-theme=dark]) .feed-composer,
+:root:not([data-theme=dark]) .feed-post,
+:root:not([data-theme=dark]) .feed-live-panel,
+:root:not([data-theme=dark]) .feed-empty{
+  background:#fff;border-color:#e1e5eb;
+}
+:root:not([data-theme=dark]) .feed-compose-field,
+:root:not([data-theme=dark]) .feed-comment-form input,
+:root:not([data-theme=dark]) .feed-comment{background:#f0f2f5}
+@media(max-width:700px){
+  .feed-page{max-width:none;padding:13px 10px 30px}
+  .feed-page-heading{margin:0 2px 12px}
+  .feed-page-heading h1{font-size:27px}
+  .feed-composer,.feed-post{padding:13px 13px 7px;border-radius:11px;margin-bottom:10px}
+  .feed-compose-actions{gap:3px}
+  .feed-compose-actions .subtle{display:none}
+  .feed-compose-actions .primary-button{min-width:82px;padding:9px 12px}
+  .feed-post-head .icon-button{width:34px;height:34px}
+  .feed-post-text{font-size:14px}
+  .feed-media{margin-left:-13px;margin-right:-13px;border-radius:2px}
+  .feed-media img,.feed-media video{max-height:480px}
+  .feed-post-footer{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
+  .feed-post-footer button{font-size:12px;gap:4px;padding:7px 2px}
+  .feed-post-footer button small{font-size:11px}
+  .feed-comment-count{font-size:10px}
+  .feed-live-panel{padding:13px;border-radius:11px}
+}
