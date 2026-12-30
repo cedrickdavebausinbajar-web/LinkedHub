@@ -629,3 +629,16 @@ test('desktop and mobile theme controls share one persisted theme state and upda
  assert.match(app,/themeLabel\.textContent=dark\?'Light appearance':'Dark appearance'/);
  assert.match(app,/\$\('#themeButtonMobile'\)\.onclick=\(\)=>setTheme/);
 });
+
+test('Feed and Profile share premium LinkedHub brand, theme and settings controls',()=>{
+ const app=read('app.js'),css=read('styles.css');
+ assert.match(app,/class="facefeed-brand" href="#feed"/);
+ assert.match(app,/class="brand-wordmark">Linked<span>Hub<\/span>/);
+ assert.match(app,/class="section-topbar-actions"/);
+ assert.match(app,/class="section-page-topbar"/);
+ assert.match(app,/data-section-theme/);
+ assert.match(app,/data-view="settings" aria-label="Open settings"/);
+ assert.match(app,/const sectionTheme=target\.closest\('\[data-section-theme\]'\)/);
+ assert.match(css,/\.section-page-topbar/);
+ assert.match(css,/\.facefeed-brand \.brand-mark/);
+});
