@@ -513,7 +513,7 @@ test('More navigation exposes the active secondary route accessibly on mobile an
 test('settings tabs point to the exact unique panel IDs and each panel keeps its own accessible label',()=>{
  const app=read('app.js');
  assert.ok(app.includes("section.id='settings-panel-'+section.dataset.settingsPanel;section.setAttribute('role','region');section.setAttribute('aria-labelledby','settings-tab-'+section.dataset.settingsPanel)"));
- assert.ok(app.includes("aria-controls=\\"settings-panel-'+key+'\\""));
+ assert.match(app,/aria-controls="settings-panel-'\+key\+'"/);
  assert.ok(app.includes("section.setAttribute('aria-labelledby','settings-tab-'+section.dataset.settingsPanel)"));
  assert.ok(!app.includes("section.id='settings-panel-'+section.dataset.settingsPanel+(index?'-'+index:'')"));
 });
