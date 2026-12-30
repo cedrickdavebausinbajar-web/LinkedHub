@@ -1036,3 +1036,77 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .feed-comment-count{font-size:10px}
   .feed-live-panel{padding:13px;border-radius:11px}
 }
+
+/* Facefeed-inspired LinkedHub feed replacement */
+.facefeed-shell{min-height:100%;background:#f0f2f5;color:#050505;padding-bottom:28px}
+:root[data-theme=dark] .facefeed-shell{background:#18191a;color:#e4e6eb}
+.facefeed-header{position:sticky;top:0;z-index:35;height:58px;background:#fff;border-bottom:1px solid #e4e6eb;box-shadow:0 1px 3px #0000000b}
+:root[data-theme=dark] .facefeed-header{background:#242526;border-color:#3e4042}
+.facefeed-header-inner{height:100%;max-width:720px;margin:auto;padding:0 14px;display:flex;align-items:center;gap:14px}
+.facefeed-brand{display:flex;align-items:center;gap:8px;flex:none;border:0;background:none;color:#1877f2;font-weight:850;font-size:17px;letter-spacing:-.4px;padding:0}
+.facefeed-brand-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1877f2;color:#fff;font-size:21px;font-weight:900}
+.facefeed-search{height:38px;max-width:390px;flex:1;min-width:0;border-radius:22px;background:#f0f2f5;display:flex;align-items:center;gap:8px;padding:0 12px;color:#65676b}
+:root[data-theme=dark] .facefeed-search{background:#3a3b3c;color:#b0b3b8}
+.facefeed-search>span{font-size:21px;line-height:1}.facefeed-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:inherit;font-size:13px}
+.facefeed-search button,.facefeed-theme{width:30px;height:30px;flex:none;border:0;border-radius:50%;background:#e4e6eb;color:#606770;font-size:18px}
+:root[data-theme=dark] .facefeed-search button,:root[data-theme=dark] .facefeed-theme{background:#3a3b3c;color:#e4e6eb}
+.facefeed-search button[hidden]{display:none}.facefeed-theme{width:36px;height:36px;font-size:19px}
+.facefeed-main{width:min(100% - 24px,680px);margin:0 auto;padding:20px 0 40px}
+.facefeed-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.facefeed-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;color:#1877f2}
+.facefeed-heading h1{margin:3px 0;font-size:28px;line-height:1.15;font-weight:850;letter-spacing:-.7px}
+.facefeed-heading p{margin:4px 0 0;color:#65676b;font-size:13px}
+:root[data-theme=dark] .facefeed-heading p{color:#b0b3b8}
+.facefeed-create{width:40px;height:40px;border:0;border-radius:50%;background:#e7f3ff;color:#1877f2;font-size:25px}
+:root[data-theme=dark] .facefeed-create{background:#263951;color:#78b5ff}
+.facefeed-tabs{display:flex;gap:4px;border-bottom:1px solid #dadde1;margin-bottom:14px}
+:root[data-theme=dark] .facefeed-tabs{border-color:#3e4042}
+.facefeed-tabs button{flex:1;border:0;border-bottom:3px solid transparent;background:transparent;color:#65676b;padding:11px 12px;font-size:13px;font-weight:750}
+:root[data-theme=dark] .facefeed-tabs button{color:#b0b3b8}
+.facefeed-tabs button.active{border-color:#1877f2;color:#1877f2}.facefeed-tabs button span{font-size:11px;opacity:.8}
+.facefeed-composer,.facefeed-shell .feed-post,.facefeed-live{background:#fff!important;border:1px solid #e4e6eb!important;border-radius:12px!important;box-shadow:0 1px 2px #00000012!important;color:#050505}
+:root[data-theme=dark] .facefeed-composer,:root[data-theme=dark] .facefeed-shell .feed-post,:root[data-theme=dark] .facefeed-live{background:#242526!important;border-color:#3e4042!important;color:#e4e6eb}
+.facefeed-composer{padding:14px!important;margin-bottom:14px!important}
+.facefeed-shell .feed-compose-top{gap:11px}.facefeed-shell .feed-compose-field{background:#f0f2f5;border-radius:22px;padding:10px 14px}
+:root[data-theme=dark] .facefeed-shell .feed-compose-field{background:#3a3b3c}
+.facefeed-shell .feed-compose-prompt{display:none}
+.facefeed-shell .feed-compose-field textarea{min-height:45px;max-height:150px;resize:vertical;color:#050505;font-size:15px}
+:root[data-theme=dark] .facefeed-shell .feed-compose-field textarea{color:#e4e6eb}
+.facefeed-shell .feed-compose-actions{border-top:1px solid #e4e6eb;padding-top:11px;margin-top:12px;gap:9px}
+:root[data-theme=dark] .facefeed-shell .feed-compose-actions{border-color:#3e4042}
+.facefeed-shell .feed-upload-label{border:0;background:transparent;border-radius:8px;padding:8px 10px;color:#45a56b;font-size:12px}
+.facefeed-photo-icon{font-size:19px}.facefeed-shell .feed-compose-actions .subtle{font-size:11px;color:#65676b}
+:root[data-theme=dark] .facefeed-shell .feed-compose-actions .subtle{color:#b0b3b8}
+.facefeed-publish{min-width:76px!important;border-radius:8px!important;background:#1877f2!important;padding:9px 17px!important}
+.facefeed-preview{position:relative;margin:12px 0 0 52px;border-radius:10px;overflow:hidden;background:#18191a;max-height:300px}
+.facefeed-preview[hidden]{display:none}.facefeed-preview img,.facefeed-preview video{display:block;width:100%;max-height:300px;object-fit:contain}
+.facefeed-remove-preview{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#000b;color:white;font-size:20px}
+.facefeed-live{padding:12px 14px!important;margin-bottom:14px!important;display:flex;align-items:center;gap:12px}
+.facefeed-live .feed-live-copy h2{font-size:14px;margin:3px 0}.facefeed-live .feed-live-copy p{font-size:11px}
+.facefeed-live .feed-live-eyebrow{font-size:9px}.facefeed-live .feed-live-start{font-size:12px;padding:9px 13px}
+.facefeed-live .feed-live-stage{flex-basis:100%}.facefeed-results{display:grid;gap:12px}
+.facefeed-shell .feed-post{padding:14px!important;margin:0!important}.facefeed-shell .feed-post-head{margin:0}
+.facefeed-shell .feed-author{color:inherit}.facefeed-shell .feed-author strong{font-size:13px}
+.facefeed-shell .feed-author small{font-size:11px;color:#65676b}
+:root[data-theme=dark] .facefeed-shell .feed-author small{color:#b0b3b8}
+.facefeed-shell .feed-post-text{font-size:14px;line-height:1.5;margin:13px 0}
+.facefeed-shell .feed-media{margin:10px -14px 0;border-radius:0;max-height:560px;background:#18191a}
+.facefeed-shell .feed-media img,.facefeed-shell .feed-media video{width:100%;max-height:560px;object-fit:contain}
+.facefeed-shell .feed-post-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:4px;margin-top:10px;padding-top:9px;border-top:1px solid #e4e6eb}
+:root[data-theme=dark] .facefeed-shell .feed-post-footer{border-color:#3e4042}
+.facefeed-shell .feed-post-footer button{border-radius:7px;padding:9px 6px;font-size:12px;text-align:center}
+.facefeed-shell .feed-post-footer button:hover{background:#f0f2f5}
+:root[data-theme=dark] .facefeed-shell .feed-post-footer button:hover{background:#3a3b3c}
+.facefeed-shell .feed-post-footer small{font-size:11px}
+.facefeed-shell .feed-comment-count{align-self:center;white-space:nowrap;font-size:11px;color:#65676b}
+:root[data-theme=dark] .facefeed-shell .feed-comment-count{color:#b0b3b8}
+.facefeed-shell .feed-comments{margin-top:8px}.facefeed-shell .feed-comment{background:#f0f2f5;border-radius:14px;padding:8px 11px;font-size:12px}
+:root[data-theme=dark] .facefeed-shell .feed-comment{background:#3a3b3c}
+.facefeed-shell .feed-comment-author{border:0;background:transparent;color:inherit;font-weight:800;padding:0}
+.facefeed-shell .feed-comment-form input{border:0;border-radius:20px;background:#f0f2f5;padding:10px 14px}
+:root[data-theme=dark] .facefeed-shell .feed-comment-form input{background:#3a3b3c;color:#e4e6eb}
+.facefeed-shell .feed-comment-form .secondary-button{border-radius:20px}
+.facefeed-shell .feed-empty{background:#fff;border:1px solid #e4e6eb;border-radius:12px;color:#050505}
+:root[data-theme=dark] .facefeed-shell .feed-empty{background:#242526;border-color:#3e4042;color:#e4e6eb}
+.facefeed-shell .feed-local-note{text-align:center;color:#65676b;font-size:10px;margin:15px 0}
+@media(max-width:600px){.facefeed-header-inner{gap:9px;padding:0 10px}.facefeed-brand{font-size:0}.facefeed-brand-mark{font-size:21px}.facefeed-main{width:calc(100% - 18px);padding-top:14px}.facefeed-heading h1{font-size:25px}.facefeed-composer{padding:11px!important}.facefeed-shell .feed-compose-actions{gap:4px}.facefeed-shell .feed-compose-actions .subtle{flex-basis:100%;order:3}.facefeed-publish{margin-left:auto}.facefeed-live{align-items:flex-start;flex-wrap:wrap}.facefeed-live .feed-live-start{width:100%}.facefeed-preview{margin-left:0}.facefeed-shell .feed-media{margin-left:-11px;margin-right:-11px}.facefeed-shell .feed-post{padding:11px!important}}
