@@ -1173,3 +1173,117 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mobile-brand:focus-visible,.facefeed-brand:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
 .more-menu-heading .more-menu-mark.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#377df5,#7957e8);color:#fff;box-shadow:0 5px 14px #456ee52b}
 .more-menu-heading .more-menu-mark.brand-mark svg{width:100%;height:100%;padding:5px}
+
+
+/* Final shared chrome pass: Chats, Groups, Feed and Profile use one LinkedHub identity. */
+#pageView .facefeed-header,
+#pageView .profile-page-top.section-page-topbar{
+  min-height:66px;
+  height:auto;
+  background:var(--surface);
+  color:var(--text);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 4px 18px #12233d08;
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+#pageView .facefeed-header{width:100%;max-width:none}
+#pageView .facefeed-header-inner{
+  width:min(100%,900px);
+  max-width:900px;
+  min-height:66px;
+  height:auto;
+  margin-inline:auto;
+  padding:10px 18px;
+  gap:12px;
+}
+#pageView .facefeed-brand,
+#pageView .profile-page-top .facefeed-brand{
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  min-width:max-content;
+  color:var(--text);
+  font-size:inherit!important;
+}
+#pageView .facefeed-brand .brand-mark,
+#pageView .profile-page-top .facefeed-brand .brand-mark{
+  display:grid;
+  width:39px;
+  height:39px;
+  flex:none;
+  border-radius:13px;
+  background:linear-gradient(145deg,#398bff 0%,#5269ed 52%,#7655d9 100%);
+  color:#fff;
+  box-shadow:0 7px 18px #3978ef30,inset 0 1px 0 #ffffff55;
+}
+#pageView .facefeed-brand .brand-mark svg{display:block;width:100%;height:100%;padding:6px}
+#pageView .facefeed-brand .brand-wordmark{
+  display:inline!important;
+  color:var(--text);
+  font-size:18px!important;
+  line-height:1;
+  font-weight:850;
+  letter-spacing:-.8px;
+  white-space:nowrap;
+}
+#pageView .facefeed-brand .brand-wordmark span{color:var(--primary)}
+#pageView .facefeed-search{max-width:420px;min-width:90px;background:var(--surface-2);color:var(--muted)}
+#pageView .facefeed-search input{color:var(--text)}
+#pageView .section-topbar-actions,
+#pageView .profile-top-actions{display:flex;align-items:center;gap:8px;flex:none}
+#pageView .section-topbar-actions .topbar-action,
+#pageView .profile-top-actions .topbar-action{
+  width:40px;height:40px;flex:none;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface-2);
+  color:var(--muted);
+}
+#pageView .section-topbar-actions .topbar-action:hover,
+#pageView .profile-top-actions .topbar-action:hover{
+  background:var(--primary-soft);color:var(--primary);
+}
+#pageView .profile-page-top.section-page-topbar{
+  position:sticky;top:0;z-index:35;
+  width:100%;
+  padding:10px 18px;
+  margin-bottom:18px;
+}
+#pageView .profile-page-top .profile-page-heading{display:block}
+#pageView .profile-page-top .profile-menu-trigger{
+  min-height:40px;border:1px solid var(--line);
+  border-radius:13px;background:var(--surface-2);color:var(--text);
+}
+@media(max-width:700px){
+  #pageView .facefeed-header,
+  #pageView .profile-page-top.section-page-topbar{
+    min-height:calc(62px + env(safe-area-inset-top));
+    padding:calc(9px + env(safe-area-inset-top)) 12px 9px;
+  }
+  #pageView .facefeed-header-inner{
+    min-height:44px;padding:0;gap:8px;
+  }
+  #pageView .facefeed-brand .brand-mark,
+  #pageView .profile-page-top .facefeed-brand .brand-mark{
+    width:36px;height:36px;border-radius:12px;
+  }
+  #pageView .facefeed-brand .brand-wordmark{font-size:17px!important}
+  #pageView .facefeed-search{height:36px;flex:1;max-width:none;padding-inline:10px}
+  #pageView .section-topbar-actions,
+  #pageView .profile-top-actions{gap:6px}
+  #pageView .section-topbar-actions .topbar-action,
+  #pageView .profile-top-actions .topbar-action{width:36px;height:36px;border-radius:12px}
+  #pageView .profile-page-top.section-page-topbar{gap:8px;margin-bottom:14px}
+  #pageView .profile-page-top .profile-page-heading{display:none}
+  #pageView .profile-page-top .profile-menu-trigger{min-height:36px;padding:7px 9px}
+}
+@media(max-width:390px){
+  #pageView .facefeed-header-inner{gap:6px}
+  #pageView .facefeed-brand{gap:7px}
+  #pageView .facefeed-brand .brand-wordmark{font-size:16px!important}
+  #pageView .section-topbar-actions,
+  #pageView .profile-top-actions{gap:5px}
+  #pageView .section-topbar-actions .topbar-action,
+  #pageView .profile-top-actions .topbar-action{width:34px;height:34px}
+}
