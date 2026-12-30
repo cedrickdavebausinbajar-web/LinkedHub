@@ -290,17 +290,17 @@ test('local backup export is versioned and restore validates before replacing st
 
 test('navigation boot and list interactions use multi-element selectors safely', () => {
  const app=read('app.js');
- assert.doesNotMatch(app,/(?<!\\$)\\$\\([^)]*\\)\\.forEach/);
- assert.doesNotMatch(app,/\\$\\$\\$\\s*\\(/);
- assert.match(app,/\\$\\$\\('\\[data-view\\]'\\)\\.forEach\\(b=>b\\.onclick=\\(\\)=>showListView\\(b\\.dataset\\.view\\)\\)/);
- assert.match(app,/\\$\\$\\('\\.nav-button'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\.mobile-nav button'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\[data-message\\]'\\)\\.forEach/);
- assert.match(app,/\\$\\$\\('\\[data-filter\\]'\\)\\.forEach/);
- assert.match(app,/b\\.textContent='‹ Back to chats';b\\.setAttribute\\('aria-label','Back to chats'\\);b\\.onclick=\\(\\)=>showListView\\('chats'\\)/);
+ assert.doesNotMatch(app,/(?<!\$)\$\([^)]*\)\.forEach/);
+ assert.equal(app.includes('$$$('),false);
+ assert.ok(app.includes("$$('[data-view]').forEach(b=>b.onclick=()=>showListView(b.dataset.view))"));
+ assert.ok(app.includes("$$('.nav-button').forEach"));
+ assert.ok(app.includes("$$('.mobile-nav button').forEach"));
+ assert.ok(app.includes("$$('[data-message]').forEach"));
+ assert.ok(app.includes("$$('[data-filter]').forEach"));
+ assert.ok(app.includes("b.textContent='‹ Back to chats';b.setAttribute('aria-label','Back to chats');b.onclick=()=>showListView('chats')"));
 });
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v23/);
+ assert.match(worker,/linkedhub-shell-v24/);
 });
