@@ -98,3 +98,16 @@ test('conversation message search finds and navigates matching messages', () => 
   assert.match(html, /id="messageSearchNext"/);
   assert.ok(css.includes('.message.search-current'));
 });
+
+
+test('message reactions render four options and persist toggle state locally', () => {
+  const app = read('app.js');
+  const css = read('styles.css');
+  assert.match(app, /function toggleReaction\(messageId,emoji\)/);
+  assert.match(app, /data-message-reaction/);
+  assert.match(app, /m\.myReactions\.includes\(emoji\)/);
+  assert.match(app, /m\.reactions\[emoji\]=count\+1/);
+  assert.match(app, /m\.reactions\[emoji\]=count-1/);
+  assert.match(app, /save\(\);renderMessages\(\)/);
+  assert.ok(css.includes('.reaction-chip.selected'));
+});
