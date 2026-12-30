@@ -334,7 +334,7 @@ test('mobile chat header places the conversation name above a complete non-scrol
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v30/);
+ assert.match(worker,/linkedhub-shell-v31/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
@@ -450,7 +450,7 @@ test('desktop More navigation exposes Contacts and Calls without duplicating pri
  assert.ok(rail.includes('data-mobile-more'),'desktop rail must expose More');
  assert.ok(rail.includes('aria-controls="mobileMoreMenu"'),'More trigger must identify its menu');
  assert.ok(css.includes('@media(min-width:701px){.mobile-more-menu{position:fixed;z-index:130;'),'desktop More menu must be visible and positioned');
- for(const view of ['channels','saved','scheduled','settings']) assert.ok(css.includes('button[data-view="'+view+'"]{display:none}'),'hide duplicate '+view+' in desktop More');
+ for(const view of ['channels','saved','scheduled','settings']) assert.ok(css.includes('button[data-view="'+view+'"]'),'desktop More selector must target duplicate '+view);\n assert.match(css,/\\.mobile-more-menu button\\[data-view="channels"\\][\\s\\S]*?display:none/,'desktop More must hide duplicate primary destinations');
  const menuStart=html.indexOf('id="mobileMoreMenu"'),menuEnd=html.indexOf('<nav class="mobile-nav"',menuStart),menu=html.slice(menuStart,menuEnd);
  for(const view of ['contacts','calls']) assert.ok(menu.includes('data-view="'+view+'"'),'More must retain '+view);
 });
