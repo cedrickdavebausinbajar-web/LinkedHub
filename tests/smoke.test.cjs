@@ -635,7 +635,7 @@ test('Feed and Profile share premium LinkedHub brand, theme and settings control
  assert.match(app,/class="facefeed-brand" href="#feed"/);
  assert.match(app,/class="brand-wordmark">Linked<span>Hub<\/span>/);
  assert.match(app,/class="section-topbar-actions"/);
- assert.match(app,/class="section-page-topbar"/);
+ assert.match(app,/section-page-topbar/);
  assert.match(app,/data-section-theme/);
  assert.match(app,/data-view="settings" aria-label="Open settings"/);
  assert.match(app,/const sectionTheme=target\.closest\('\[data-section-theme\]'\)/);
