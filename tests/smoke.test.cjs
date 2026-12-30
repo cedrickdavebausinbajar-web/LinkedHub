@@ -118,3 +118,5 @@ test('messages can be pinned and opened from a dedicated pinned messages screen'
 });
 
 test('messages can be forwarded between chats with original source attribution', () => { const app=read('app.js'),css=read('styles.css'); assert.match(app,/function forwardMessage\(messageId\)/); assert.match(app,/function confirmForward\(\)/); assert.match(app,/data-message-action="forward"/); assert.match(app,/forwardedFrom:\{chat:source\.name,sender\}/); assert.match(app,/Forward message/); assert.ok(css.includes('.forwarded-label')); });
+
+test('reply context can jump to its original message', () => { const app=read('app.js'),css=read('styles.css'); assert.match(app,/function jumpToReply\(messageId\)/); assert.match(app,/data-reply-jump=/); assert.match(app,/data-reply-preview-jump=/); assert.match(app,/Original message is no longer available/); assert.match(app,/jumpToReply\(quote\.dataset\.replyJump\)/); assert.ok(css.includes('.reply-target-highlight')); });
