@@ -687,3 +687,20 @@ test('Feed and Profile render the same exact section top-bar structure and share
  assert.match(profile,/data-section-theme/);
  assert.match(profile,/data-view="settings" aria-label="Open settings"/);
 });
+
+test('public profile lookup uses an explicit public field allowlist and supports UUID or username lookup',()=>{
+ const client=read('supabase-client.js'),app=read('app.js');
+ assert.match(client,/async loadPublicProfile\(identifier\)/);
+ assert.match(client,/select\('id,username,full_name,bio,avatar_url,banner_url/);
+ assert.match(client,/query = uuid \? query\.eq\('id', value\) : query\.eq\('username', value\)/);
+ assert.match(app,/loadPublicProfile\(id\)\.then\(remote=>/);
+ assert.match(app,/Profile not found/);
+});
+test('follow relationships use authenticated Supabase rows rather than local demo-only state for remote profiles',()=>{
+ const client=read('supabase-client.js'),app=read('app.js');
+ for(const method of ['listFollowedProfileIds','getProfileFollowState','followProfile','unfollowProfile'])assert.ok(client.includes('async '+method+'('),'missing '+method);
+ assert.match(client,/follower_id: user\.id, following_id: profileId/);
+ assert.match(client,/\.eq\('follower_id', user\.id\)\.eq\('following_id', profileId\)/);
+ assert.match(app,/if\(p\._remoteProfile\)/);
+ assert.match(app,/state\.profile\.following=await window\.LinkedHubSupabase\.listFollowedProfileIds\(\)/);
+});
