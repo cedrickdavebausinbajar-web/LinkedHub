@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "supabase-client.js"
       - "index.html"
       - "styles.css"
       - "icon.svg"
@@ -55,7 +56,7 @@ jobs:
       - name: Package current LinkedHub web app
         run: |
           mkdir -p app/src/main/assets/www
-          cp index.html app.js styles.css icon.svg manifest.webmanifest sw.js app/src/main/assets/www/
+          cp index.html app.js supabase-client.js styles.css icon.svg manifest.webmanifest sw.js app/src/main/assets/www/
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
       - name: Upload debug APK
