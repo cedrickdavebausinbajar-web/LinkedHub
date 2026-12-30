@@ -545,3 +545,6 @@ test('group administration rechecks granular permissions inside mutation handler
 
 
 test('topic and announcement mutations recheck their granular permissions',()=>{const app=read('app.js');assert.ok(app.includes("const isManager=()=>canGroupAdmin(group,'manageSettings')"));assert.ok(app.includes("if(!groupCanCurrentUserSend(group,'message'))return"));assert.ok(app.includes("if(!isManager()){toast('You do not have permission to manage topics')"));assert.ok(app.includes("if(!isManager()){toast('You do not have permission to pin topic messages')"));assert.ok(app.includes("if(!canGroupAdmin(group,'manageAnnouncements')){toast('You do not have announcement permission');return}"));});
+
+
+test('topic message edit and delete enforce ownership while allowing members to delete their own messages',()=>{const app=read('app.js');assert.ok(app.includes("if(!message||message.authorId!=='me'){toast('You can only edit your own topic messages');return}"));assert.ok(app.includes("if(message.authorId!=='me'&&!isManager()){toast('You do not have permission to delete other members’ topic messages');return}"));assert.ok(app.includes("if(p.group&&!canGroupAdmin(p,'manageSettings')){toast('Only group managers with settings permission can pin messages');return}"));});
