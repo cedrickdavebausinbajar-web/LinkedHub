@@ -390,3 +390,37 @@
   .workspace.mobile-visible{z-index:5}
   .mobile-more-menu{position:fixed;z-index:110}
 }
+
+
+/* Premium navigation interaction polish and reliable hidden-state rendering. */
+[hidden]{display:none!important}
+.nav-button,.mobile-nav button,.mobile-more-menu button,.folder-tab,.folder-tab-edit,.folder-add,.page-back{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.nav-button{
+  display:flex;align-items:center;gap:12px;min-height:46px;padding:0 13px;
+  border:1px solid transparent;border-radius:12px;text-align:left;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-button:hover{background:var(--surface-2);color:var(--text)}
+.nav-button.active{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.nav-button.active:before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:0 4px 4px 0;background:var(--primary)}
+.mobile-nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
+.mobile-nav button:active,.mobile-more-menu button:active,.folder-tab:active{transform:scale(.97)}
+.mobile-more-menu{isolation:isolate}
+.mobile-more-menu button:hover{background:var(--surface-2)}
+.nav-button:focus-visible,.mobile-nav button:focus-visible,.mobile-more-menu button:focus-visible,
+.folder-tab:focus-visible,.folder-tab-edit:focus-visible,.folder-add:focus-visible,.page-back:focus-visible{
+  outline:2px solid var(--primary);outline-offset:3px;
+}
+.page-back{min-height:36px;align-items:center;gap:6px}
+@media(max-width:700px){
+  .mobile-nav{z-index:120;pointer-events:auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .mobile-nav button{position:relative;z-index:1;min-height:50px}
+  .mobile-more-menu{z-index:130;max-height:min(70dvh,560px);overflow-y:auto;overscroll-behavior:contain}
+  .workspace.mobile-visible{z-index:5}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-button,.mobile-nav button,.mobile-more-menu button,.folder-tab{transition:none}
+}
