@@ -724,5 +724,8 @@ test('Feed publishing, likes, comments, reposts and deletes persist through Supa
  assert.match(app,/setFeedRepost\(post\.id,next\)/);
  assert.match(app,/addFeedComment\(post\.id,value\)/);
  assert.match(app,/deleteFeedPost\(b\.dataset\.feedDelete\)/);
- assert.match(app,/Feed media uploads are not connected yet/);
+ assert.match(app,/createFeedPost\(text,file\|\|null\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/mediaUrl\?client\.storage\.from\('feed-media'\)/);assert.match(client,/from\('feed-media'\)\.upload/);assert.match(client,/media_path:mediaPath/);
 });
+
+
+test('Feed media is validated, uploaded to owner-scoped Supabase Storage and rendered across accounts',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(client,/async createFeedPost\(body, file = null\)/);assert.match(client,/file\.size>40\*1024\*1024/);assert.match(client,/storage\.from\('feed-media'\)\.upload/);assert.match(client,/storage\.from\('feed-media'\)\.remove/);assert.match(client,/media_kind:mediaKind/);assert.match(client,/getPublicUrl\(row\.media_path\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/kind==='audio'/);assert.match(app,/accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,audio\/mpeg,audio\/mp4,audio\/ogg,audio\/wav"/);});
