@@ -199,3 +199,5 @@
 
 /* Local backup and restore controls */
 #importDataFile{display:none}.settings-section .setting-row:has(#importData){align-items:center}
+
+@media(max-width:700px){.mobile-nav{position:fixed;z-index:70;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:calc(6px + env(safe-area-inset-bottom));background:var(--surface);box-shadow:0 -5px 20px #14233a0a}.mobile-nav button{flex:1;min-width:0;touch-action:manipulation}.list-panel{padding-bottom:calc(68px + env(safe-area-inset-bottom))}.page-view{padding-bottom:calc(90px + env(safe-area-inset-bottom))}}
