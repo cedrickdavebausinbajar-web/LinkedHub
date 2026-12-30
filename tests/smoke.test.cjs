@@ -292,7 +292,16 @@ test('navigation boot and list interactions use multi-element selectors safely',
  const app=read('app.js');
  assert.doesNotMatch(app,/(?<!\$)\$\([^)]*\)\.forEach/);
  assert.equal(app.includes('$$$('),false);
- assert.ok(app.includes("$$('[data-view]').forEach(b=>b.onclick=()=>showListView(b.dataset.view))"));
+ assert.ok(app.includes("document.addEventListener('click',e=>{\\n const viewButton=e.target.closest('[data-view]')"));
+ assert.ok(app.includes("if(!['chats','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"));
+ const html=read('index.html'),css=read('styles.css');
+ assert.ok(html.includes('id="mobileMoreMenu"'));
+ for(const view of ['chats','contacts','calls','settings']) assert.ok(html.includes('data-view="'+view+'"'));
+ assert.ok(html.includes('data-mobile-more'));
+ assert.ok(html.includes('data-folder="archived"'));
+ assert.ok(css.includes('.mobile-nav{position:fixed'));
+ assert.ok(css.includes('z-index:80'));
+ assert.ok(css.includes('touch-action:manipulation'));
  assert.ok(app.includes("$$('.nav-button').forEach"));
  assert.ok(app.includes("$$('.mobile-nav button').forEach"));
  assert.ok(app.includes("$$('[data-message]').forEach"));
