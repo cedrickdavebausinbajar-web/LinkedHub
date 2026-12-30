@@ -742,3 +742,17 @@ test('authenticated Supabase sessions subscribe to Feed changes and refresh an o
   assert.match(app, /event\.detail\?\.status!=='feed-change'/);
   assert.match(app, /refreshRemoteFeed\(\)/);
 });
+
+
+test('remote profile direct messages use shared Supabase conversations and realtime updates', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  for (const method of ['openDirectConversation', 'loadDirectMessages', 'sendDirectMessage', 'subscribeDirectMessages']) {
+    assert.match(client, new RegExp(method));
+  }
+  assert.match(client, /conversation_members/);
+  assert.match(client, /table: 'messages'/);
+  assert.match(app, /openRemoteDirectChat/);
+  assert.match(app, /sendDirectMessage/);
+  assert.match(app, /direct-message-change/);
+});
