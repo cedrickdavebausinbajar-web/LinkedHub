@@ -594,3 +594,6 @@ test('group invite processing does not create duplicate pending join requests',(
 
 
 test('group deletion is owner-only and cleans local navigation and scheduled references',()=>{const app=read('app.js');assert.match(app,/function deleteGroup\(group,overlay\)\{[\s\S]*?if\(groupRole\(group\)!=='owner'\)/);assert.match(app,/state\.people=state\.people\.filter\(person=>person\.id!==groupId\)/);assert.match(app,/folder\.chatIds=folder\.chatIds\.filter\(id=>id!==groupId\)/);assert.match(app,/item\.chatId!==groupId/);assert.match(app,/id="deleteGroupButton"/);assert.match(app,/addEventListener\('click',\(\)=>deleteGroup\(group,overlay\)\)/)});
+
+
+test('leaving and deleting groups share complete local reference cleanup',()=>{const app=read('app.js');assert.match(app,/function removeGroupLocalReferences\(groupId\)/);for(const field of ['state\.people=state\.people\.filter','folder\.chatIds=folder\.chatIds\.filter','state\.scheduledMessages=','state\.reminders=','state\.savedMessages='])assert.match(app,new RegExp(field));assert.match(app,/removeGroupLocalReferences\(groupId\)/);assert.match(app,/removeGroupLocalReferences\(group\.id\)/)});
