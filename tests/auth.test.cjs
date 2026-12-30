@@ -26,6 +26,9 @@ test('signup and recovery verification are numeric email OTP flows, not URL redi
   assert.match(auth, /resetPasswordForEmail\(email\)/);
   assert.match(auth, /updateUser\(\{password\}\)/);
   assert.match(auth, /detectSessionInUrl:false/);
+  assert.match(auth, /linkedhub-v2-user-/);
+  assert.match(auth, /authUserId:user.id/);
+  assert.match(auth, /window.location.reload\\(\\)/);
   assert.match(auth, /inputmode="numeric"/);
   assert.doesNotMatch(auth, /phone:|emailRedirectTo|ConfirmationURL/);
 });
