@@ -1,18 +1,3 @@
-    async deleteFeedPost(postId) {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
-      if(sessionError) throw sessionError;
-      const user=sessionData.session?.user;
-      if(!user) throw new Error('Your session has expired. Please sign in again.');
-      const {data:post,error:readError}=await client.from('feed_posts').select('id,media_path').eq('id',postId).maybeSingle();
-      if(readError) throw readError;
-      if(!post) throw new Error('This post no longer exists or you do not own it.');
-      const { error }=await client.from('feed_posts').delete().eq('id',postId);
-      if(error) throw error;
-      if(post.media_path&&post.media_path.startsWith(user.id+'/')){
-        const {error:removeError}=await client.storage.from('feed-media').remove([post.media_path]);
-        if(removeError) console.warn('Feed media cleanup failed:',removeError);
-      }
-    },
 /* LinkedHub Supabase client + email OTP gate.
  * Browser-safe publishable key only. Never put a service-role key in this file.
  */
@@ -187,6 +172,21 @@
       } catch(error) {
         if(mediaPath) await client.storage.from('feed-media').remove([mediaPath]).catch(()=>{});
         throw error;
+      }
+    },
+    async deleteFeedPost(postId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if(sessionError) throw sessionError;
+      const user=sessionData.session?.user;
+      if(!user) throw new Error('Your session has expired. Please sign in again.');
+      const {data:post,error:readError}=await client.from('feed_posts').select('id,media_path').eq('id',postId).maybeSingle();
+      if(readError) throw readError;
+      if(!post) throw new Error('This post no longer exists or you do not own it.');
+      const { error }=await client.from('feed_posts').delete().eq('id',postId);
+      if(error) throw error;
+      if(post.media_path&&post.media_path.startsWith(user.id+'/')){
+        const {error:removeError}=await client.storage.from('feed-media').remove([post.media_path]);
+        if(removeError) console.warn('Feed media cleanup failed:',removeError);
       }
     },
     async setFeedLike(postId, liked) {
