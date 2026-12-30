@@ -558,3 +558,19 @@ test('switching chats and opening pinned messages clears stale message selection
 
 
 test('removed group members are not silently re-added and cannot use group send, admin, topic or community actions',()=>{const app=read('app.js');assert.ok(app.includes("group.memberIds=[...new Set(group.memberIds)];if(group.ownerId==='me'&&!group.memberIds.includes('me'))group.memberIds.push('me');"));assert.ok(app.includes("if(groupRole(group)!=='owner'&&groupRole(group)!=='admin'&&groupRole(group)!=='member'){toast('You are no longer a member of this group');return false}"));assert.ok(app.includes("function openGroupManagement(){const group=current();if(!group?.group){toast('Open a group first');return}ensureGroupSettings(group);if(!['owner','admin','member'].includes(groupRole(group)))"));assert.ok(app.includes("function openGroupCommunityHub(){const group=current();if(!group?.group){toast('Open a group first');return}ensureGroupSettings(group);if(!['owner','admin','member'].includes(groupRole(group)))"));assert.ok(app.includes("function openGroupTopics(){const group=current();if(!group?.group){toast('Open a group first');return}ensureGroupSettings(group);if(!['owner','admin','member'].includes(groupRole(group)))"));});
+
+
+test('group member removal and moderation protect ownership and clean stale privileges', () => {
+  assert.match(app, /if\(id===group\.ownerId\)\{toast\('Transfer group ownership before removing the owner'\)/);
+  assert.match(app, /Only the owner can change administrator roles/);
+  assert.match(app, /delete moderation\.restrictions\[id\]/);
+  assert.match(app, /The group owner cannot be banned/);
+  assert.match(app, /Only the owner can ban an administrator/);
+  assert.match(app, /ensureGroupModeration\(group\)\.bannedUsers\.includes\(id\)/);
+});
+
+test('group invite processing rejects revoked, malformed and banned-user invites', () => {
+  assert.match(app, /x\.active===true&&typeof x\.token==='string'/);
+  assert.match(app, /moderation\.bannedUsers\.includes\('me'\)/);
+  assert.match(app, /history\.replaceState\(\{\},'',location\.pathname\)/);
+});
