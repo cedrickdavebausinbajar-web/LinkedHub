@@ -169,7 +169,7 @@ function renderFeed(){
  $$('[data-feed-repost]').forEach(b=>b.onclick=()=>{const post=state.feedPosts.find(p=>p.id===b.dataset.feedRepost);if(!post)return;post.reposts=Math.max(0,Number(post.reposts)||0)+(post.repostedByMe?-1:1);post.repostedByMe=!post.repostedByMe;save();renderFeed();toast(post.repostedByMe?'Reposted to your local feed':'Repost removed')});
  $$('[data-feed-like]').forEach(b=>b.onclick=()=>{const post=state.feedPosts.find(p=>p.id===b.dataset.feedLike);if(!post)return;post.likes=Math.max(0,Number(post.likes)||0)+(post.likedByMe?-1:1);post.likedByMe=!post.likedByMe;save();renderFeed()});
  $$('[data-feed-comment-form]').forEach(form=>form.onsubmit=e=>{e.preventDefault();const post=state.feedPosts.find(p=>p.id===form.dataset.feedCommentForm),value=String(form.elements.comment.value||'').trim();if(!post||!value)return;post.comments=Array.isArray(post.comments)?post.comments:[];post.comments.push({id:'comment-'+Date.now(),author:state.profile.name||'You',text:value,createdAt:Date.now()});save();renderFeed()});
- $('[data-feed-filter]').forEach(b=>b.onclick=()=>{activeFeedFilter=b.dataset.feedFilter==='following'?'following':'all';renderFeed()});
+ $$('[data-feed-filter]').forEach(b=>b.onclick=()=>{activeFeedFilter=b.dataset.feedFilter==='following'?'following':'all';renderFeed()});
  hydrateProfileAvatars();
  hydrateFeedMedia();
 }async function startFeedLive(){
