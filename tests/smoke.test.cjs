@@ -271,3 +271,18 @@ test('moderation queue supports moderator assignment, SLA escalation and searcha
  assert.match(app,/now-base<limit/);assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
  assert.ok(css.includes('.trust-queue-tools'));assert.ok(css.includes('.trust-escalated'));
 });
+
+
+test('local backup export is versioned and restore validates before replacing state', () => {
+ const app=read('app.js');
+ assert.match(app,/format:'linkedhub-local-backup'/);
+ assert.match(app,/schemaVersion:1/);
+ assert.match(app,/function validateBackupData\(value\)/);
+ assert.match(app,/function importDataFile\(file\)/);
+ assert.match(app,/Backup contains duplicate conversation IDs/);
+ assert.match(app,/Your current LinkedHub data on this device will be replaced/);
+ assert.match(app,/state=previous;throw storageError/);
+ assert.match(app,/id="importDataFile"/);
+ assert.match(app,/id="importData"/);
+ assert.match(app,/accept="application\/json,\.json"/);
+});
