@@ -52,3 +52,13 @@ test('compact preference changes layout density', () => {
   assert.match(app, /classList\.toggle\('compact',!!state\.settings\.compact\)/);
   assert.match(css, /\.compact \.person-row/);
 });
+
+
+test('dialogs support escape dismissal, focus restoration, and keyboard focus containment', () => {
+  const app = read('app.js');
+  assert.match(app, /modalReturnFocus=document\.activeElement/);
+  assert.match(app, /if\(e\.key==='Escape'\)/);
+  assert.match(app, /if\(e\.key==='Tab'\)/);
+  assert.match(app, /modalReturnFocus=null;if\(target&&typeof target\.focus==='function'\)target\.focus\(\)/);
+  assert.match(app, /setAttribute\('id','modalTitle'\)/);
+});
