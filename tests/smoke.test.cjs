@@ -325,9 +325,11 @@ test('deep links restore the selected LinkedHub view when the app is opened or r
  assert.match(app,/else replaceRoute\('chats'\)/);
 });
 
+test('mobile chat header places the conversation name above a complete non-scrollable action grid',()=>{const css=read('styles.css'),html=read('index.html');assert.ok(html.includes('class="conversation-head"'));assert.ok(css.includes('grid-template-columns:repeat(7,minmax(0,1fr))'));assert.ok(css.includes('grid-column:1/-1'));assert.ok(css.includes('overflow-x:visible'));assert.ok(css.includes('max-width:none'));assert.ok(css.includes('.conversation-head>.head-actions>.icon-button'));});
+
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v29/);
+ assert.match(worker,/linkedhub-shell-v30/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
