@@ -376,3 +376,15 @@ test('premium visual system uses consistent SVG icons and polished layouts acros
  for(const selector of ['.settings-nav-item.active','.settings-section','.contact-card:hover','.channel-card:hover','.conversation-head','.composer:focus-within','.mobile-more-menu .more-menu-icon svg'])assert.ok(css.includes(selector),'missing premium styling '+selector);
  assert.ok(css.includes('prefers-reduced-motion'));
 });
+
+
+test('conversation header has no duplicate or dead action controls', () => {
+ const html=read('index.html'), app=read('app.js');
+ const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]);
+ assert.equal(ids.length,new Set(ids).size,'HTML ids must be unique');
+ assert.doesNotMatch(html,/id="conversationVoiceCallButton"|id="conversationVideoCallButton"/);
+ assert.doesNotMatch(html,/id="attachButtonAlt"/);
+ assert.match(html,/id="attachButton"/);
+ assert.match(app,/\\$\\('#attachButton'\\)\\.onclick=\\(\\)=>\\$\\('#fileInput'\\)\\.click\\(\\)/);
+ assert.match(app,/\\$\\('#groupCommunityButton'\\)\\.onclick=openGroupCommunityHub/);
+});
