@@ -33,3 +33,22 @@ test('core interaction entry points exist', () => {
     assert.ok(app.includes(feature), 'missing feature: ' + feature);
   }
 });
+
+test('local state migration fills missing settings and profile defaults', () => {
+  const app = read('app.js');
+  assert.match(app, /settings:\{\.\.\.defaults\.settings,\.\.\.\(x\.settings\|\|\{\}\)\}/);
+  assert.match(app, /profile:\{\.\.\.defaults\.profile,\.\.\.\(x\.profile\|\|\{\}\)\}/);
+});
+
+test('profile page has a working route back to its parent section', () => {
+  const app = read('app.js');
+  assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
+  assert.match(app, /if\(activeView==='contacts'\)renderContacts\(\);else if\(activeView==='calls'\)renderCalls\(\);else renderSettings\(\)/);
+});
+
+test('compact preference changes layout density', () => {
+  const app = read('app.js');
+  const css = read('styles.css');
+  assert.match(app, /classList\.toggle\('compact',!!state\.settings\.compact\)/);
+  assert.match(css, /\.compact \.person-row/);
+});
