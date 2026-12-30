@@ -319,18 +319,27 @@
     async loadDirectMessages(conversationId) {
       if (!conversationId) throw new Error('A conversation is required.');
       const { data, error } = await client.from('messages')
-        .select('id,conversation_id,sender_id,content,created_at,edited_at,reply_to_id,message_type,pinned_at')
+        .select('id,conversation_id,sender_id,content,created_at,edited_at,reply_to_id,message_type,pinned_at,attachment_path,attachment_name,attachment_mime,attachment_size')
         .eq('conversation_id', conversationId).order('created_at', { ascending: true }).limit(500);
       if (error) throw error;
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
       const userId = sessionData.session?.user?.id;
-      return (data || []).map(row => ({
-        id: row.id, remoteId: row.id, senderId: row.sender_id,
-        from: row.sender_id === userId ? 'me' : 'them',
-        text: row.content, time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
-        replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at
+      return Promise.all((data || []).map(async row => {
+        let attachmentUrl = null;
+        if (row.attachment_path) {
+          const { data: signed, error: signedError } = await client.storage.from('chat-attachments').createSignedUrl(row.attachment_path, 3600);
+          if (!signedError) attachmentUrl = signed?.signedUrl || null;
+        }
+        return {
+          id: row.id, remoteId: row.id, senderId: row.sender_id,
+          from: row.sender_id === userId ? 'me' : 'them',
+          text: row.content, time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
+          replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,
+          remoteMediaUrl: attachmentUrl, mediaKind: row.attachment_mime?.startsWith('video/') ? 'video' : 'image',
+          mediaName: row.attachment_name || 'Attachment', mediaSize: Number(row.attachment_size) || 0
+        };
       }));
     },
     async sendDirectMessage(conversationId, body) {
@@ -348,6 +357,40 @@
         id: data.id, remoteId: data.id, senderId: data.sender_id, from: 'me',
         text: data.content, time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         createdAt: new Date(data.created_at).getTime(), type: data.message_type
+      };
+    },
+    async sendDirectAttachment(conversationId, file) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
+      if (!file || !allowed.includes(file.type)) throw new Error('Choose a JPG, PNG, WebP, GIF, MP4, or WebM file.');
+      if (file.size > 25 * 1024 * 1024) throw new Error('Chat attachments must be 25 MB or smaller.');
+      if (!conversationId) throw new Error('A conversation is required.');
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8) || 'bin';
+      const path = conversationId + '/' + user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+      const { data: uploaded, error: uploadError } = await client.storage.from('chat-attachments').upload(path, file, {
+        contentType: file.type, cacheControl: '3600', upsert: false
+      });
+      if (uploadError) throw uploadError;
+      const label = file.type.startsWith('video/') ? 'Video' : 'Photo';
+      const { data, error } = await client.from('messages').insert({
+        conversation_id: conversationId, sender_id: user.id, content: label + ': ' + file.name,
+        message_type: 'media', attachment_path: uploaded.path, attachment_name: file.name,
+        attachment_mime: file.type, attachment_size: file.size
+      }).select('id,conversation_id,sender_id,content,created_at,message_type,attachment_path,attachment_name,attachment_mime,attachment_size').single();
+      if (error) {
+        await client.storage.from('chat-attachments').remove([uploaded.path]).catch(() => {});
+        throw error;
+      }
+      const { data: signed, error: signedError } = await client.storage.from('chat-attachments').createSignedUrl(uploaded.path, 3600);
+      if (signedError) throw signedError;
+      return {
+        id: data.id, remoteId: data.id, senderId: data.sender_id, from: 'me', text: data.content,
+        time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: new Date(data.created_at).getTime(), type: 'media', remoteMediaUrl: signed?.signedUrl || null,
+        mediaKind: file.type.startsWith('video/') ? 'video' : 'image', mediaName: file.name, mediaSize: file.size
       };
     },
     async subscribeDirectMessages(conversationId) {
