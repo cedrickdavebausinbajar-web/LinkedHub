@@ -256,3 +256,11 @@ test('appeal workflow validates evidence, prevents duplicate open cases, enforce
  assert.match(app,/item\.timeline=item\.timeline\.slice\(0,100\)/);
  assert.ok(css.includes('.trust-evidence'));assert.ok(css.includes('.trust-status.under_review'));
 });
+
+
+test('group moderation exports are permission-gated and include reports, appeals, timelines, audit and membership history',()=>{
+ const app=read('app.js'),css=read('styles.css');
+ for(const marker of ['function groupModerationExportData(group)','function downloadGroupModerationReport(group,format=','schemaVersion:1','data.appeals.forEach','data.auditLog.forEach','data.membershipHistory.forEach','exportModerationJson','exportModerationCsv','Only authorized moderators can export group records'])assert.ok(app.includes(marker),'missing '+marker);
+ assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
+ assert.ok(css.includes('.trust-export-actions'));
+});
