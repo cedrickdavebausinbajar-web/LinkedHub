@@ -261,7 +261,6 @@ function openProfileEditor(){
  document.body.append(overlay);
  const close=()=>closeProfileEditor();overlay.querySelector('.profile-editor-close').onclick=close;overlay.querySelector('#cancelProfileEdit').onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  const preview=$('#profileBannerPreview');
- const avatarPreview=$('#profileAvatarPreview'),removeAvatar=$('#removeProfileAvatar');
  const cropDefaults={banner:{x:50,y:50,zoom:100},avatar:{x:50,y:50,zoom:100}};
  const cropRead=(kind,axis)=>{const prefix=kind==='banner'?'banner':'avatar',suffix=axis==='x'?'PositionX':axis==='y'?'PositionY':'Zoom',value=Number(p[prefix+suffix]);return Number.isFinite(value)?value:cropDefaults[kind][axis]};
  const applyCrop=kind=>{const host=kind==='banner'?preview:avatarPreview;host?.style.setProperty('--crop-x',cropRead(kind,'x')+'%');host?.style.setProperty('--crop-y',cropRead(kind,'y')+'%');host?.style.setProperty('--crop-zoom',cropRead(kind,'zoom')+'%');overlay.querySelectorAll('[data-crop-controls="'+kind+'"] [data-crop-axis]').forEach(input=>input.value=cropRead(kind,input.dataset.cropAxis))};
