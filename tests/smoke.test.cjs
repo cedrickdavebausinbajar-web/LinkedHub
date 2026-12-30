@@ -135,3 +135,6 @@ test('channels support creation, subscription, and publishing local broadcast po
 
 
 test('chat polls and quizzes render, accept votes, and can be closed', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="createPollButton"/); assert.match(app,/function renderPoll\(m\)/); assert.match(app,/function createPoll\(\)/); assert.match(app,/function votePoll\(/); assert.match(app,/function closePoll\(/); assert.match(app,/data-poll-vote/); assert.match(app,/correctOptionId/); assert.ok(css.includes('.poll-card')); });
+
+
+test('scheduled messages can be queued, listed, cancelled, and sent when due', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="scheduleMessageButton"/); assert.match(html,/data-view="scheduled"/); assert.match(app,/function scheduleMessage\(\)/); assert.match(app,/function renderScheduledMessages\(\)/); assert.match(app,/function processScheduledMessages\(\)/); assert.match(app,/data-scheduled-cancel/); assert.match(app,/setInterval\(processScheduledMessages,15000\)/); assert.ok(css.includes('.scheduled-card')); });
