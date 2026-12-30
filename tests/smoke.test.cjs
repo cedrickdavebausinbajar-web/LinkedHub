@@ -776,3 +776,12 @@ test('direct message hydration is restored when an existing conversation is open
   assert.match(app, /if\(p\.remoteConversationId\)hydrateRemoteDirectChat\(p\)/);
   assert.match(app, /subscribeDirectMessages\(person\.remoteConversationId\)/);
 });
+
+
+test('Android APK packages the Supabase client required by the local app shell', () => {
+  const html = read('index.html');
+  const workflow = read('.github/workflows/android-debug.yml');
+  assert.match(html, /src=["']\.\/supabase-client\.js["']/);
+  assert.match(workflow, /"supabase-client\.js"/);
+  assert.match(workflow, /cp index\.html app\.js supabase-client\.js/);
+});
