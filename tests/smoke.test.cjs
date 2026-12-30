@@ -508,3 +508,12 @@ test('all navigation destinations are explicitly routed and the mobile More menu
 
 test('all settings sections have a unique tab destination including separate Privacy and Security panels',()=>{const app=read('app.js');assert.match(app,/const settingsGroups=\['appearance','notifications','privacy','security','devices','account'\]/);assert.match(app,/\['security','lock','Security'\]/);assert.match(app,/aria-controls="settings-panel-/);assert.match(app,/section\.hidden=section\.dataset\.settingsPanel!==key/);});
 test('More navigation exposes the active secondary route accessibly on mobile and in the menu',()=>{const app=read('app.js');assert.match(app,/isMoreActive=more&&secondary\.includes\(activeView\)/);assert.match(app,/b\.setAttribute\('aria-current',active\?'page':'false'\)/);assert.match(app,/\$\$\('#mobileMoreMenu \[data-view\]'\)/);const css=read('styles.css');assert.match(css,/\.mobile-more-menu button\.active/);assert.match(css,/\.settings-nav-item:focus-visible/);});
+
+
+test('settings tabs point to the exact unique panel IDs and each panel keeps its own accessible label',()=>{
+ const app=read('app.js');
+ assert.ok(app.includes("section.id='settings-panel-'+section.dataset.settingsPanel;section.setAttribute('role','region');section.setAttribute('aria-labelledby','settings-tab-'+section.dataset.settingsPanel)"));
+ assert.ok(app.includes("aria-controls=\\"settings-panel-'+key+'\\""));
+ assert.ok(app.includes("section.setAttribute('aria-labelledby','settings-tab-'+section.dataset.settingsPanel)"));
+ assert.ok(!app.includes("section.id='settings-panel-'+section.dataset.settingsPanel+(index?'-'+index:'')"));
+});
