@@ -865,3 +865,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 /* Profile-level Menu replaces the former More item in the main navigation. */
 .profile-top-actions{display:flex;align-items:center;gap:8px;flex:none}.profile-menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border-radius:11px;font-weight:750}.profile-menu-trigger svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.profile-menu-trigger[aria-expanded="true"]{background:var(--primary-soft);color:var(--primary)}
 @media(max-width:700px){.mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}.profile-top-actions{gap:6px}.profile-menu-trigger{min-height:36px;padding:0 10px}.mobile-more-menu{bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+/* One-to-one call setup: device preview only until a signaling backend is configured. */
+.call-setup-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(8,13,25,.62);backdrop-filter:blur(5px)}
+.call-setup-card{width:min(100%,440px);padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.call-setup-card header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.call-setup-card h2{margin:0;font-size:20px}.call-setup-card header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.call-setup-preview{overflow:hidden;margin-top:16px;border-radius:14px;background:#101827;aspect-ratio:16/10}.call-setup-preview[hidden]{display:none}.call-setup-preview video{width:100%;height:100%;object-fit:cover}
+.call-setup-status{margin-top:16px;font-weight:700}.call-setup-note{color:var(--muted);font-size:13px;line-height:1.55}.call-setup-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.call-setup-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){.conversation-head .direct-call-button{display:inline-flex;flex:none}.call-setup-card{padding:16px}}
