@@ -123,3 +123,6 @@ test('reply context can jump to its original message', () => { const app=read('a
 
 
 test('voice messages support microphone recording UI and local playback', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="voiceRecordButton"/); assert.match(html,/id="voiceRecordingStatus"/); assert.match(app,/function startVoiceRecording\(\)/); assert.match(app,/function cancelVoiceRecording\(\)/); assert.match(app,/function saveVoiceMessage\(blob\)/); assert.match(app,/type:'voice'/); assert.ok(css.includes('.voice-message')); });
+
+
+test('photo and video attachments have local storage, previews, and a media viewer', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/accept="image\/\*,video\/\*"/); assert.match(app,/function openMediaDB\(\)/); assert.match(app,/function storeMedia\(id,blob\)/); assert.match(app,/function sendMediaFile\(file\)/); assert.match(app,/function openMediaViewer\(id\)/); assert.match(app,/data-media-open/); assert.ok(css.includes('.media-viewer')); assert.ok(css.includes('.media-image-open')); });
