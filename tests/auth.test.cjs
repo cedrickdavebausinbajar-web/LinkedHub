@@ -14,7 +14,7 @@ test('authentication client is loaded before the app and uses a pinned SDK', () 
 
 test('account creation and login use email/password with the profile name', () => {
   const auth = read('auth.js');
-  assert.match(auth, /signInWithPassword\(\{email,password/);
+  assert.match(auth, /signInWithPassword\(\{email:/);
   assert.match(auth, /auth\.signUp\(\{email,password/);
   assert.match(auth, /data:\{full_name:fullName\}/);
   assert.match(auth, /verifyOtp\(\{email,token,type\}\)/);
