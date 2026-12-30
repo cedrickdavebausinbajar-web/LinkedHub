@@ -536,3 +536,6 @@ test('profile editor supports validated profile photo upload, preview and remova
 
 
 test('feed composer prevents duplicate asynchronous publishes and restores its submit control',()=>{const app=read('app.js');for(const fragment of ['feedPublishing=false','if(feedPublishing)return',"publishButton.disabled=true;publishButton.textContent='Publishing…'","finally{feedPublishing=false",'Could not publish this post. Check available device storage and try again.'])assert.ok(app.includes(fragment),'missing feed publish guard: '+fragment);});
+
+
+test('group message and media delivery enforce bans, active posting restrictions and group permissions',()=>{const app=read('app.js');assert.match(app,/function groupCanCurrentUserSend\(group,kind='message'\)/);assert.match(app,/moderation\.bannedUsers\.includes\('me'\)/);assert.match(app,/moderation\.restrictions\.me/);assert.match(app,/kind==='media'\?'sendMedia':'sendMessages'/);assert.match(app,/if\(p\.group&&!groupCanCurrentUserSend\(p,'message'\)\)return/);assert.match(app,/if\(chat\.group&&!groupCanCurrentUserSend\(chat,'media'\)\)return/);assert.match(app,/await removeMedia\(id\)\.catch\(\(\)=>\{\}\)/);});
