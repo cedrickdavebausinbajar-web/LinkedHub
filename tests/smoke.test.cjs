@@ -116,3 +116,5 @@ test('messages can be pinned and opened from a dedicated pinned messages screen'
  const app=read('app.js'),html=read('index.html'),css=read('styles.css');
  assert.match(app,/function togglePinned\(messageId\)/);assert.match(app,/function renderPinnedBanner\(\)/);assert.match(app,/function renderPinnedMessages\(\)/);assert.match(app,/data-message-action=\"pin\"/);assert.match(app,/data-open-pinned-message/);assert.match(html,/id=\"pinnedMessagesButton\"/);assert.match(html,/id=\"pinnedBanner\"/);assert.ok(css.includes('.pinned-item'));
 });
+
+test('messages can be forwarded between chats with original source attribution', () => { const app=read('app.js'),css=read('styles.css'); assert.match(app,/function forwardMessage\(messageId\)/); assert.match(app,/function confirmForward\(\)/); assert.match(app,/data-message-action="forward"/); assert.match(app,/forwardedFrom:\{chat:source\.name,sender\}/); assert.match(app,/Forward message/); assert.ok(css.includes('.forwarded-label')); });
