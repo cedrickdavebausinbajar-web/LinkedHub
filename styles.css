@@ -172,3 +172,7 @@
 
 /* Appeal evidence and review-state clarity */
 .trust-evidence{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2)}.trust-evidence b{font-size:10px}.trust-evidence p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;color:var(--muted);line-height:1.5}.trust-status.under_review{background:#fff5d9;color:#926400}.trust-case-actions button{min-height:34px}
+
+
+/* Group moderation report exports */
+.trust-export-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.trust-export-actions button{font-size:11px;padding:9px 12px}
