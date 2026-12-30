@@ -844,3 +844,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .profile-stats span{font-size:10px}
  .feed-post-footer>span{width:100%;margin-left:0}
 }
+
+
+/* Make every visible feed identity an intentional, accessible profile entry point */
+.feed-comment-author{display:inline;padding:0;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.feed-comment-author:hover{text-decoration:underline}
+.feed-comment-author:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:3px}
+.feed-comment{overflow-wrap:anywhere}
+.feed-media img,.feed-media video{display:block;width:100%;max-height:min(70vh,680px);object-fit:contain;background:#080b12;border-radius:14px}
+.feed-media audio{display:block;width:100%;max-width:100%}
+@media(max-width:700px){.feed-media img,.feed-media video{max-height:62vh;border-radius:11px}}
