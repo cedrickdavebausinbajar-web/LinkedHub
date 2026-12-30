@@ -235,3 +235,6 @@ test('group member profiles show contribution stats, topic activity and earned r
 
 
 test('member profiles include authored-message report totals and moderation history',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['reportRecords=moderation.reports.filter','safetyEvents','reportCount:reportRecords.length','openReports:reportRecords.filter','Safety & report history','No matching moderation events recorded'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.member-safety-summary'));});
+
+
+test('moderation records stable actor and target user IDs and report evidence identifies authors and reporters',()=>{const app=read('app.js'),css=read('styles.css');assert.match(app,/function groupAudit\(group,action,details,targetUserId=null\)/);assert.match(app,/actorId:'me',targetUserId:targetUserId\?String\(targetUserId\):null/);assert.match(app,/targetUserId:message\.authorId\|\|null/);assert.match(app,/report\.targetUserId===userId/);assert.match(app,/event\.targetUserId===userId/);assert.match(app,/Reported by:/);assert.match(app,/Message ID:/);assert.ok(css.includes('.moderation-report-evidence'));});
