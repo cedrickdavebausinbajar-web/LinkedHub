@@ -704,3 +704,24 @@ test('follow relationships use authenticated Supabase rows rather than local dem
  assert.match(app,/if\(p\._remoteProfile\)/);
  assert.match(app,/state\.profile\.following=await window\.LinkedHubSupabase\.listFollowedProfileIds\(\)/);
 });
+
+test('Feed loads authenticated Supabase posts and maps remote authors for public profile navigation',()=>{
+ const app=read('app.js'),client=read('supabase-client.js');
+ assert.match(client,/async loadFeedPosts\(\)/);
+ assert.match(client,/from\('feed_posts'\)/);
+ assert.match(client,/from\('feed_post_likes'\)/);
+ assert.match(client,/from\('feed_post_comments'\)/);
+ assert.match(client,/from\('feed_post_reposts'\)/);
+ assert.match(app,/async function refreshRemoteFeed\(\)/);
+ assert.match(app,/if\(view==='feed'\)\{renderFeed\(\);refreshRemoteFeed\(\)\}/);
+});
+test('Feed publishing, likes, comments, reposts and deletes persist through Supabase instead of local-only state',()=>{
+ const app=read('app.js'),client=read('supabase-client.js');
+ for(const method of ['createFeedPost','deleteFeedPost','setFeedLike','setFeedRepost','addFeedComment'])assert.ok(client.includes('async '+method+'('),'missing '+method);
+ assert.match(app,/createFeedPost\(text\)/);
+ assert.match(app,/setFeedLike\(post\.id,next\)/);
+ assert.match(app,/setFeedRepost\(post\.id,next\)/);
+ assert.match(app,/addFeedComment\(post\.id,value\)/);
+ assert.match(app,/deleteFeedPost\(b\.dataset\.feedDelete\)/);
+ assert.match(app,/Feed media uploads are not connected yet/);
+});
