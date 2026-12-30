@@ -43,7 +43,7 @@ test('local state migration fills missing settings and profile defaults', () => 
 test('profile page has a working route back to its parent section', () => {
   const app = read('app.js');
   assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
-  assert.match(app, /if\(activeView==='contacts'\)renderContacts\(\);else if\(activeView==='calls'\)renderCalls\(\);else renderSettings\(\)/);
+  assert.match(app, /if\(activeView==='contacts'\)renderContacts\(\);else if\(activeView==='channels'\)renderChannels\(\);else if\(activeView==='calls'\)renderCalls\(\);else renderSettings\(\)/);
 });
 
 test('compact preference changes layout density', () => {
