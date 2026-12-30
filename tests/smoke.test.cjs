@@ -364,6 +364,8 @@ test('all navigation controls share one capture-phase route controller and remai
  assert.ok(css.includes('z-index:130'));
  assert.ok(css.includes('.nav-button:focus-visible'));
  assert.ok(css.includes('touch-action:manipulation'));
+ assert.ok(app.includes("if(activeChannelId){$('#channelBack')?.click();return}"),'Escape must leave channel details');
+ assert.ok(app.includes("if($('#pageView')?.style.display==='block'&&$('#pageBack')){$('#pageBack').click();return}"),'Escape must leave secondary pages');
 });
 
 
