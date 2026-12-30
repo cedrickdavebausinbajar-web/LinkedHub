@@ -785,3 +785,16 @@ test('Android APK packages the Supabase client required by the local app shell',
   assert.match(workflow, /"supabase-client\.js"/);
   assert.match(workflow, /cp index\.html app\.js supabase-client\.js/);
 });
+
+test('direct chat attachments use private Supabase storage and render signed media URLs', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  assert.match(client, /async sendDirectAttachment/);
+  assert.match(client, /from\('chat-attachments'\)\.upload/);
+  assert.match(client, /attachment_path/);
+  assert.match(client, /createSignedUrl/);
+  assert.match(client, /25 \* 1024 \* 1024/);
+  assert.match(app, /sendDirectAttachment\(p\.remoteConversationId,file\)/);
+  assert.match(app, /data-remote-media-url/);
+  assert.match(app, /node\.dataset\.remoteMediaUrl\|\|await mediaUrl\(id\)/);
+});
