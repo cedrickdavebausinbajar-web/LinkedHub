@@ -612,7 +612,8 @@ test('premium brand system uses one accessible LinkedHub mark and wordmark acros
 test('mobile top bar provides accessible theme and settings actions with safe-area spacing',()=>{
  const html=read('index.html'),css=read('styles.css'),app=read('app.js');
  assert.match(html,/id="themeButtonMobile"/);
- assert.match(html,/id="mobileSettingsButton" data-view="settings"/);\n  assert.match(html,/class="topbar-action profile-menu-trigger" data-mobile-more aria-haspopup="menu"/);
+ assert.match(html,/id="mobileSettingsButton" data-view="settings"/);
+ assert.match(html,/class="topbar-action profile-menu-trigger" data-mobile-more aria-haspopup="menu"/);
  assert.match(html,/aria-label="Open settings"/);
  assert.match(css,/padding:calc\(10px \+ env\(safe-area-inset-top\)\)/);
  assert.match(app,/function setTheme\(theme\)/);
