@@ -185,19 +185,19 @@ function renderFeed(){
  };
  $('#feedFindPeople')?.addEventListener('click',()=>showListView('contacts'));
  $$('[data-feed-profile]').forEach(b=>b.addEventListener('click',()=>showProfile(b.dataset.feedProfile)));
- $('[data-feed-delete]').forEach(b=>b.addEventListener('click',()=>{
+ $$('[data-feed-delete]').forEach(b=>b.addEventListener('click',()=>{
   if(!confirm('Delete this post? This cannot be undone.'))return;
   const post=state.feedPosts.find(p=>p.id===b.dataset.feedDelete);
   state.feedPosts=state.feedPosts.filter(p=>p.id!==b.dataset.feedDelete);
   if(post?.mediaKey)removeMedia(post.mediaKey).catch(()=>{});
   save();renderFeed();toast('Post deleted');
  }));
- $('[data-feed-like]').forEach(b=>b.addEventListener('click',()=>{
+ $$('[data-feed-like]').forEach(b=>b.addEventListener('click',()=>{
   const post=state.feedPosts.find(p=>p.id===b.dataset.feedLike);if(!post)return;
   post.likes=Math.max(0,Number(post.likes)||0)+(post.likedByMe?-1:1);post.likedByMe=!post.likedByMe;
   save();renderFeed();
  }));
- $('[data-feed-comment-form]').forEach(form=>form.addEventListener('submit',e=>{
+ $$('[data-feed-comment-form]').forEach(form=>form.addEventListener('submit',e=>{
   e.preventDefault();const post=state.feedPosts.find(p=>p.id===form.dataset.feedCommentForm),field=form.elements.comment;
   const value=String(field.value||'').trim();if(!post||!value)return;
   post.comments=Array.isArray(post.comments)?post.comments:[];post.comments.push({id:'comment-'+Date.now(),author:state.profile.name||'You',text:value,createdAt:Date.now()});
