@@ -386,5 +386,5 @@ test('conversation header has no duplicate or dead action controls', () => {
  assert.doesNotMatch(html,/id="attachButtonAlt"/);
  assert.match(html,/id="attachButton"/);
  assert.ok(app.includes("$('#attachButton').onclick=()=>$('#fileInput').click()"),'attachment control must open the file picker');
- assert.match(app,/\\$\\('#groupCommunityButton'\\)\\.onclick=openGroupCommunityHub/);
+ assert.ok(app.includes("$('#groupCommunityButton').onclick=openGroupCommunityHub"),'group community control must open its hub');
 });
