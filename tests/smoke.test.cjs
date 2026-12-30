@@ -5,6 +5,8 @@ const path = require('node:path');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
+test('chat appearance dialog closes with Escape and restores focus to its opener',()=>{const app=read('app.js');assert.ok(app.includes("overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});overlay.querySelector('.folder-close').focus()"));assert.ok(app.includes("if(returnFocus instanceof HTMLElement)returnFocus.focus({preventScroll:true})"));});
+
 
 test('mobile theme control toggles the shared theme state and reflects the next action',()=>{const app=read('app.js'),html=read('index.html');assert.ok(html.includes('id="themeButtonMobile"'));assert.ok(app.includes("$('#themeButtonMobile').onclick=()=>setTheme(state.theme==='dark'?'light':'dark')"));assert.ok(app.includes("mobileTheme.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme')"));});
 
