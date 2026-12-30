@@ -325,7 +325,24 @@
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
       const userId = sessionData.session?.user?.id;
-      return Promise.all((data || []).map(async row => {
+      if (!userId) throw new Error('Your session has expired. Please sign in again.');
+      const rows = data || [];
+      const incomingIds = rows.filter(row => row.sender_id !== userId).map(row => row.id);
+      const outgoingIds = rows.filter(row => row.sender_id === userId).map(row => row.id);
+      if (incomingIds.length) {
+        const receipts = incomingIds.map(message_id => ({ message_id, user_id: userId }));
+        const { error: receiptError } = await client.from('message_receipts')
+          .upsert(receipts, { onConflict: 'message_id,user_id', ignoreDuplicates: true });
+        if (receiptError) console.warn('Could not mark incoming messages as read:', receiptError);
+      }
+      let readMessageIds = new Set();
+      if (outgoingIds.length) {
+        const { data: receipts, error: receiptError } = await client.from('message_receipts')
+          .select('message_id,user_id').in('message_id', outgoingIds).neq('user_id', userId);
+        if (receiptError) console.warn('Could not load message read receipts:', receiptError);
+        else readMessageIds = new Set((receipts || []).map(receipt => receipt.message_id));
+      }
+      return Promise.all(rows.map(async row => {
         let attachmentUrl = null;
         if (row.attachment_path) {
           const { data: signed, error: signedError } = await client.storage.from('chat-attachments').createSignedUrl(row.attachment_path, 3600);
@@ -338,7 +355,8 @@
           createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
           replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,
           remoteMediaUrl: attachmentUrl, mediaKind: row.attachment_mime?.startsWith('video/') ? 'video' : 'image',
-          mediaName: row.attachment_name || 'Attachment', mediaSize: Number(row.attachment_size) || 0
+          mediaName: row.attachment_name || 'Attachment', mediaSize: Number(row.attachment_size) || 0,
+          deliveryStatus: row.sender_id === userId ? (readMessageIds.has(row.id) ? 'read' : 'sent') : 'read'
         };
       }));
     },
