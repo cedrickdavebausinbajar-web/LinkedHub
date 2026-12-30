@@ -561,6 +561,7 @@ test('removed group members are not silently re-added and cannot use group send,
 
 
 test('group member removal and moderation protect ownership and clean stale privileges', () => {
+  const app=read('app.js');
   assert.match(app, /if\(id===group\.ownerId\)\{toast\('Transfer group ownership before removing the owner'\)/);
   assert.match(app, /Only the group owner can change administrator roles/);
   assert.match(app, /delete moderation\.restrictions\[userId\]/);assert.match(app, /cleanupGroupMemberState\(group,id\)/);
@@ -570,6 +571,7 @@ test('group member removal and moderation protect ownership and clean stale priv
 });
 
 test('group invite processing rejects revoked, malformed and banned-user invites', () => {
+  const app=read('app.js');
   assert.match(app, /x\.active===true&&typeof x\.token==='string'/);
   assert.match(app, /moderation\.bannedUsers\.includes\('me'\)/);
   assert.match(app, /history\.replaceState\(\{\},'',location\.pathname\)/);
