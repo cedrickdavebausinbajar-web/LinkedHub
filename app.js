@@ -11,11 +11,18 @@ const seedPeople=[
 let state=load(),activeChat=null,activeView='chats',profileReturnView='chats',handlingPopState=false,filter='all',activeFolder='all',replyTo=null,modalReturnFocus=null,pinnedReturnChat=null,forwardingSource=null,selectionMode=false,selectedMessageIds=[],editingScheduledId=null,activeDiscussionPostId=null,profileTab='posts',activeFeedFilter='all';
 state.folders=Array.isArray(state.folders)?state.folders:[];let messageMatches=[],messageMatchIndex=-1;let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTimer=null;const mediaUrls=new Map();let mediaDBPromise=null;let storyViewerItems=[],storyViewerIndex=0,storyInterval=null,storyStartedAt=0,activeChannelId=null,feedLiveStream=null,feedLiveStartedAt=0,feedPublishing=false,feedPreviewUrl=null;
 let feedRealtimeRefreshTimer=null;
+let conversationSyncTimer=null;
 window.addEventListener('linkedhub:supabase',event=>{
  const detail=event.detail||{};
  if(detail.status==='feed-change'&&activeView==='feed'){
   clearTimeout(feedRealtimeRefreshTimer);
   feedRealtimeRefreshTimer=setTimeout(()=>refreshRemoteFeed(),180);
+ }else if(detail.status==='conversation-list-change'){
+  clearTimeout(conversationSyncTimer);
+  conversationSyncTimer=setTimeout(async()=>{
+   await syncRemoteDirectConversations();
+   if(activeView==='chats')renderChatList();
+  },220);
  }else if(detail.status==='direct-message-change'&&current()?.remoteConversationId===detail.conversationId){
   refreshRemoteDirectChat();
  }
@@ -145,7 +152,11 @@ async function syncRemoteDirectConversations(){
     _remoteProfile:true,_remoteDirect:true,group:false,
     remoteConversationId:item.conversationId,
     last:item.lastMessage||'No messages yet',
-    time:item.lastAt?new Date(item.lastAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''
+    time:item.lastAt?new Date(item.lastAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'',
+    remoteLastAt:item.lastAt||null,
+    unread:item.lastSenderId&&item.lastSenderId!==state.profile.id&&activeChat!==peer.id
+      ? Math.max(Number(existing?.unread)||0,existing?.remoteLastAt===item.lastAt?0:1)
+      : (activeChat===peer.id?0:Number(existing?.unread)||0)
    };
    if(existing)Object.assign(existing,person);else state.people.push(person);
   }
