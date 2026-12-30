@@ -641,3 +641,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .group-member-profile-actions{display:flex;gap:8px;margin:12px 0}
 .group-member-follow-button{border:1px solid var(--line,#dce2ec);background:var(--surface,#fff);color:var(--text,#172033);border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
 .group-member-follow-button.is-following{color:var(--accent,#3978ef);background:rgba(57,120,239,.08)}
+
+/* Feed live video preview */
+.feed-live-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 18px;padding:20px;border:1px solid rgba(225,65,88,.22);border-radius:18px;background:linear-gradient(125deg,var(--surface,#fff),rgba(225,65,88,.055))}
+.feed-live-copy{min-width:0;flex:1}.feed-live-eyebrow{font-size:10px;font-weight:850;letter-spacing:.14em;color:#df405a}.feed-live-copy h2{font-size:18px;margin:5px 0}.feed-live-copy p{font-size:13px;color:var(--muted);margin:0;max-width:520px;line-height:1.5}
+.feed-live-start,.feed-live-end{border:0;border-radius:999px;background:#df405a;color:white;font:inherit;font-weight:800;padding:11px 17px;cursor:pointer;white-space:nowrap}.feed-live-start:disabled{opacity:.65;cursor:wait}
+.feed-live-stage{position:relative;flex-basis:100%;overflow:hidden;border-radius:14px;background:#111;min-height:180px}.feed-live-stage video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover}.feed-live-status{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;background:rgba(0,0,0,.65);color:white;font-size:10px;font-weight:850;letter-spacing:.06em}.feed-live-dot{width:8px;height:8px;border-radius:50%;background:#ff405b;box-shadow:0 0 0 4px rgba(255,64,91,.18)}.feed-live-end{position:absolute;right:12px;bottom:12px;background:#fff;color:#b52b43}
+@media(max-width:600px){.feed-live-panel{align-items:flex-start}.feed-live-start{width:100%}.feed-live-stage video{min-height:220px;object-fit:cover}}
