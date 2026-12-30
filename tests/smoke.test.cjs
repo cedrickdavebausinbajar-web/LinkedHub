@@ -238,3 +238,12 @@ test('member profiles include authored-message report totals and moderation hist
 
 
 test('moderation records stable actor and target user IDs and report evidence identifies authors and reporters',()=>{const app=read('app.js'),css=read('styles.css');assert.match(app,/function groupAudit\(group,action,details,targetUserId=null\)/);assert.match(app,/actorId:'me',targetUserId:targetUserId\?String\(targetUserId\):null/);assert.match(app,/targetUserId:message\.authorId\|\|null/);assert.match(app,/report\.targetUserId===userId/);assert.match(app,/event\.targetUserId===userId/);assert.match(app,/Reported by:/);assert.match(app,/Message ID:/);assert.ok(css.includes('.moderation-report-evidence'));});
+
+test('group trust centre supports appeals, reviewer decisions, persistent case timelines and reputation metrics',()=>{
+ const app=read('app.js'),css=read('styles.css');
+ for(const marker of ['function ensureAppealStore(group)','function appealEvent(item,action,details)','function openGroupTrustCenter()','data-open-case=','data-review-case=','Appeal submitted','Appeal accepted — action overturned','Appeal reviewed — action upheld','groupTrustDialog','trust-score-card','trust-timeline']) assert.ok(app.includes(marker)||css.includes(marker),'missing '+marker);
+ assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
+ assert.match(app,/item\.status!=='pending'/);
+ assert.match(app,/save\(\);render\(\);toast\('Appeal decision saved'\)/);
+ assert.ok(css.includes('.trust-case'));assert.ok(css.includes('.trust-metric-grid'));assert.ok(css.includes('.trust-event'));
+});
