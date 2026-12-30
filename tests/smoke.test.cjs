@@ -552,3 +552,6 @@ test('topic message edit and delete enforce ownership while allowing members to 
 
 test('group bulk pin, forwarding and poll voting enforce group posting or settings permissions',()=>{const app=read('app.js');assert.ok(app.includes("if(p.group&&!canGroupAdmin(p,'manageSettings')){toast('Only group managers with settings permission can pin messages');return}const pin=!items.every(m=>m.pinned)"));assert.ok(app.includes("if(destination.group&&!groupCanCurrentUserSend(destination,'message'))return"));assert.ok(app.includes("if(chat.group&&!groupCanCurrentUserSend(chat,'message'))return;"));});
 test('group topic reports cannot be submitted against the current user own messages',()=>{const app=read('app.js');assert.ok(app.includes("if(!message||message.authorId==='me'){toast('You cannot report your own message');return}"));});
+
+
+test('switching chats and opening pinned messages clears stale message selection and reply state',()=>{const app=read('app.js');assert.ok(app.includes("if(activeChat!==id){selectionMode=false;selectedMessageIds=[];cancelReply()}"));assert.ok(app.includes("function openPinnedScreen(chatId){selectionMode=false;selectedMessageIds=[];cancelReply();"));assert.ok(app.includes("const validIds=new Set(p.messages.map(m=>m.id));selectedMessageIds=selectedMessageIds.filter(id=>validIds.has(id));"));});
