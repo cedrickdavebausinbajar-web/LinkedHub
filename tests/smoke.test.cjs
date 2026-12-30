@@ -243,6 +243,7 @@ test('group trust centre supports appeals, reviewer decisions, persistent case t
  const app=read('app.js'),css=read('styles.css');
  for(const marker of ['function ensureAppealStore(group)','function appealEvent(item,action,details)','function openGroupTrustCenter()','data-open-case=','data-review-case=','Appeal submitted','Appeal accepted — action overturned','Appeal reviewed — action upheld','groupTrustDialog','trust-score-card','trust-timeline']) assert.ok(app.includes(marker)||css.includes(marker),'missing '+marker);
  assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
+ assert.match(app,/visibleCases=admin\?cases:cases\.filter\(x=>x\.userId==='me'\)/);
  assert.match(app,/item\.status!=='pending'/);
  assert.match(app,/save\(\);render\(\);toast\('Appeal decision saved'\)/);
  assert.ok(css.includes('.trust-case'));assert.ok(css.includes('.trust-metric-grid'));assert.ok(css.includes('.trust-event'));
