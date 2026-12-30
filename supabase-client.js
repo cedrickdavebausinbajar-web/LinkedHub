@@ -51,6 +51,13 @@
     },
     getSession: () => client.auth.getSession(),
     signOut: () => client.auth.signOut(),
+    transferGroupOwnership(conversationId, newOwnerId) {
+      if (!conversationId || !newOwnerId) return Promise.resolve({ data: null, error: new Error('A group and new owner are required.') });
+      return client.rpc('transfer_conversation_ownership', {
+        p_conversation_id: conversationId,
+        p_new_owner_id: newOwnerId
+      });
+    },
     ensureProfile
   };
   window.LinkedHubSupabase = api;
