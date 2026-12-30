@@ -674,3 +674,15 @@ test('Feed and Profile show the same visible LinkedHub logo, wordmark, theme and
  assert.match(css,/#pageView \.profile-page-top\.section-page-topbar/);
  assert.match(sw,/linkedhub-shell-v38/);
 });
+
+
+test('Feed and Profile render the same exact section top-bar structure and shared controls',()=>{
+ const app=read('app.js');
+ const profile=app.slice(app.indexOf("function renderProfile"),app.indexOf("function ",app.indexOf("function renderProfile")+20));
+ assert.match(app,/facefeed-header-inner[^]*section-topbar-actions/);
+ assert.match(profile,/class="facefeed-header"/);
+ assert.doesNotMatch(profile,/profile-page-top|profile-menu-trigger|profile-page-heading/);
+ assert.match(profile,/class="facefeed-brand" data-view="chats"/);
+ assert.match(profile,/data-section-theme/);
+ assert.match(profile,/data-view="settings" aria-label="Open settings"/);
+});
