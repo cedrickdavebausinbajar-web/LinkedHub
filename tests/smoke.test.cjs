@@ -321,7 +321,8 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.ok(app.includes("$$('.mobile-nav button').forEach"));
  assert.ok(app.includes("$$('[data-message]').forEach"));
  assert.ok(app.includes("$$('[data-filter]').forEach"));
- assert.ok(app.includes("b.textContent='‹ Back to chats';b.setAttribute('aria-label','Back to chats');b.onclick=()=>{handlingPopState=true;showListView('chats');handlingPopState=false;replaceRoute('chats')}"));
+ assert.match(app,/const parentView=\['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
+ assert.match(app,/showListView\(parentView\);handlingPopState=false;replaceRoute\(parentView\)/);
 });
 
 
