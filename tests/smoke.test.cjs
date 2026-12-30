@@ -423,16 +423,21 @@ test('channel detail back action restores the channels route and navigation stat
 
 test('Contacts and Calls are available only inside More navigation on desktop and mobile',()=>{
  const html=read('index.html'),app=read('app.js');
- const more=html.match(/<div class="mobile-more-menu" id="mobileMoreMenu"[\\s\\S]*?<\\/div>\\s*<\\/section>/)?.[0]||html.slice(html.indexOf('id="mobileMoreMenu"'),html.indexOf('<nav class="mobile-nav"'));
- assert.ok(more.includes('data-view="contacts"'),'More menu must contain Contacts');
- assert.ok(more.includes('data-view="calls"'),'More menu must contain Calls');
- assert.equal((more.match(/data-view="contacts"/g)||[]).length,1,'Contacts must appear once in More');
- assert.equal((more.match(/data-view="calls"/g)||[]).length,1,'Calls must appear once in More');
- const rail=html.match(/<aside class="rail"[\\s\\S]*?<\\/aside>/)?.[0]||'';
- const mobile=html.match(/<nav class="mobile-nav"[\\s\\S]*?<\\/nav>/)?.[0]||'';
- assert.doesNotMatch(rail,/data-view="contacts"|data-view="calls"/,'Contacts and Calls must not remain in desktop rail');
- assert.doesNotMatch(mobile,/data-view="contacts"|data-view="calls"/,'Contacts and Calls must not remain in bottom navigation');
- assert.match(app,/primary=\\['chats','groups'\\]/,'More must be active for secondary sections');
+ const moreStart=html.indexOf('id="mobileMoreMenu"');
+ const moreEnd=html.indexOf('<nav class="mobile-nav"',moreStart);
+ assert.ok(moreStart>=0&&moreEnd>moreStart,'More menu must exist before mobile navigation');
+ const more=html.slice(moreStart,moreEnd);
+ assert.equal(more.split('data-view="contacts"').length-1,1,'Contacts must appear once in More');
+ assert.equal(more.split('data-view="calls"').length-1,1,'Calls must appear once in More');
+ const railStart=html.indexOf('<aside class="rail"');
+ const railEnd=html.indexOf('</aside>',railStart);
+ const rail=railStart>=0&&railEnd>railStart?html.slice(railStart,railEnd):'';
+ const mobileStart=html.indexOf('<nav class="mobile-nav"');
+ const mobileEnd=html.indexOf('</nav>',mobileStart);
+ const mobile=mobileStart>=0&&mobileEnd>mobileStart?html.slice(mobileStart,mobileEnd):'';
+ assert.ok(!rail.includes('data-view="contacts"')&&!rail.includes('data-view="calls"'),'Contacts and Calls must not remain in desktop rail');
+ assert.ok(!mobile.includes('data-view="contacts"')&&!mobile.includes('data-view="calls"'),'Contacts and Calls must not remain in bottom navigation');
+ assert.ok(app.includes("primary=['chats','groups']"),'More must be active for secondary sections');
  assert.ok(app.includes("if(!['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"),'Both routes must remain valid');
  assert.ok(app.includes("if(view==='contacts')renderContacts()"),'Contacts route must keep its renderer');
  assert.ok(app.includes("else if(view==='calls')renderCalls()"),'Calls route must keep its renderer');
