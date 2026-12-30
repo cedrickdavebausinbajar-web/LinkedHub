@@ -1,3 +1,18 @@
+    async deleteFeedPost(postId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if(sessionError) throw sessionError;
+      const user=sessionData.session?.user;
+      if(!user) throw new Error('Your session has expired. Please sign in again.');
+      const {data:post,error:readError}=await client.from('feed_posts').select('id,media_path').eq('id',postId).maybeSingle();
+      if(readError) throw readError;
+      if(!post) throw new Error('This post no longer exists or you do not own it.');
+      const { error }=await client.from('feed_posts').delete().eq('id',postId);
+      if(error) throw error;
+      if(post.media_path&&post.media_path.startsWith(user.id+'/')){
+        const {error:removeError}=await client.storage.from('feed-media').remove([post.media_path]);
+        if(removeError) console.warn('Feed media cleanup failed:',removeError);
+      }
+    },
 /* LinkedHub Supabase client + email OTP gate.
  * Browser-safe publishable key only. Never put a service-role key in this file.
  */
@@ -130,7 +145,7 @@
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
       const [posts, likes, comments, reposts] = await Promise.all([
-        client.from('feed_posts').select('id,author_id,body,created_at,profiles!feed_posts_author_id_fkey(id,username,full_name,avatar_url)').order('created_at', { ascending: false }).limit(100),
+        client.from('feed_posts').select('id,author_id,body,created_at,media_path,media_name,media_type,media_kind,profiles!feed_posts_author_id_fkey(id,username,full_name,avatar_url)').order('created_at', { ascending: false }).limit(100),
         client.from('feed_post_likes').select('post_id,user_id'),
         client.from('feed_post_comments').select('id,post_id,author_id,body,created_at,profiles!feed_post_comments_author_id_fkey(id,username,full_name)'),
         client.from('feed_post_reposts').select('post_id,user_id')
@@ -143,26 +158,36 @@
       for (const row of comments.data || []) { const list=commentsByPost.get(row.post_id)||[];list.push({id:row.id,authorId:row.author_id,author:row.profiles?.full_name||'Member',text:row.body,createdAt:new Date(row.created_at).getTime()});commentsByPost.set(row.post_id,list); }
       return (posts.data || []).map(row => {
         const author=row.profiles||{}, mine=row.author_id===user.id, postLikes=likesByPost.get(row.id)||[], postReposts=repostsByPost.get(row.id)||[];
-        return {id:row.id,ownerId:mine?'me':row.author_id,authorId:row.author_id,text:row.body,createdAt:new Date(row.created_at).getTime(),comments:commentsByPost.get(row.id)||[],likes:postLikes.length,reposts:postReposts.length,likedByMe:postLikes.includes(user.id),repostedByMe:postReposts.includes(user.id),author:{id:row.author_id,name:author.full_name||'Member',username:author.username||'member',avatarUrl:author.avatar_url||null}};
+        const mediaUrl=row.media_path?client.storage.from('feed-media').getPublicUrl(row.media_path).data.publicUrl:null;\n        return {id:row.id,ownerId:mine?'me':row.author_id,authorId:row.author_id,text:row.body,createdAt:new Date(row.created_at).getTime(),comments:commentsByPost.get(row.id)||[],likes:postLikes.length,reposts:postReposts.length,likedByMe:postLikes.includes(user.id),repostedByMe:postReposts.includes(user.id),mediaPath:row.media_path||null,mediaUrl,mediaName:row.media_name||null,mediaType:row.media_type||null,mediaKind:row.media_kind||null,author:{id:row.author_id,name:author.full_name||'Member',username:author.username||'member',avatarUrl:author.avatar_url||null}};
       });
     },
-    async createFeedPost(body) {
+    async createFeedPost(body, file = null) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
       const user=sessionData.session?.user;
       if(!user) throw new Error('Your session has expired. Please sign in again.');
       const value=String(body||'').trim();
-      if(!value||value.length>2000) throw new Error('Posts must contain 1–2000 characters.');
-      const { data, error }=await client.from('feed_posts').insert({author_id:user.id,body:value}).select('id,author_id,body,created_at').single();
-      if(error) throw error;
-      return data;
-    },
-    async deleteFeedPost(postId) {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
-      if(sessionError) throw sessionError;
-      if(!sessionData.session?.user) throw new Error('Your session has expired. Please sign in again.');
-      const { error }=await client.from('feed_posts').delete().eq('id',postId);
-      if(error) throw error;
+      if(value.length>2000) throw new Error('Posts can contain up to 2000 characters.');
+      const allowed={'image/jpeg':['image','jpg'],'image/png':['image','png'],'image/webp':['image','webp'],'image/gif':['image','gif'],'video/mp4':['video','mp4'],'video/webm':['video','webm'],'audio/mpeg':['audio','mp3'],'audio/mp4':['audio','m4a'],'audio/ogg':['audio','ogg'],'audio/wav':['audio','wav']};
+      if(!value&&!file) throw new Error('Write something or attach a photo, video, or audio file.');
+      if(file&&(!allowed[file.type]||file.size>40*1024*1024)) throw new Error('Choose JPG, PNG, WebP, GIF, MP4, WebM, MP3, M4A, OGG or WAV media under 40 MB.');
+      let mediaPath=null,mediaKind=null,mediaType=null;
+      if(file){
+        mediaKind=allowed[file.type][0];mediaType=file.type;
+        const ext=allowed[file.type][1],suffix=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2,12);
+        mediaPath=user.id+'/'+suffix+'.'+ext;
+        const {data:uploaded,error:uploadError}=await client.storage.from('feed-media').upload(mediaPath,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+        if(uploadError) throw uploadError;
+        mediaPath=uploaded.path;
+      }
+      try {
+        const { data, error }=await client.from('feed_posts').insert({author_id:user.id,body:value||'',media_path:mediaPath,media_name:file?.name||null,media_type:mediaType,media_kind:mediaKind}).select('id,author_id,body,created_at,media_path,media_name,media_type,media_kind').single();
+        if(error) throw error;
+        return data;
+      } catch(error) {
+        if(mediaPath) await client.storage.from('feed-media').remove([mediaPath]).catch(()=>{});
+        throw error;
+      }
     },
     async setFeedLike(postId, liked) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
