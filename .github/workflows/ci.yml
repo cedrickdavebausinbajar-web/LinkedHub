@@ -1,6 +1,7 @@
 name: LinkedHub checks
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -9,9 +10,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: linkedhub-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   smoke-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
