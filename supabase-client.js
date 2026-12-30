@@ -124,6 +124,76 @@
       if (error) throw error;
       return this.getProfileFollowState(profileId);
     },
+    async loadFeedPosts() {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const [posts, likes, comments, reposts] = await Promise.all([
+        client.from('feed_posts').select('id,author_id,body,created_at,profiles!feed_posts_author_id_fkey(id,username,full_name,avatar_url)').order('created_at', { ascending: false }).limit(100),
+        client.from('feed_post_likes').select('post_id,user_id'),
+        client.from('feed_post_comments').select('id,post_id,author_id,body,created_at,profiles!feed_post_comments_author_id_fkey(id,username,full_name)'),
+        client.from('feed_post_reposts').select('post_id,user_id')
+      ]);
+      const failure = posts.error || likes.error || comments.error || reposts.error;
+      if (failure) throw failure;
+      const likesByPost = new Map(), repostsByPost = new Map(), commentsByPost = new Map();
+      for (const row of likes.data || []) { const list=likesByPost.get(row.post_id)||[];list.push(row.user_id);likesByPost.set(row.post_id,list); }
+      for (const row of reposts.data || []) { const list=repostsByPost.get(row.post_id)||[];list.push(row.user_id);repostsByPost.set(row.post_id,list); }
+      for (const row of comments.data || []) { const list=commentsByPost.get(row.post_id)||[];list.push({id:row.id,authorId:row.author_id,author:row.profiles?.full_name||'Member',text:row.body,createdAt:new Date(row.created_at).getTime()});commentsByPost.set(row.post_id,list); }
+      return (posts.data || []).map(row => {
+        const author=row.profiles||{}, mine=row.author_id===user.id, postLikes=likesByPost.get(row.id)||[], postReposts=repostsByPost.get(row.id)||[];
+        return {id:row.id,ownerId:mine?'me':row.author_id,authorId:row.author_id,text:row.body,createdAt:new Date(row.created_at).getTime(),comments:commentsByPost.get(row.id)||[],likes:postLikes.length,reposts:postReposts.length,likedByMe:postLikes.includes(user.id),repostedByMe:postReposts.includes(user.id),author:{id:row.author_id,name:author.full_name||'Member',username:author.username||'member',avatarUrl:author.avatar_url||null}};
+      });
+    },
+    async createFeedPost(body) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user=sessionData.session?.user;
+      if(!user) throw new Error('Your session has expired. Please sign in again.');
+      const value=String(body||'').trim();
+      if(!value||value.length>2000) throw new Error('Posts must contain 1–2000 characters.');
+      const { data, error }=await client.from('feed_posts').insert({author_id:user.id,body:value}).select('id,author_id,body,created_at').single();
+      if(error) throw error;
+      return data;
+    },
+    async deleteFeedPost(postId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if(sessionError) throw sessionError;
+      if(!sessionData.session?.user) throw new Error('Your session has expired. Please sign in again.');
+      const { error }=await client.from('feed_posts').delete().eq('id',postId);
+      if(error) throw error;
+    },
+    async setFeedLike(postId, liked) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if(sessionError) throw sessionError;
+      const user=sessionData.session?.user;
+      if(!user) throw new Error('Your session has expired. Please sign in again.');
+      const result=liked
+        ? await client.from('feed_post_likes').upsert({post_id:postId,user_id:user.id},{onConflict:'post_id,user_id',ignoreDuplicates:true})
+        : await client.from('feed_post_likes').delete().eq('post_id',postId).eq('user_id',user.id);
+      if(result.error) throw result.error;
+    },
+    async setFeedRepost(postId, reposted) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if(sessionError) throw sessionError;
+      const user=sessionData.session?.user;
+      if(!user) throw new Error('Your session has expired. Please sign in again.');
+      const result=reposted
+        ? await client.from('feed_post_reposts').upsert({post_id:postId,user_id:user.id},{onConflict:'post_id,user_id',ignoreDuplicates:true})
+        : await client.from('feed_post_reposts').delete().eq('post_id',postId).eq('user_id',user.id);
+      if(result.error) throw result.error;
+    },
+    async addFeedComment(postId, body) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if(sessionError) throw sessionError;
+      const user=sessionData.session?.user;
+      if(!user) throw new Error('Your session has expired. Please sign in again.');
+      const value=String(body||'').trim();
+      if(!value||value.length>500) throw new Error('Comments must contain 1–500 characters.');
+      const { error }=await client.from('feed_post_comments').insert({post_id:postId,author_id:user.id,body:value});
+      if(error) throw error;
+    },
     async loadProfile() {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
