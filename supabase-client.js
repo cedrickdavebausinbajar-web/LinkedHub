@@ -46,6 +46,7 @@
   }
 
   let feedRealtimeChannel = null;
+  let directRealtimeChannel = null;
   async function startFeedRealtime() {
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
@@ -243,6 +244,87 @@
       if(!value||value.length>500) throw new Error('Comments must contain 1–500 characters.');
       const { error }=await client.from('feed_post_comments').insert({post_id:postId,author_id:user.id,body:value});
       if(error) throw error;
+    },
+    async openDirectConversation(otherUserId) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (!otherUserId || otherUserId === user.id) throw new Error('Choose another LinkedHub member.');
+      const { data: mine, error: mineError } = await client.from('conversation_members')
+        .select('conversation_id').eq('user_id', user.id);
+      if (mineError) throw mineError;
+      const ids = (mine || []).map(row => row.conversation_id);
+      if (ids.length) {
+        const { data: theirs, error: theirsError } = await client.from('conversation_members')
+          .select('conversation_id').eq('user_id', otherUserId).in('conversation_id', ids);
+        if (theirsError) throw theirsError;
+        const shared = new Set((theirs || []).map(row => row.conversation_id));
+        const { data: conversations, error: conversationsError } = await client.from('conversations')
+          .select('id,is_group,created_at').eq('is_group', false).in('id', [...shared]).order('created_at', { ascending: true }).limit(1);
+        if (conversationsError) throw conversationsError;
+        if (conversations?.[0]) return conversations[0];
+      }
+      const { data: conversation, error: createError } = await client.from('conversations')
+        .insert({ is_group: false, created_by: user.id }).select('id,is_group,created_at').single();
+      if (createError) throw createError;
+      const { error: membersError } = await client.from('conversation_members').insert([
+        { conversation_id: conversation.id, user_id: user.id, role: 'admin' },
+        { conversation_id: conversation.id, user_id: otherUserId, role: 'member' }
+      ]);
+      if (membersError) {
+        await client.from('conversations').delete().eq('id', conversation.id);
+        throw membersError;
+      }
+      return conversation;
+    },
+    async loadDirectMessages(conversationId) {
+      if (!conversationId) throw new Error('A conversation is required.');
+      const { data, error } = await client.from('messages')
+        .select('id,conversation_id,sender_id,content,created_at,edited_at,reply_to_id,message_type,pinned_at')
+        .eq('conversation_id', conversationId).order('created_at', { ascending: true }).limit(500);
+      if (error) throw error;
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      return (data || []).map(row => ({
+        id: row.id, remoteId: row.id, senderId: row.sender_id,
+        from: row.sender_id === userId ? 'me' : 'them',
+        text: row.content, time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
+        replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at
+      }));
+    },
+    async sendDirectMessage(conversationId, body) {
+      const value = String(body || '').trim();
+      if (!conversationId || !value || value.length > 5000) throw new Error('Messages must contain 1–5000 characters.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data, error } = await client.from('messages')
+        .insert({ conversation_id: conversationId, sender_id: user.id, content: value, message_type: 'text' })
+        .select('id,conversation_id,sender_id,content,created_at,edited_at,reply_to_id,message_type,pinned_at').single();
+      if (error) throw error;
+      return {
+        id: data.id, remoteId: data.id, senderId: data.sender_id, from: 'me',
+        text: data.content, time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: new Date(data.created_at).getTime(), type: data.message_type
+      };
+    },
+    async subscribeDirectMessages(conversationId) {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      const user = data.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (directRealtimeChannel) await client.removeChannel(directRealtimeChannel);
+      directRealtimeChannel = client.channel('linkedhub-dm-' + conversationId + '-' + user.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + conversationId },
+          payload => announce({ status: 'direct-message-change', conversationId, event: payload.eventType }))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'message_receipts' },
+          payload => announce({ status: 'direct-message-change', conversationId, event: payload.eventType }))
+        .subscribe(status => announce({ status: 'direct-message-realtime', conversationId, state: status }));
+      return directRealtimeChannel;
     },
     async loadProfile() {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
