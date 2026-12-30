@@ -149,3 +149,14 @@ test('per-chat notification controls persist mute durations and sound and previe
 
 
 test('incoming message notifications, unread badges, and browser permission controls are wired', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(app,/function unreadTotal\(\)/); assert.match(app,/function notifyIncomingMessage\(p,message\)/); assert.match(app,/function receiveIncomingMessage\(chatId,text,details=\{\}\)/); assert.match(app,/function requestNotificationPermission\(\)/); assert.match(app,/Notification\.requestPermission\(\)/); assert.match(app,/function playIncomingSound\(\)/); assert.match(app,/addEventListener\('storage'/); assert.match(html,/class="mobile-nav"/); assert.ok(css.includes('.nav-unread-badge')); assert.ok(css.includes('.notification-permission-row')); });
+
+
+test('outgoing messages expose truthful delivery lifecycle indicators', () => {
+  const app = read('app.js');
+  const css = read('styles.css');
+  assert.match(app, /function messageStatusMarkup\(m\)/);
+  for (const status of ['sending', 'sent', 'delivered', 'read', 'failed']) assert.ok(app.includes("'" + status + "'"));
+  assert.match(app, /deliveryStatus:'sent'/);
+  assert.match(app, /messageStatusMarkup\(m\)/);
+  assert.ok(css.includes('.message-delivery-status.is-read'));
+});
