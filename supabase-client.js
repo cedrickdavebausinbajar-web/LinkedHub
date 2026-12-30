@@ -66,6 +66,16 @@
         p_new_owner_id: newOwnerId
       });
     },
+    async listFollowedProfileIds() {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data, error } = await client.from('profile_follows')
+        .select('following_id').eq('follower_id', user.id);
+      if (error) throw error;
+      return (data || []).map(row => row.following_id);
+    },
     async loadPublicProfile(identifier) {
       const value = String(identifier || '').trim().replace(/^@/, '').toLowerCase();
       if (!value) throw new Error('A username or profile ID is required.');
