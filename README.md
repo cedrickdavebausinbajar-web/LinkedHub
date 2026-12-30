@@ -16,6 +16,7 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - Sample direct and group conversations
 - Send messages locally, with timestamps and read-state styling
 - React to any message with 👍 ❤️ 😂 😮; counts and your selected reactions toggle and persist in local storage
+- Pin and unpin important messages, view a pinned-message banner, and open a dedicated pinned messages screen
 - Add contacts and create group conversations
 - Contacts directory with profile previews
 - Calls history with clear-history control
