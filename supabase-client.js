@@ -45,9 +45,33 @@
     return data;
   }
 
+  let feedRealtimeChannel = null;
+  async function startFeedRealtime() {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    const user = data.session?.user;
+    if (!user) throw new Error('A signed-in user is required for Feed updates.');
+    if (feedRealtimeChannel) await client.removeChannel(feedRealtimeChannel);
+    feedRealtimeChannel = client.channel('linkedhub-feed-' + user.id);
+    for (const table of ['feed_posts', 'feed_post_likes', 'feed_post_comments', 'feed_post_reposts']) {
+      feedRealtimeChannel.on('postgres_changes', {
+        event: '*', schema: 'public', table
+      }, payload => announce({
+        status: 'feed-change',
+        table: payload.table,
+        event: payload.eventType
+      }));
+    }
+    feedRealtimeChannel.subscribe(status => {
+      announce({ status: 'feed-realtime', state: status });
+    });
+    return feedRealtimeChannel;
+  }
+
   const api = {
     url: SUPABASE_URL,
     client,
+    startFeedRealtime,
     sendEmailOtp(email, metadata = {}, shouldCreateUser = true) {
       return client.auth.signInWithOtp({
         email: String(email || '').trim().toLowerCase(),
@@ -385,6 +409,7 @@
           if (!data.user) throw new Error('Verification succeeded but no user session was returned.');
           const profileValues = mode === 'signup' ? { full_name: $('#lh-auth-name').value.trim(), username: $('#lh-auth-username').value.trim() } : {};
           await api.ensureProfile(data.user, profileValues);
+          await api.startFeedRealtime();
           root.remove(); style.remove();
           callback(data.user);
         } catch (error) {
@@ -402,6 +427,7 @@
       if (error) throw error;
       if (data.session?.user) {
         await api.ensureProfile(data.session.user);
+        await api.startFeedRealtime();
         callback(data.session.user);
       } else {
         mountAuth(callback);
