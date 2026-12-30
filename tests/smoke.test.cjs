@@ -371,7 +371,7 @@ test('premium visual system uses consistent SVG icons and polished layouts acros
  const app=read('app.js'),html=read('index.html'),css=read('styles.css');
  assert.ok(app.includes('const icon=(name,size=20)=>'));
  for(const name of ['messages','groups','contacts','channels','saved','scheduled','calls','settings','bell','shield','device','account'])assert.ok(app.includes(name+':')||app.includes("'"+name+"'"),'missing icon '+name);
- for(const id of ['conversationVoiceCallButton','conversationVideoCallButton','groupTopicsButton','groupCommunityButton','groupAdminButton','conversationAppearanceButton','conversationArchiveButton','conversationNotificationsButton','disappearingMessagesButton','pinnedMessagesButton','searchMessagesButton','attachButton','moreButton'])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ['groupTopicsButton','groupCommunityButton','groupAdminButton','conversationAppearanceButton','conversationArchiveButton','conversationNotificationsButton','disappearingMessagesButton','pinnedMessagesButton','searchMessagesButton','attachButton','moreButton'])assert.match(html,new RegExp('id="'+id+'"'));
  assert.ok(html.includes('class="lh-icon"'));
  for(const selector of ['.settings-nav-item.active','.settings-section','.contact-card:hover','.channel-card:hover','.conversation-head','.composer:focus-within','.mobile-more-menu .more-menu-icon svg'])assert.ok(css.includes(selector),'missing premium styling '+selector);
  assert.ok(css.includes('prefers-reduced-motion'));
@@ -385,6 +385,6 @@ test('conversation header has no duplicate or dead action controls', () => {
  assert.doesNotMatch(html,/id="conversationVoiceCallButton"|id="conversationVideoCallButton"/);
  assert.doesNotMatch(html,/id="attachButtonAlt"/);
  assert.match(html,/id="attachButton"/);
- assert.match(app,/\\$\\('#attachButton'\\)\\.onclick=\\(\\)=>\\$\\('#fileInput'\\)\\.click\\(\\)/);
+ assert.ok(app.includes("$('#attachButton').onclick=()=>$('#fileInput').click()"),'attachment control must open the file picker');
  assert.match(app,/\\$\\('#groupCommunityButton'\\)\\.onclick=openGroupCommunityHub/);
 });
