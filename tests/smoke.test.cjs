@@ -514,3 +514,6 @@ test('settings tabs point to the exact unique panel IDs and each panel keeps its
  assert.ok(app.includes("section.setAttribute('aria-labelledby','settings-tab-'+section.dataset.settingsPanel)"));
  assert.ok(!app.includes("section.id='settings-panel-'+section.dataset.settingsPanel+(index?'-'+index:'')"));
 });
+
+test('one-to-one conversation headers expose voice and video call setup while groups do not',()=>{const app=read('app.js'),html=read('index.html');assert.match(html,/id="voiceCallButton"/);assert.match(html,/id="videoCallButton"/);assert.match(app,/\$\('#voiceCallButton'\)\.hidden=p\.group/);assert.match(app,/\$\('#videoCallButton'\)\.hidden=p\.group/);assert.match(app,/function openCallSetup\(mode\)/);assert.match(app,/getUserMedia\(\{audio:true,video:mode==='video'\}\)/);assert.match(app,/needs a signaling service/);assert.match(app,/activeCallStream\.getTracks\(\)\.forEach\(track=>track\.stop\(\)\)/)});
+test('calls history opens the matching one-to-one conversation instead of showing a fake connected call',()=>{const app=read('app.js');assert.match(app,/\$\$\('\[data-call\]'\)\.forEach\(b=>b\.onclick=\(\)=>\{const person=state\.people\.find/);assert.doesNotMatch(app,/data-call.*Calling needs a connected voice service/)});
