@@ -180,3 +180,7 @@
 
 /* Moderator case queue */
 .trust-queue-tools{display:grid;gap:7px;margin:12px 0}.trust-queue-tools input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}.trust-assignee{font-size:12px;color:var(--muted);margin:7px 0}.trust-escalated{font-size:12px;color:var(--danger,#c45b5b);font-weight:700;margin:7px 0}.trust-case[hidden]{display:none}
+
+
+/* Local backup and restore controls */
+#importDataFile{display:none}.settings-section .setting-row:has(#importData){align-items:center}
