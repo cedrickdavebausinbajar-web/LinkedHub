@@ -462,3 +462,6 @@ test('desktop More navigation exposes Contacts and Calls without duplicating pri
 
 
 test('More navigation exposes menu semantics and supports keyboard item navigation',()=>{const app=read('app.js'),html=read('index.html');assert.match(html,/data-mobile-more[^>]*aria-haspopup="menu"/);assert.match(html,/id="mobileMoreMenu" role="menu"/);assert.match(html,/role="menuitem"/);assert.match(app,/e\.key==='ArrowDown'\|\|e\.key==='ArrowUp'\|\|e\.key==='Home'\|\|e\.key==='End'/);assert.match(app,/items\[next\]\?\.focus\(\{preventScroll:true\}\)/);});
+
+
+test('community feed, follow system, profile editing and photo/video publishing are wired into navigation',()=>{const app=read('app.js'),html=read('index.html'),css=read('styles.css');assert.ok(app.includes('function renderFeed()'));assert.ok(app.includes('function hydrateFeedMedia()'));assert.ok(app.includes('function showProfile(id)'));assert.ok(app.includes('state.profile.following=[...next]'));assert.ok(app.includes('storeMedia(mediaKey,file)'));assert.ok(app.includes("view==='feed'"));assert.ok(html.includes('data-view="feed"'));assert.ok(css.includes('.feed-composer'));});
