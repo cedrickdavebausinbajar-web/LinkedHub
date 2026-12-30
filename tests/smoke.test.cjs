@@ -388,3 +388,11 @@ test('conversation header has no duplicate or dead action controls', () => {
  assert.ok(app.includes("$('#attachButton').onclick=()=>$('#fileInput').click()"),'attachment control must open the file picker');
  assert.ok(app.includes("$('#groupCommunityButton').onclick=openGroupCommunityHub"),'group community control must open its hub');
 });
+
+
+test('channel detail back action restores the channels route and navigation state', () => {
+ const app=read('app.js');
+ assert.ok(app.includes("$('#channelBack').onclick=()=>{activeChannelId=null;replaceRoute('channels');renderChannels();renderNav()}"));
+ assert.ok(app.includes("else if(route.startsWith('channel:')){openChannel(route.slice(8))}"));
+ assert.ok(app.includes("else if(['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(route)){showListView(route)}"));
+});
