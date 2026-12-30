@@ -45,18 +45,17 @@ test('local state migration fills missing settings and profile defaults', () => 
   assert.ok(app.includes("profile:{...defaults.profile,...(x.profile||{}),following:Array.isArray(x.profile?.following)?x.profile.following:[]}"));
 });
 
-test('profile page has a working route back to its parent section', () => {
+test('profile page has a working route back to its actual parent section', () => {
   const app = read('app.js');
-  assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
-  assert.match(app,/const parentView=\['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
-  assert.match(app,/showListView\(parentView\);handlingPopState=false;replaceRoute\(parentView\)/);
-  assert.match(app,/b\.textContent='‹ Back to '\+parentLabel/);
-  assert.match(app,/function pushRoute\(route\)/);
-  assert.match(app,/function replaceRoute\(route\)/);
-  assert.match(app,/\$\('#backButton'\)\.onclick=\(\)=>\{replaceRoute\(activeView==='chats'\?'chats':activeView\);activeChat=null;cancelReply\(\)/);
-  assert.match(app,/window\.addEventListener\('popstate',\(\)=>\{handlingPopState=true/);
-  assert.match(app,/window\.addEventListener\('keydown',e=>\{\s*const focusedMoreMenu=\$\('#mobileMoreMenu'\)/);
-  assert.match(app,/if\(e\.key!=='Escape'\)return/);
+  assert.match(app,/function installPageBack\\(\\)\\{const host=\\$\\('#pageView'\\);if\\(!host\\)return;\\$\\('#pageBack'\\)\\?\\.remove\\(\\)/);
+  assert.match(app,/const parentView=activeView==='profile'\\?profileReturnView:activeView/);
+  assert.match(app,/showListView\\(destination\\);handlingPopState=false;replaceRoute\\(destination\\)/);
+  assert.match(app,/view==='profile'&&activeView!=='profile'\\)profileReturnView=activeView/);
+  assert.match(app,/function pushRoute\\(route\\)/);
+  assert.match(app,/function replaceRoute\\(route\\)/);
+  assert.match(app,/window\\.addEventListener\\('popstate',\\(\\)=>\\{handlingPopState=true/);
+  assert.match(app,/window\\.addEventListener\\('keydown',e=>\\{\\s*const focusedMoreMenu=\\$\\('#mobileMoreMenu'\\)/);
+  assert.match(app,/if\\(e\\.key!=='Escape'\\)return/);
 });
 
 test('compact preference changes layout density', () => {
@@ -321,7 +320,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.ok(app.includes("$$('.mobile-nav button').forEach"));
  assert.ok(app.includes("$$('[data-message]').forEach"));
  assert.ok(app.includes("$$('[data-filter]').forEach"));
- assert.match(app,/const parentView=\['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
+ assert.match(app,/const parentView=activeView==='profile'\?profileReturnView:activeView/);
  assert.match(app,/showListView\(parentView\);handlingPopState=false;replaceRoute\(parentView\)/);
 });
 
@@ -363,7 +362,7 @@ test('all navigation controls share one capture-phase route controller and remai
  assert.ok(app.includes("target.closest('button[data-folder]')"));
  assert.ok(app.includes("target.closest('[data-mobile-more]')"));
  assert.ok(app.includes("menu.querySelector('button')?.focus({preventScroll:true})"));
- assert.ok(app.includes("$('[data-mobile-more]')?.focus({preventScroll:true})"));
+ assert.ok(app.includes("(triggers.find(t=>t.getClientRects().length)||triggers[0])?.focus({preventScroll:true})"));
  for(const view of ['chats','groups','contacts','channels','saved','scheduled','calls','settings']) {
   assert.ok(html.includes('data-view="'+view+'"')||app.includes("'"+view+"'"),'missing navigation route '+view);
  }
