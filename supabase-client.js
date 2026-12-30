@@ -246,37 +246,63 @@
       if(error) throw error;
     },
     async openDirectConversation(otherUserId) {
+      if (!otherUserId) throw new Error('Choose another LinkedHub member.');
+      const { data, error } = await client.rpc('open_direct_conversation', {
+        p_other_user_id: otherUserId
+      });
+      if (error) throw error;
+      const conversation = Array.isArray(data) ? data[0] : data;
+      if (!conversation?.id) throw new Error('Could not create or find the direct conversation.');
+      return conversation;
+    },
+    async listDirectConversations() {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
-      if (!otherUserId || otherUserId === user.id) throw new Error('Choose another LinkedHub member.');
       const { data: mine, error: mineError } = await client.from('conversation_members')
         .select('conversation_id').eq('user_id', user.id);
       if (mineError) throw mineError;
-      const ids = (mine || []).map(row => row.conversation_id);
-      if (ids.length) {
-        const { data: theirs, error: theirsError } = await client.from('conversation_members')
-          .select('conversation_id').eq('user_id', otherUserId).in('conversation_id', ids);
-        if (theirsError) throw theirsError;
-        const shared = new Set((theirs || []).map(row => row.conversation_id));
-        const { data: conversations, error: conversationsError } = await client.from('conversations')
-          .select('id,is_group,created_at').eq('is_group', false).in('id', [...shared]).order('created_at', { ascending: true }).limit(1);
-        if (conversationsError) throw conversationsError;
-        if (conversations?.[0]) return conversations[0];
-      }
-      const { data: conversation, error: createError } = await client.from('conversations')
-        .insert({ is_group: false, created_by: user.id }).select('id,is_group,created_at').single();
-      if (createError) throw createError;
-      const { error: membersError } = await client.from('conversation_members').insert([
-        { conversation_id: conversation.id, user_id: user.id, role: 'admin' },
-        { conversation_id: conversation.id, user_id: otherUserId, role: 'member' }
+      const ids = [...new Set((mine || []).map(row => row.conversation_id))];
+      if (!ids.length) return [];
+      const [conversationsResult, membersResult, messagesResult] = await Promise.all([
+        client.from('conversations').select('id,is_group,created_at,title')
+          .eq('is_group', false).in('id', ids).order('created_at', { ascending: false }),
+        client.from('conversation_members').select('conversation_id,user_id')
+          .in('conversation_id', ids).neq('user_id', user.id),
+        client.from('messages').select('id,conversation_id,sender_id,content,created_at,message_type')
+          .in('conversation_id', ids).order('created_at', { ascending: false }).limit(250)
       ]);
-      if (membersError) {
-        await client.from('conversations').delete().eq('id', conversation.id);
-        throw membersError;
+      if (conversationsResult.error) throw conversationsResult.error;
+      if (membersResult.error) throw membersResult.error;
+      if (messagesResult.error) throw messagesResult.error;
+      const peerIds = [...new Set((membersResult.data || []).map(row => row.user_id))];
+      const { data: profiles, error: profilesError } = peerIds.length
+        ? await client.from('profiles').select('id,username,full_name,avatar_url').in('id', peerIds)
+        : { data: [], error: null };
+      if (profilesError) throw profilesError;
+      const profileById = new Map((profiles || []).map(row => [row.id, row]));
+      const peerByConversation = new Map((membersResult.data || []).map(row => [row.conversation_id, row.user_id]));
+      const latestByConversation = new Map();
+      for (const row of messagesResult.data || []) {
+        if (!latestByConversation.has(row.conversation_id)) latestByConversation.set(row.conversation_id, row);
       }
-      return conversation;
+      return (conversationsResult.data || []).flatMap(conversation => {
+        const peerId = peerByConversation.get(conversation.id);
+        const peer = profileById.get(peerId);
+        if (!peer) return [];
+        const last = latestByConversation.get(conversation.id);
+        return [{
+          conversationId: conversation.id,
+          peer: {
+            id: peer.id, username: peer.username || 'member',
+            name: peer.full_name || peer.username || 'Member',
+            avatarUrl: peer.avatar_url || null
+          },
+          lastMessage: last?.content || '',
+          lastAt: last?.created_at || conversation.created_at
+        }];
+      });
     },
     async loadDirectMessages(conversationId) {
       if (!conversationId) throw new Error('A conversation is required.');
