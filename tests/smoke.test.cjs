@@ -44,7 +44,10 @@ test('profile page has a working route back to its parent section', () => {
   const app = read('app.js');
   assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
   assert.ok(app.includes("b.onclick=()=>showListView('chats')"));
-  assert.match(app,/function pushRoute\(route\)/);\n  assert.match(app,/function replaceRoute\(route\)/);\n  assert.match(app,/\$\('#backButton'\)\.onclick=\(\)=>\{replaceRoute\(activeView==='chats'\?'chats':activeView\);activeChat=null;cancelReply\(\)/);\n  assert.match(app,/window\.addEventListener\('popstate',\(\)=>\{handlingPopState=true/);
+  assert.match(app,/function pushRoute\(route\)/);
+  assert.match(app,/function replaceRoute\(route\)/);
+  assert.match(app,/\$\('#backButton'\)\.onclick=\(\)=>\{replaceRoute\(activeView==='chats'\?'chats':activeView\);activeChat=null;cancelReply\(\)/);
+  assert.match(app,/window\.addEventListener\('popstate',\(\)=>\{handlingPopState=true/);
   assert.ok(app.includes("window.addEventListener('keydown',e=>{if(e.key!=='Escape')return"));
 });
 
