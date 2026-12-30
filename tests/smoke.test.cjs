@@ -53,7 +53,7 @@ test('profile page has a working route back to its parent section', () => {
   assert.match(app,/function replaceRoute\(route\)/);
   assert.match(app,/\$\('#backButton'\)\.onclick=\(\)=>\{replaceRoute\(activeView==='chats'\?'chats':activeView\);activeChat=null;cancelReply\(\)/);
   assert.match(app,/window\.addEventListener\('popstate',\(\)=>\{handlingPopState=true/);
-  assert.match(app,/window\.addEventListener\('keydown',e=>\{\s*if\(e\.key!=='Escape'\)return/);
+  assert.match(app,/window\.addEventListener\('keydown',e=>\{\s*const focusedMoreMenu=\$\('#mobileMoreMenu'\)/);\n  assert.match(app,/if\(e\.key!=='Escape'\)return/);
 });
 
 test('compact preference changes layout density', () => {
@@ -334,7 +334,7 @@ test('mobile chat header places the conversation name above a complete non-scrol
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v31/);
+ assert.match(worker,/linkedhub-shell-v32/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
