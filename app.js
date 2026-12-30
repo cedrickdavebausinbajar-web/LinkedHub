@@ -324,6 +324,16 @@ document.addEventListener('click',e=>{
 },true);
 
 window.addEventListener('keydown',e=>{
+ const menu=$('#mobileMoreMenu');
+ if(menu&&!menu.hidden&&menu.contains(document.activeElement)){
+  const items=[...menu.querySelectorAll('button:not([disabled])')];
+  const index=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
+   e.preventDefault();
+   const next=e.key==='Home'?0:e.key==='End'?items.length-1:e.key==='ArrowDown'?(index+1)%items.length:(index-1+items.length)%items.length;
+   items[next]?.focus({preventScroll:true});return;
+  }
+ }
  if(e.key!=='Escape')return;
  const modal=$('#modal');if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}
  const menu=$('#mobileMoreMenu');
