@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/linkedhub_navy" />
+    <item
+        android:width="116dp"
+        android:height="116dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/splash_brand"
+            android:gravity="center"
+            android:filter="true" />
+    </item>
+</layer-list>
