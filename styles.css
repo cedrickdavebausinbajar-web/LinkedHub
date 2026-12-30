@@ -103,3 +103,13 @@
 .app-lock-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 17px;border-radius:18px;background:var(--primary);color:#fff;font-size:30px;font-weight:850}
 .app-lock-card h1{margin:0;font-size:21px}.app-lock-card>p{margin:8px 0 20px;color:var(--muted);font-size:13px}
 .app-lock-card form{display:grid;gap:10px}.app-lock-card input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);font:inherit;font-size:18px;letter-spacing:5px;text-align:center}.app-lock-card .primary-button{width:100%;padding:12px}.app-lock-card small{min-height:16px;color:var(--red);font-size:11px}
+
+/* Devices and active sessions */
+.device-session-list,.login-activity-list{display:grid;gap:0}
+.device-session-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.device-session-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:var(--surface-2);font-size:19px}
+.device-session-copy{display:grid;gap:3px;min-width:0;flex:1}.device-session-copy strong,.login-activity-row strong{font-size:13px;font-weight:700}.device-session-copy span,.device-session-copy small,.login-activity-row small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.current-session-tag{padding:5px 8px;border-radius:20px;background:var(--surface-2);color:var(--primary);font-size:10px;font-weight:750;white-space:nowrap}
+.device-session-actions{display:flex;gap:9px;flex-wrap:wrap;padding:14px 0 18px}.activity-heading{margin-top:6px}
+.login-activity-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.login-activity-row>div{display:grid;gap:3px}.activity-dot{width:8px;height:8px;margin:5px 2px 0;border-radius:50%;background:var(--primary);flex:0 0 8px}
+.device-note{margin-top:14px;font-size:11px;line-height:1.5}
