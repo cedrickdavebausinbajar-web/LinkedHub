@@ -861,3 +861,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mobile-more-menu button.active{background:var(--primary-soft);color:var(--primary)}
 .settings-nav-item{scroll-margin-inline:12px;touch-action:pan-x}
 .settings-section[role="region"]:focus{outline:none}
+
+/* Profile-level Menu replaces the former More item in the main navigation. */
+.profile-top-actions{display:flex;align-items:center;gap:8px;flex:none}.profile-menu-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border-radius:11px;font-weight:750}.profile-menu-trigger svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.profile-menu-trigger[aria-expanded="true"]{background:var(--primary-soft);color:var(--primary)}
+@media(max-width:700px){.mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}.profile-top-actions{gap:6px}.profile-menu-trigger{min-height:36px;padding:0 10px}.mobile-more-menu{bottom:calc(82px + env(safe-area-inset-bottom))}}
