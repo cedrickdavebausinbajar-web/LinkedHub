@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
 .page-back{display:none;border:0;background:transparent;color:var(--primary);font-weight:750;font-size:12px;padding:0 0 14px;cursor:pointer}@media(max-width:700px){.page-back{display:block}}
+
+.compact .person-row{padding-top:8px;padding-bottom:8px}.compact .message-stream{gap:6px}.compact .message{padding:8px 11px}
