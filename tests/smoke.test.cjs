@@ -62,3 +62,15 @@ test('dialogs support escape dismissal, focus restoration, and keyboard focus co
   assert.match(app, /modalReturnFocus=null;if\(target&&typeof target\.focus==='function'\)target\.focus\(\)/);
   assert.match(app, /setAttribute\('id','modalTitle'\)/);
 });
+
+ 
+test('messages can be replied to with accessible keyboard controls and quoted context', () => {
+  const app = read('app.js');
+  const css = read('styles.css');
+  assert.match(app, /function setReply\\(m\\)/);
+  assert.match(app, /role="button" tabindex="0"/);
+  assert.match(app, /message-quote/);
+  assert.match(app, /reply-cancel/);
+  assert.match(app, /messageStream.*addEventListener.*keydown/);
+  assert.match(css, /\\.message-quote/);
+});
