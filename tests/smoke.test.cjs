@@ -172,3 +172,6 @@ test('edited messages preserve revision history and expose a history viewer', ()
   assert.match(app, /openMessageEditHistory\(action\.dataset\.messageId\)/);
   assert.ok(css.includes('.edit-history-dialog'));
 });
+
+
+test('Telegram-style message selection supports bulk copy, forward, pinning, and safe deletion', () => { const app=read('app.js'),css=read('styles.css'); for(const feature of ['function toggleMessageSelection','function copySelectedMessages','function forwardSelectedMessages','function runMessageSelectionAction','function cancelMessageSelection']) assert.ok(app.includes(feature),'missing '+feature); for(const action of ['all','copy','forward','pin','delete','toggle']) assert.ok(app.includes('data-selection-action=')||app.includes("'"+action+"'")); assert.match(app,/m\.from==='me'/); assert.match(app,/bulkForwardDestination/); assert.ok(css.includes('.message-selection-toolbar')); assert.ok(css.includes('.message-row.is-selected')); });
