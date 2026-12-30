@@ -798,3 +798,11 @@ test('direct chat attachments use private Supabase storage and render signed med
   assert.match(app, /data-remote-media-url/);
   assert.match(app, /node\.dataset\.remoteMediaUrl\|\|await mediaUrl\(id\)/);
 });
+
+test('direct messages mark incoming rows read and hydrate outgoing read receipts', () => {
+  const client = read('supabase-client.js');
+  assert.match(client, /from\('message_receipts'\)/);
+  assert.match(client, /onConflict: 'message_id,user_id'/);
+  assert.match(client, /neq\('user_id', userId\)/);
+  assert.match(client, /readMessageIds\.has\(row\.id\) \? 'read' : 'sent'/);
+});
