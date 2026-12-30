@@ -74,3 +74,15 @@ test('messages can be replied to with accessible keyboard controls and quoted co
   assert.match(app, /messageStream.*addEventListener.*keydown/);
   assert.ok(css.includes('.message-quote'));
 });
+
+
+test('own messages can be edited or deleted with confirmation', () => {
+  const app = read('app.js');
+  const css = read('styles.css');
+  assert.ok(app.includes('function editMessage(id)'));
+  assert.ok(app.includes('function deleteMessage(id)'));
+  assert.match(app, /data-message-action="edit"/);
+  assert.match(app, /data-message-action="delete"/);
+  assert.match(app, /Delete this message\? This cannot be undone\./);
+  assert.ok(css.includes('.message-actions'));
+});
