@@ -392,6 +392,11 @@ test('conversation header has no duplicate or dead action controls', () => {
 });
 
 
+test('invalid chat targets do not change the active route or view', () => {
+ const app=read('app.js');
+ assert.ok(app.includes("function openChat(id){const p=state.people.find(x=>x.id===id);if(!p)return;if(activeView!=='chats')showListView('chats');"));
+});
+
 test('opening a channel clears stale chat selection and closes the conversation pane', () => {
  const app=read('app.js');
  assert.ok(app.includes("function openChannel(id){const ch=ensureChannelSettings((state.channels||[]).find(x=>x.id===id));if(!ch)return;if(activeChannelId!==id)pushRoute('channel:'+id);activeChat=null;cancelReply();$('#conversation').classList.remove('visible');activeChannelId=id;activeView='channels';renderNav();"));
