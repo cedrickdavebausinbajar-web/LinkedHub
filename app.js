@@ -172,12 +172,47 @@ function init(){registerDeviceSession();const theme=state.theme||localStorage.ge
 function ensureAppealStore(group){
  const mod=ensureGroupModeration(group);
  mod.appeals=Array.isArray(mod.appeals)?mod.appeals:[];
- mod.appeals.forEach(x=>{x.timeline=Array.isArray(x.timeline)?x.timeline:[];x.status=x.status||'pending';});
+ mod.appeals.forEach(item=>{
+  item.timeline=Array.isArray(item.timeline)?item.timeline:[];
+  item.status=['pending','under_review','upheld','overturned'].includes(item.status)?item.status:'pending';
+  item.reason=String(item.reason||'');item.evidence=String(item.evidence||'');
+  item.subject=String(item.subject||'Moderation appeal');item.userId=String(item.userId||'unknown');
+  item.createdAt=Number(item.createdAt)||Date.now();item.updatedAt=Number(item.updatedAt)||item.createdAt;
+  item.timeline.sort((a,b)=>Number(b.createdAt)-Number(a.createdAt));
+ });
  return mod.appeals;
 }
 function appealEvent(item,action,details){
- item.timeline.unshift({id:'evt-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),action,details:String(details||''),actor:state.profile.name,createdAt:Date.now()});
- item.updatedAt=Date.now();
+ const event={id:'evt-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),action:String(action),details:String(details||'').slice(0,1500),actor:state.profile.name,actorId:'me',createdAt:Date.now()};
+ item.timeline=Array.isArray(item.timeline)?item.timeline:[];
+ item.timeline.unshift(event);item.timeline=item.timeline.slice(0,100);item.updatedAt=event.createdAt;
+ return event;
+}
+function createGroupAppeal(group,reason,evidence='',subject='Moderation appeal'){
+ const cases=ensureAppealStore(group),clean=String(reason||'').trim().slice(0,1500),proof=String(evidence||'').trim().slice(0,2000);
+ if(clean.length<10)return {ok:false,error:'Please provide at least 10 characters.'};
+ if(cases.some(item=>item.userId==='me'&&['pending','under_review'].includes(item.status)))return {ok:false,error:'You already have an open appeal. Add information to that case instead.'};
+ const item={id:'appeal-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),userId:'me',subject:String(subject||'Moderation appeal').trim().slice(0,100)||'Moderation appeal',reason:clean,evidence:proof,status:'pending',createdAt:Date.now(),updatedAt:Date.now(),timeline:[]};
+ appealEvent(item,'Appeal submitted','Member requested an independent review.');
+ if(proof)appealEvent(item,'Evidence attached',proof);
+ cases.unshift(item);groupAudit(group,'Appeal submitted',item.subject,'me');save();
+ return {ok:true,item};
+}
+function transitionGroupAppeal(group,itemId,nextStatus,note=''){
+ const item=ensureAppealStore(group).find(entry=>entry.id===itemId);
+ if(!item)return {ok:false,error:'Appeal not found.'};
+ if(!canGroupAdmin(group,'manageReports'))return {ok:false,error:'Only an authorized moderator can review appeals.'};
+ const allowed={pending:['under_review'],under_review:['upheld','overturned']};
+ if(!allowed[item.status]?.includes(nextStatus))return {ok:false,error:'This case cannot make that status transition.'};
+ const clean=String(note||'').trim().slice(0,1500);
+ if(nextStatus!=='under_review'&&clean.length<5)return {ok:false,error:'A review decision needs a reason.'};
+ item.status=nextStatus;
+ if(nextStatus==='under_review'){item.reviewStartedAt=Date.now();item.reviewedBy=state.profile.name;}
+ else{item.reviewedAt=Date.now();item.reviewedBy=state.profile.name;item.reviewNote=clean;}
+ const labels={under_review:'Review started',upheld:'Appeal reviewed — action upheld',overturned:'Appeal accepted — action overturned'};
+ appealEvent(item,labels[nextStatus],clean||'Moderator started an independent review.');
+ groupAudit(group,'Appeal '+nextStatus,clean||item.subject,item.userId);save();
+ return {ok:true,item};
 }
 function openGroupTrustCenter(){
  const group=current(); if(!group?.group){toast('Open a group first');return;}
@@ -192,10 +227,10 @@ function openGroupTrustCenter(){
   const resolved=cases.filter(x=>x.status!=='pending').length;
   const score=Math.max(0,Math.min(100,Math.round(78+Math.min(12,group.memberIds.length)+Math.min(8,joins/3)-Math.min(24,reports*3)-Math.min(12,pending*2))));
   const body=overlay.querySelector('#groupTrustBody');
-  body.innerHTML='<div class="trust-score-card"><div><span class="trust-eyebrow">GROUP HEALTH INDICATOR</span><strong>'+score+'<small>/100</small></strong><p>Informational signal based on locally recorded activity, reports and open appeals — not a judgment about individual members.</p></div><div class="trust-score-ring" style="--trust-score:'+score+'%"><span>✦</span></div></div><div class="trust-metric-grid"><div><strong>'+group.memberIds.length+'</strong><span>Members</span></div><div><strong>'+reports+'</strong><span>Reports logged</span></div><div><strong>'+pending+'</strong><span>Appeals open</span></div><div><strong>'+resolved+'</strong><span>Appeals reviewed</span></div></div><section class="group-admin-section"><h3>Reputation signals</h3><div class="trust-signal"><span>Membership activity</span><b>'+joins+' events</b></div><div class="trust-signal"><span>Moderation actions recorded</span><b>'+actions+'</b></div><div class="trust-signal"><span>Open appeal workload</span><b>'+pending+'</b></div><p class="subtle">The indicator is calculated from this device-local demo data. It is not a verified safety rating and should never be used alone to restrict a member.</p></section><section class="group-admin-section"><h3>Moderation appeals <span class="group-request-count">'+pending+'</span></h3><p class="subtle">Members can explain context and request a second review of a restriction. Every status change is added to the case timeline.</p><button type="button" class="primary-button" id="newAppealBtn">Submit an appeal</button><div class="trust-case-list">'+(visibleCases.length?visibleCases.slice().sort((x,y)=>y.createdAt-x.createdAt).map(item=>'<article class="trust-case"><div class="trust-case-top"><strong>'+esc(item.subject||'Moderation appeal')+'</strong><span class="trust-status '+esc(item.status)+'">'+esc(item.status)+'</span></div><p>'+esc(item.reason)+'</p><small>'+esc(groupMemberLabel(item.userId))+' · '+new Date(item.createdAt).toLocaleString()+'</small><div class="trust-case-actions"><button class="secondary-button" data-open-case="'+esc(item.id)+'">View case timeline</button>'+(admin&&item.status==='pending'?'<button class="secondary-button" data-review-case="'+esc(item.id)+'" data-decision="upheld">Uphold action</button><button class="primary-button" data-review-case="'+esc(item.id)+'" data-decision="overturned">Overturn</button>':'')+'</div><div class="trust-timeline" data-timeline="'+esc(item.id)+'" hidden>'+item.timeline.map(ev=>'<div class="trust-event"><i></i><div><b>'+esc(ev.action)+'</b><p>'+esc(ev.details)+'</p><small>'+esc(ev.actor)+' · '+new Date(ev.createdAt).toLocaleString()+'</small></div></div>').join('')+'</div></article>').join(''):'<p class="subtle">No appeals are visible for your account.</p>')+'</div></section>';
-  body.querySelector('#newAppealBtn').onclick=()=>{const reason=prompt('Explain why this moderation action should be reviewed (max 1500 characters):');if(reason===null)return;const clean=reason.trim().slice(0,1500);if(clean.length<10){toast('Please provide at least 10 characters');return;}const item={id:'appeal-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),userId:'me',subject:'Request for moderation review',reason:clean,status:'pending',createdAt:Date.now(),updatedAt:Date.now(),timeline:[]};appealEvent(item,'Appeal submitted','Member requested an independent review.');cases.unshift(item);groupAudit(group,'Appeal submitted',clean.slice(0,100),'me');save();render();toast('Appeal submitted');};
+  body.innerHTML='<div class="trust-score-card"><div><span class="trust-eyebrow">GROUP HEALTH INDICATOR</span><strong>'+score+'<small>/100</small></strong><p>Informational signal based on locally recorded activity, reports and open appeals — not a judgment about individual members.</p></div><div class="trust-score-ring" style="--trust-score:'+score+'%"><span>✦</span></div></div><div class="trust-metric-grid"><div><strong>'+group.memberIds.length+'</strong><span>Members</span></div><div><strong>'+reports+'</strong><span>Reports logged</span></div><div><strong>'+pending+'</strong><span>Appeals open</span></div><div><strong>'+resolved+'</strong><span>Appeals reviewed</span></div></div><section class="group-admin-section"><h3>Reputation signals</h3><div class="trust-signal"><span>Membership activity</span><b>'+joins+' events</b></div><div class="trust-signal"><span>Moderation actions recorded</span><b>'+actions+'</b></div><div class="trust-signal"><span>Open appeal workload</span><b>'+pending+'</b></div><p class="subtle">The indicator is calculated from this device-local demo data. It is not a verified safety rating and should never be used alone to restrict a member.</p></section><section class="group-admin-section"><h3>Moderation appeals <span class="group-request-count">'+pending+'</span></h3><p class="subtle">Members can explain context and request a second review of a restriction. Every status change is added to the case timeline.</p><button type="button" class="primary-button" id="newAppealBtn">Submit an appeal</button><div class="trust-case-list">'+(visibleCases.length?visibleCases.slice().sort((x,y)=>y.createdAt-x.createdAt).map(item=>'<article class="trust-case"><div class="trust-case-top"><strong>'+esc(item.subject||'Moderation appeal')+'</strong><span class="trust-status '+esc(item.status)+'">'+esc(item.status)+'</span></div><p>'+esc(item.reason)+'</p><small>'+esc(groupMemberLabel(item.userId))+' · '+new Date(item.createdAt).toLocaleString()+'</small><div class="trust-case-actions"><button class="secondary-button" data-open-case="'+esc(item.id)+'">View case timeline</button>'+(admin&&item.status==='pending'?'<button class="primary-button" data-review-case="'+esc(item.id)+'" data-decision="under_review">Start review</button>':admin&&item.status==='under_review'?'<button class="secondary-button" data-review-case="'+esc(item.id)+'" data-decision="upheld">Uphold action</button><button class="primary-button" data-review-case="'+esc(item.id)+'" data-decision="overturned">Overturn</button>':'')+'</div><div class="trust-timeline" data-timeline="'+esc(item.id)+'" hidden>'+item.timeline.map(ev=>'<div class="trust-event"><i></i><div><b>'+esc(ev.action)+'</b><p>'+esc(ev.details)+'</p><small>'+esc(ev.actor)+' · '+new Date(ev.createdAt).toLocaleString()+'</small></div></div>').join('')+'</div></article>').join(''):'<p class="subtle">No appeals are visible for your account.</p>')+'</div></section>';
+  body.querySelector('#newAppealBtn').onclick=()=>{const subject=prompt('What moderation action are you appealing?','Request for moderation review');if(subject===null)return;const reason=prompt('Explain why the moderation action should be reviewed (10–1500 characters):');if(reason===null)return;const evidence=prompt('Optional evidence, message IDs, or context (max 2000 characters):')||'';const result=createGroupAppeal(group,reason,evidence,subject);if(!result.ok){toast(result.error);return;}render();toast('Appeal submitted');};
   body.querySelectorAll('[data-open-case]').forEach(btn=>btn.onclick=()=>{const panel=body.querySelector('[data-timeline="'+CSS.escape(btn.dataset.openCase)+'"]');if(panel)panel.hidden=!panel.hidden;});
-  body.querySelectorAll('[data-review-case]').forEach(btn=>btn.onclick=()=>{if(!admin)return;const item=cases.find(x=>x.id===btn.dataset.reviewCase);if(!item||item.status!=='pending')return;const decision=btn.dataset.decision;const note=prompt(decision==='overturned'?'Reason for overturning this action:':'Reason for upholding this action:');if(note===null)return;item.status=decision;item.reviewedBy=state.profile.name;item.reviewNote=note.trim().slice(0,1000);appealEvent(item,decision==='overturned'?'Appeal accepted — action overturned':'Appeal reviewed — action upheld',item.reviewNote||'No additional note.');groupAudit(group,'Appeal '+decision,item.reviewNote||item.subject,item.userId);save();render();toast('Appeal decision saved');});
+  body.querySelectorAll('[data-review-case]').forEach(btn=>btn.onclick=()=>{if(!admin)return;const decision=btn.dataset.decision;let note='';if(decision!=='under_review'){note=prompt(decision==='overturned'?'Reason for overturning this action (min 5 characters):':'Reason for upholding this action (min 5 characters):');if(note===null)return;}const result=transitionGroupAppeal(group,btn.dataset.reviewCase,decision,note);if(!result.ok){toast(result.error);return;}render();toast(decision==='under_review'?'Review started':'Appeal decision saved');});
  };
  render();
 }
