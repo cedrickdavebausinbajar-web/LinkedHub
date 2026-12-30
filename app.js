@@ -324,9 +324,9 @@ document.addEventListener('click',e=>{
 },true);
 
 window.addEventListener('keydown',e=>{
- const menu=$('#mobileMoreMenu');
- if(menu&&!menu.hidden&&menu.contains(document.activeElement)){
-  const items=[...menu.querySelectorAll('button:not([disabled])')];
+ const focusedMoreMenu=$('#mobileMoreMenu');
+ if(focusedMoreMenu&&!focusedMoreMenu.hidden&&focusedMoreMenu.contains(document.activeElement)){
+  const items=[...focusedMoreMenu.querySelectorAll('button:not([disabled])')];
   const index=items.indexOf(document.activeElement);
   if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
    e.preventDefault();
