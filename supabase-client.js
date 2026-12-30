@@ -1,79 +1,173 @@
-/* LinkedHub Supabase client bootstrap.
- * Only the publishable/anon key belongs in browser code. Never add a service-role key here.
+/* LinkedHub Supabase client + email OTP gate.
+ * Browser-safe publishable key only. Never put a service-role key in this file.
  */
 (function () {
   'use strict';
   const SUPABASE_URL = 'https://vyrwvfdcmlabveqcwziy.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_QH-Fmkw5fzpJ-qVs-_oRoA_Zo68DsCl';
-
-  function announce(detail) {
-    window.dispatchEvent(new CustomEvent('linkedhub:supabase', { detail }));
-  }
+  const announce = detail => window.dispatchEvent(new CustomEvent('linkedhub:supabase', { detail }));
 
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     announce({ status: 'sdk-unavailable', error: 'Supabase SDK did not load.' });
+    window.LinkedHubSupabase = { requireAuth: callback => showFatal('Supabase could not load. Check your internet connection and reload.') };
     return;
   }
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: {
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: true,
-      flowType: 'pkce'
-    },
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: 'pkce' },
     realtime: { params: { eventsPerSecond: 10 } }
   });
+
+  async function ensureProfile(user, values = {}) {
+    if (!user || !user.id) throw new Error('A signed-in user is required.');
+    const { data: current, error: readError } = await client.from('profiles')
+      .select('id,username,full_name,avatar_url').eq('id', user.id).maybeSingle();
+    if (readError) throw readError;
+    const meta = user.user_metadata || {};
+    const row = {
+      id: user.id,
+      username: values.username || current?.username || meta.username || null,
+      full_name: values.full_name || current?.full_name || meta.full_name || meta.name || user.email?.split('@')[0] || '',
+      avatar_url: values.avatar_url || current?.avatar_url || meta.avatar_url || null,
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await client.from('profiles')
+      .upsert(row, { onConflict: 'id' }).select().single();
+    if (error) throw error;
+    return data;
+  }
 
   const api = {
     url: SUPABASE_URL,
     client,
-    sendEmailOtp(email, metadata = {}) {
+    sendEmailOtp(email, metadata = {}, shouldCreateUser = true) {
       return client.auth.signInWithOtp({
         email: String(email || '').trim().toLowerCase(),
-        options: { shouldCreateUser: true, data: metadata }
+        options: { shouldCreateUser, data: metadata }
       });
     },
     verifyEmailOtp(email, token) {
-      return client.auth.verifyOtp({
-        email: String(email || '').trim().toLowerCase(),
-        token: String(token || '').trim(),
-        type: 'email'
-      });
+      return client.auth.verifyOtp({ email: String(email || '').trim().toLowerCase(), token: String(token || '').trim(), type: 'email' });
     },
-    getSession() {
-      return client.auth.getSession();
-    },
-    signOut() {
-      return client.auth.signOut();
-    },
-    async ensureProfile(user, values = {}) {
-      if (!user || !user.id) throw new Error('A signed-in user is required.');
-      const metadata = user.user_metadata || {};
-      const row = {
-        id: user.id,
-        username: values.username || metadata.username || null,
-        full_name: values.full_name || metadata.full_name || metadata.name || '',
-        avatar_url: values.avatar_url || metadata.avatar_url || null,
-        updated_at: new Date().toISOString()
-      };
-      const { data, error } = await client.from('profiles')
-        .upsert(row, { onConflict: 'id' })
-        .select()
-        .single();
+    getSession: () => client.auth.getSession(),
+    signOut: () => client.auth.signOut(),
+    ensureProfile
+  };
+  window.LinkedHubSupabase = api;
+
+  function showFatal(message) {
+    let host = document.getElementById('linkedhub-auth-root');
+    if (!host) { host = document.createElement('div'); host.id = 'linkedhub-auth-root'; document.body.append(host); }
+    host.innerHTML = '<section class="lh-auth-card" role="alert"><h1>LinkedHub connection unavailable</h1><p></p><button type="button" onclick="location.reload()">Reload</button></section>';
+    host.querySelector('p').textContent = message;
+  }
+
+  function mountAuth(callback) {
+    const style = document.createElement('style');
+    style.textContent = `
+      #linkedhub-auth-root{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(9,18,34,.72);backdrop-filter:blur(12px);font-family:Inter,system-ui,sans-serif;color:#17243a}
+      .lh-auth-card{width:min(100%,420px);background:#fff;border-radius:24px;padding:30px;box-shadow:0 24px 80px #0004}
+      .lh-auth-mark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:#e9f1ff;color:#2866d8;font-size:24px;font-weight:800}
+      .lh-auth-card h1{font-size:25px;margin:18px 0 7px}.lh-auth-card p{color:#64748b;line-height:1.5;margin:0 0 20px}
+      .lh-auth-card label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+      .lh-auth-card input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #dbe3ef;border-radius:12px;font:inherit;color:#17243a;background:#fff}
+      .lh-auth-card button{width:100%;border:0;border-radius:12px;padding:13px 16px;background:#2866d8;color:#fff;font:inherit;font-weight:700;margin-top:17px;cursor:pointer}
+      .lh-auth-card button:disabled{opacity:.55;cursor:wait}.lh-auth-switch{background:transparent!important;color:#2866d8!important;margin-top:7px!important}
+      .lh-auth-error{min-height:20px;color:#b42318;font-size:13px;margin-top:10px}.lh-auth-note{font-size:12px;color:#64748b;margin-top:12px}
+    `;
+    document.head.append(style);
+    const root = document.createElement('div');
+    root.id = 'linkedhub-auth-root';
+    root.innerHTML = `
+      <section class="lh-auth-card" role="dialog" aria-modal="true" aria-labelledby="lh-auth-title">
+        <div class="lh-auth-mark" aria-hidden="true">L</div>
+        <h1 id="lh-auth-title">Welcome to LinkedHub</h1>
+        <p id="lh-auth-description">Sign in or create your account using a one-time email code.</p>
+        <form id="lh-auth-form">
+          <div id="lh-auth-name-fields">
+            <label for="lh-auth-name">Full name</label><input id="lh-auth-name" autocomplete="name" maxlength="80" placeholder="Your name">
+            <label for="lh-auth-username">Username</label><input id="lh-auth-username" autocomplete="username" maxlength="24" placeholder="3–24 letters, numbers or _">
+          </div>
+          <label for="lh-auth-email">Email address</label><input id="lh-auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+          <div id="lh-auth-code-wrap" hidden><label for="lh-auth-code">Email verification code</label><input id="lh-auth-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter the code from your email"></div>
+          <button id="lh-auth-submit" type="submit">Continue with email</button>
+          <button id="lh-auth-switch" class="lh-auth-switch" type="button">Already have an account? Sign in</button>
+          <div class="lh-auth-error" id="lh-auth-error" role="alert"></div>
+          <div class="lh-auth-note" id="lh-auth-note">We’ll send a one-time code. Never share it with anyone.</div>
+        </form>
+      </section>`;
+    document.body.append(root);
+    const $ = selector => root.querySelector(selector);
+    let mode = 'signup', step = 'email', busy = false;
+    const setError = message => { $('#lh-auth-error').textContent = message || ''; };
+    const setBusy = value => { busy = value; $('#lh-auth-submit').disabled = value; $('#lh-auth-submit').textContent = value ? 'Please wait…' : step === 'code' ? 'Verify code' : 'Continue with email'; };
+    function renderMode() {
+      $('#lh-auth-name-fields').hidden = mode !== 'signup' || step === 'code';
+      $('#lh-auth-switch').hidden = step === 'code';
+      $('#lh-auth-switch').textContent = mode === 'signup' ? 'Already have an account? Sign in' : 'New to LinkedHub? Create an account';
+      $('#lh-auth-description').textContent = step === 'code' ? 'Enter the one-time code sent to your email address.' : mode === 'signup' ? 'Create your account using a one-time email code.' : 'Sign in using a one-time email code.';
+      $('#lh-auth-code-wrap').hidden = step !== 'code';
+      $('#lh-auth-note').textContent = step === 'code' ? 'Check your inbox and spam folder. The code expires.' : 'We’ll send a one-time code. Never share it with anyone.';
+      setBusy(false);
+    }
+    $('#lh-auth-switch').addEventListener('click', () => { mode = mode === 'signup' ? 'signin' : 'signup'; setError(''); renderMode(); });
+    $('#lh-auth-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy) return;
+      const email = $('#lh-auth-email').value.trim().toLowerCase();
+      if (step === 'email') {
+        if (!email) return setError('Enter your email address.');
+        const full_name = $('#lh-auth-name').value.trim();
+        const username = $('#lh-auth-username').value.trim();
+        if (mode === 'signup' && (!full_name || !/^[a-zA-Z0-9_]{3,24}$/.test(username))) {
+          return setError('Enter your full name and a username (3–24 letters, numbers or underscores).');
+        }
+        setBusy(true); setError('');
+        try {
+          const { error } = await api.sendEmailOtp(email, mode === 'signup' ? { full_name, username } : {}, mode === 'signup');
+          if (error) throw error;
+          step = 'code'; renderMode(); $('#lh-auth-code').focus();
+        } catch (error) {
+          setError(error.message || 'Could not send the email code. Check Supabase email settings and try again.');
+          setBusy(false);
+        }
+      } else {
+        const token = $('#lh-auth-code').value.trim();
+        if (!token) return setError('Enter the verification code from your email.');
+        setBusy(true); setError('');
+        try {
+          const { data, error } = await api.verifyEmailOtp(email, token);
+          if (error) throw error;
+          if (!data.user) throw new Error('Verification succeeded but no user session was returned.');
+          const profileValues = mode === 'signup' ? { full_name: $('#lh-auth-name').value.trim(), username: $('#lh-auth-username').value.trim() } : {};
+          await api.ensureProfile(data.user, profileValues);
+          root.remove(); style.remove();
+          callback(data.user);
+        } catch (error) {
+          setError(error.message || 'The code could not be verified. Request a new code.');
+          setBusy(false);
+        }
+      }
+    });
+    $('#lh-auth-email').focus();
+  }
+
+  api.requireAuth = async callback => {
+    try {
+      const { data, error } = await api.getSession();
       if (error) throw error;
-      return data;
+      if (data.session?.user) {
+        await api.ensureProfile(data.session.user);
+        callback(data.session.user);
+      } else {
+        mountAuth(callback);
+      }
+    } catch (error) {
+      showFatal(error.message || 'Could not establish a secure Supabase session.');
     }
   };
 
-  window.LinkedHubSupabase = api;
-  client.auth.onAuthStateChange((event, session) => {
-    announce({ status: 'ready', authEvent: event, authenticated: !!session?.user });
-  });
-
   client.from('profiles').select('id').limit(1).then(({ error }) => {
-    announce(error
-      ? { status: 'error', error: error.message }
-      : { status: 'connected', url: SUPABASE_URL });
+    announce(error ? { status: 'error', error: error.message } : { status: 'connected', url: SUPABASE_URL });
   }).catch(error => announce({ status: 'error', error: error.message }));
 })();
