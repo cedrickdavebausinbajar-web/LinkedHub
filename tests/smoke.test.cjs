@@ -756,3 +756,23 @@ test('remote profile direct messages use shared Supabase conversations and realt
   assert.match(app, /sendDirectMessage/);
   assert.match(app, /direct-message-change/);
 });
+
+
+test('direct conversations are created atomically and the inbox synchronizes remote peers', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  assert.match(client, /rpc\('open_direct_conversation'/);
+  assert.match(client, /async listDirectConversations/);
+  assert.match(client, /lastSenderId/);
+  assert.match(client, /conversation-list-change/);
+  assert.match(app, /syncRemoteDirectConversations/);
+  assert.match(app, /remoteLastAt/);
+  assert.match(app, /conversation-list-change/);
+});
+
+test('direct message hydration is restored when an existing conversation is opened', () => {
+  const app = read('app.js');
+  assert.match(app, /async function hydrateRemoteDirectChat/);
+  assert.match(app, /if\(p\.remoteConversationId\)hydrateRemoteDirectChat\(p\)/);
+  assert.match(app, /subscribeDirectMessages\(person\.remoteConversationId\)/);
+});
