@@ -329,3 +329,16 @@ test('service worker cache version is bumped for the repaired interaction bundle
  const worker=read('sw.js');
  assert.match(worker,/linkedhub-shell-v29/);
 });
+
+test('settings navigation groups every preference, preserves the selected section, and supports keyboard tabs', () => {
+ const app=read('app.js'),css=read('styles.css');
+ assert.ok(app.includes("const previousSettingsPanel=$('#pageView [data-settings-tab].active')?.dataset.settingsTab||'appearance'"));
+ assert.ok(app.includes("settingsTabs.setAttribute('role','tablist')"));
+ assert.ok(app.includes("role=\"tab\""));
+ assert.ok(app.includes("aria-controls=\"settings-panel-"));
+ assert.ok(app.includes("selectSettingsSection(previousSettingsPanel)"));
+ assert.ok(app.includes("['ArrowLeft','ArrowRight','Home','End']"));
+ assert.ok(app.includes("settingsSections.forEach(section=>{section.hidden=section.dataset.settingsPanel!==key"));
+ for(const key of ['appearance','notifications','privacy','devices','account']) assert.ok(app.includes("'"+key+"'"));
+ assert.ok(css.includes('.settings-nav-item.active'));
+});
