@@ -548,3 +548,7 @@ test('topic and announcement mutations recheck their granular permissions',()=>{
 
 
 test('topic message edit and delete enforce ownership while allowing members to delete their own messages',()=>{const app=read('app.js');assert.ok(app.includes("if(!message||message.authorId!=='me'){toast('You can only edit your own topic messages');return}"));assert.ok(app.includes("if(message.authorId!=='me'&&!isManager()){toast('You do not have permission to delete other members’ topic messages');return}"));assert.ok(app.includes("if(p.group&&!canGroupAdmin(p,'manageSettings')){toast('Only group managers with settings permission can pin messages');return}"));});
+
+
+test('group bulk pin, forwarding and poll voting enforce group posting or settings permissions',()=>{const app=read('app.js');assert.ok(app.includes("if(p.group&&!canGroupAdmin(p,'manageSettings')){toast('Only group managers with settings permission can pin messages');return}const pin=!items.every(m=>m.pinned)"));assert.ok(app.includes("if(destination.group&&!groupCanCurrentUserSend(destination,'message'))return"));assert.ok(app.includes("if(chat.group&&!groupCanCurrentUserSend(chat,'message'))return;"));});
+test('group topic reports cannot be submitted against the current user own messages',()=>{const app=read('app.js');assert.ok(app.includes("if(!message||message.authorId==='me'){toast('You cannot report your own message');return}"));});
