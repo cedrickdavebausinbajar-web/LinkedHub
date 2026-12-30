@@ -132,3 +132,6 @@ test('stories support local creation, 24-hour expiry, and timed viewing', () => 
 
 
 test('channels support creation, subscription, and publishing local broadcast posts', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/data-view="channels"/); assert.match(app,/function renderChannels\(\)/); assert.match(app,/function openChannel\(id\)/); assert.match(app,/function createChannel\(\)/); assert.match(app,/function createChannel\(\)/); assert.match(app,/ch\.subscribed=!ch\.subscribed/); assert.match(app,/channelPostForm/); assert.match(app,/type==='channel'/); assert.ok(css.includes('.channel-card')); assert.ok(css.includes('.channel-post')); });
+
+
+test('chat polls and quizzes render, accept votes, and can be closed', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="createPollButton"/); assert.match(app,/function renderPoll\(m\)/); assert.match(app,/function createPoll\(\)/); assert.match(app,/function votePoll\(/); assert.match(app,/function closePoll\(/); assert.match(app,/data-poll-vote/); assert.match(app,/correctOptionId/); assert.ok(css.includes('.poll-card')); });
