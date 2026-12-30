@@ -48,7 +48,7 @@ test('local state migration fills missing settings and profile defaults', () => 
 test('profile page has a working route back to its parent section', () => {
   const app = read('app.js');
   assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
-  assert.match(app,/const parentView=\['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
+  assert.match(app,/const parentView=\['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
   assert.match(app,/showListView\(parentView\);handlingPopState=false;replaceRoute\(parentView\)/);
   assert.match(app,/b\.textContent='‹ Back to '\+parentLabel/);
   assert.match(app,/function pushRoute\(route\)/);
@@ -321,7 +321,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.ok(app.includes("$$('.mobile-nav button').forEach"));
  assert.ok(app.includes("$$('[data-message]').forEach"));
  assert.ok(app.includes("$$('[data-filter]').forEach"));
- assert.match(app,/const parentView=\['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
+ assert.match(app,/const parentView=\['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'\]\.includes\(activeView\)\?activeView:'chats'/);
  assert.match(app,/showListView\(parentView\);handlingPopState=false;replaceRoute\(parentView\)/);
 });
 
