@@ -192,3 +192,11 @@ test('group administration supports member roles, permissions, invite links, and
  assert.match(app,/ownerId:'me'/);assert.match(app,/memberIds:\['me',\.\.\.members\.map/);assert.match(app,/history\.replaceState/);
  assert.match(html,/id="groupAdminButton"/);assert.ok(css.includes('.group-admin-dialog'));assert.ok(css.includes('.group-admin-member'));
 });
+
+test('group settings migration preserves existing member totals and enforces chat permissions', () => {
+ const app=read('app.js');
+ assert.match(app,/const legacyCount=Math\.max\(0,\(Number\(group\.members\)\|\|1\)-1\)/);
+ assert.match(app,/permissions\.sendMessages===false/);
+ assert.match(app,/permissions\.sendMedia===false/);
+ assert.match(app,/group\.permissions=\{sendMessages:true,sendMedia:true,addMembers:true,changeInfo:true/);
+});
