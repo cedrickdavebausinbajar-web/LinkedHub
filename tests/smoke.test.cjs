@@ -316,7 +316,16 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.ok(app.includes("b.textContent='‹ Back to chats';b.setAttribute('aria-label','Back to chats');b.onclick=()=>showListView('chats')"));
 });
 
+
+test('deep links restore the selected LinkedHub view when the app is opened or refreshed', () => {
+ const app=read('app.js');
+ assert.match(app,/const initialRoute=decodeURIComponent\(location\.hash\.slice\(1\)\)/);
+ assert.match(app,/if\(initialRoute\.startsWith\('chat:'\)\)openChat/);
+ assert.match(app,/else if\(initialRoute\.startsWith\('channel:'\)\)openChannel/);
+ assert.match(app,/else replaceRoute\('chats'\)/);
+});
+
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v27/);
+ assert.match(worker,/linkedhub-shell-v28/);
 });
