@@ -21,13 +21,14 @@
   async function ensureProfile(user, values = {}) {
     if (!user || !user.id) throw new Error('A signed-in user is required.');
     const { data: current, error: readError } = await client.from('profiles')
-      .select('id,username,full_name,avatar_url').eq('id', user.id).maybeSingle();
+      .select('id,username,full_name,bio,avatar_url').eq('id', user.id).maybeSingle();
     if (readError) throw readError;
     const meta = user.user_metadata || {};
     const row = {
       id: user.id,
       username: values.username || current?.username || meta.username || null,
       full_name: values.full_name || current?.full_name || meta.full_name || meta.name || user.email?.split('@')[0] || '',
+      bio: current?.bio || '',
       avatar_url: values.avatar_url || current?.avatar_url || meta.avatar_url || null,
       updated_at: new Date().toISOString()
     };
