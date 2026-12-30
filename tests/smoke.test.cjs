@@ -245,7 +245,7 @@ test('group trust centre supports appeals, reviewer decisions, persistent case t
  assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
  assert.match(app,/visibleCases=admin\?cases:cases\.filter\(x=>x\.userId==='me'\)/);
  assert.match(app,/allowed=\{pending:\['under_review'\],under_review:\['upheld','overturned'\]\}/);
- assert.match(app,/save\(\);render\(\);toast\('Appeal decision saved'\)/);
+ assert.match(app,/transitionGroupAppeal\(group,btn\.dataset\.reviewCase,decision,note\)/);
  assert.ok(css.includes('.trust-case'));assert.ok(css.includes('.trust-metric-grid'));assert.ok(css.includes('.trust-event'));
 });
 
