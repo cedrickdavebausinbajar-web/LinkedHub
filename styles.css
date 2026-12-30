@@ -515,3 +515,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .contact-grid,.channel-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Mobile conversation header: identity first, every action visible below. */
+@media(max-width:700px){
+ .conversation-head{display:grid;grid-template-columns:38px 40px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;row-gap:7px;height:auto;min-height:0;padding:10px 12px 9px}
+ .conversation-head>.back-button{display:grid;grid-column:1;grid-row:1;place-items:center}
+ .conversation-head>div:not(.person-copy):not(.head-actions){grid-column:2;grid-row:1}
+ .conversation-head>.person-copy{grid-column:3;grid-row:1;min-width:0;align-self:center}
+ .conversation-head .person-name{font-size:14px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .conversation-head .person-preview{font-size:11px;margin-top:3px}
+ .conversation-head>.head-actions{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:38px;align-items:center;justify-items:stretch;gap:6px;width:100%;max-width:none;min-width:0;margin:0;padding:2px 0 0;overflow:visible;overflow-x:visible;scrollbar-width:none}
+ .conversation-head>.head-actions>.icon-button{display:grid;place-items:center;width:100%;min-width:0;height:38px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--muted);transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+ .conversation-head>.head-actions>.icon-button:active{transform:scale(.96)}
+ .conversation-head>.head-actions>.icon-button:hover,.conversation-head>.head-actions>.icon-button:focus-visible{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 32%,var(--line));color:var(--primary)}
+ .conversation-head>.head-actions>.icon-button[hidden]{display:none!important}
+ .conversation-head .lh-icon{width:19px;height:19px}
+}
