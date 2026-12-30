@@ -729,3 +729,16 @@ test('Feed publishing, likes, comments, reposts and deletes persist through Supa
 
 
 test('Feed media is validated, uploaded to owner-scoped Supabase Storage and rendered across accounts',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(client,/async createFeedPost\(body, file = null\)/);assert.match(client,/file\.size>40\*1024\*1024/);assert.match(client,/storage\.from\('feed-media'\)\.upload/);assert.match(client,/storage\.from\('feed-media'\)\.remove/);assert.match(client,/media_kind:mediaKind/);assert.match(client,/getPublicUrl\(row\.media_path\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/kind==='audio'/);assert.match(app,/accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,audio\/mpeg,audio\/mp4,audio\/ogg,audio\/wav"/);});
+
+
+test('authenticated Supabase sessions subscribe to Feed changes and refresh an open Feed', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  for (const table of ['feed_posts', 'feed_post_likes', 'feed_post_comments', 'feed_post_reposts']) {
+    assert.ok(client.includes("'" + table + "'"), 'missing realtime subscription for ' + table);
+  }
+  assert.match(client, /startFeedRealtime/);
+  assert.match(client, /postgres_changes/);
+  assert.match(app, /event\.detail\?\.status!=='feed-change'/);
+  assert.match(app, /refreshRemoteFeed\(\)/);
+});
