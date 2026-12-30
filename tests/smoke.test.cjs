@@ -471,3 +471,6 @@ test('desktop navigation keeps Contacts and Calls in More without duplicating pr
 
 
 test('mobile navigation exposes an actionable Profile destination without moving Contacts or Calls out of More',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self[\s\S]*?data-mobile-more/);assert.match(app,/\$\('#mobileProfileButton'\)\.onclick=\(\)=>showListView\('profile'\)/);assert.ok(app.includes("else if(view==='profile')showProfile()"));assert.ok(app.includes("'settings','profile'].includes(initialRoute)"));assert.match(app,/primary=\['chats','feed','groups','profile'\]/);});
+
+
+test('feed posts support persistent like toggles, comments, and confirmed deletion with media cleanup',()=>{const app=read('app.js'),css=read('styles.css');assert.match(app,/data-feed-like=/);assert.match(app,/post\.likes=Math\.max\(0,Number\(post\.likes\)\|\|0\)\+\(post\.likedByMe\?-1:1\)/);assert.match(app,/post\.likedByMe=!post\.likedByMe/);assert.match(app,/data-feed-comment-form=/);assert.match(app,/post\.comments\.push\(\{id:'comment-'/);assert.match(app,/confirm\('Delete this post\? This cannot be undone\.'/);assert.match(app,/if\(post\?\.mediaKey\)removeMedia\(post\.mediaKey\)\.catch/);assert.ok(css.includes('.feed-like-button'));assert.ok(css.includes('.feed-comment-form'));});
