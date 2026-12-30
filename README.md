@@ -18,6 +18,7 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - React to any message with 👍 ❤️ 😂 😮; counts and your selected reactions toggle and persist in local storage
 - Pin and unpin important messages, view a pinned-message banner, and open a dedicated pinned messages screen
 - Forward messages from any chat or group into another conversation, preserving original sender and source-chat attribution
+- Reply context previews include a keyboard-accessible jump link to the original message, with a temporary highlight and graceful handling when the original is unavailable
 - Add contacts and create group conversations
 - Contacts directory with profile previews
 - Calls history with clear-history control
