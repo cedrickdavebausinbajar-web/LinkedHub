@@ -367,3 +367,26 @@
  .conversation-head .head-actions{max-width:calc(100vw - 188px);gap:4px}
  .conversation-head .head-actions .icon-button{width:35px;height:35px;flex-basis:35px;border-radius:11px}
 }
+
+
+/* Reliable, accessible navigation hit targets across touch and desktop. */
+.nav-button,.mobile-nav button,.mobile-more-menu button,[data-view],[data-folder]{
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-button{width:100%;min-height:46px;position:relative;z-index:1}
+.mobile-nav{z-index:90;pointer-events:auto}
+.mobile-nav button{flex:1;min-height:48px;max-width:92px;align-content:center;position:relative;z-index:1}
+.mobile-nav button:focus-visible,.nav-button:focus-visible,.mobile-more-menu button:focus-visible{
+  outline:2px solid var(--primary);outline-offset:2px;
+}
+.mobile-more-menu{z-index:100;max-height:min(70dvh,560px);overflow-y:auto;overscroll-behavior:contain}
+.mobile-more-menu button{width:100%;min-height:56px;cursor:pointer;touch-action:manipulation}
+@media(max-width:700px){
+  .list-panel{z-index:1}
+  .mobile-nav{position:fixed;bottom:0}
+  .workspace{z-index:5}
+  .workspace.mobile-visible{z-index:5}
+  .mobile-more-menu{position:fixed;z-index:110}
+}
