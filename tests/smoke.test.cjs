@@ -642,3 +642,12 @@ test('Feed and Profile share premium LinkedHub brand, theme and settings control
  assert.match(css,/\.section-page-topbar/);
  assert.match(css,/\.facefeed-brand \.brand-mark/);
 });
+
+test('LinkedHub brand home controls navigate through the shared Chats route and More menu uses the app mark',()=>{
+ const html=read('index.html'),app=read('app.js'),css=read('styles.css');
+ assert.match(html,/class="mobile-brand" data-view="chats"/);
+ assert.match(html,/class="more-menu-mark brand-mark"/);
+ assert.match(app,/class="facefeed-brand" data-view="chats"/);
+ assert.doesNotMatch(html,/class="mobile-brand" href="#chats"/);
+ assert.match(css,/\.more-menu-heading \.more-menu-mark\.brand-mark/);
+});
