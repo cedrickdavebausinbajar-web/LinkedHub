@@ -424,52 +424,49 @@ test('channel detail back action restores the channels route and navigation stat
  assert.ok(app.includes("else if(['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(route)){showListView(route)}"));
 });
 
-test('Contacts and Calls are available only inside More navigation on desktop and mobile',()=>{
+test('Contacts and Calls live in the Profile Menu, not in primary navigation',()=>{
  const html=read('index.html'),app=read('app.js');
- const moreStart=html.indexOf('id="mobileMoreMenu"');
- const moreEnd=html.indexOf('<nav class="mobile-nav"',moreStart);
- assert.ok(moreStart>=0&&moreEnd>moreStart,'More menu must exist before mobile navigation');
- const more=html.slice(moreStart,moreEnd);
- assert.equal(more.split('data-view="contacts"').length-1,1,'Contacts must appear once in More');
- assert.equal(more.split('data-view="calls"').length-1,1,'Calls must appear once in More');
- const railStart=html.indexOf('<aside class="rail"');
- const railEnd=html.indexOf('</aside>',railStart);
- const rail=railStart>=0&&railEnd>railStart?html.slice(railStart,railEnd):'';
- const mobileStart=html.indexOf('<nav class="mobile-nav"');
- const mobileEnd=html.indexOf('</nav>',mobileStart);
- const mobile=mobileStart>=0&&mobileEnd>mobileStart?html.slice(mobileStart,mobileEnd):'';
- assert.ok(!rail.includes('data-view="contacts"')&&!rail.includes('data-view="calls"'),'Contacts and Calls must not remain in desktop rail');
- assert.ok(!mobile.includes('data-view="contacts"')&&!mobile.includes('data-view="calls"'),'Contacts and Calls must not remain in bottom navigation');
- assert.ok(app.includes("primary=['chats','feed','groups','profile']"),'More must be active for secondary sections');
- assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(view))return"),'Both routes must remain valid');
- assert.ok(app.includes("if(view==='contacts')renderContacts()"),'Contacts route must keep its renderer');
- assert.ok(app.includes("else if(view==='calls')renderCalls()"),'Calls route must keep its renderer');
-});
-
-
-test('desktop More navigation exposes Contacts and Calls without duplicating primary rail destinations',()=>{
- const html=read('index.html'),css=read('styles.css');
+ const menuStart=html.indexOf('id="mobileMoreMenu"'),menuEnd=html.indexOf('<nav class="mobile-nav"',menuStart);
+ assert.ok(menuStart>=0&&menuEnd>menuStart,'Menu must exist before primary navigation');
+ const menu=html.slice(menuStart,menuEnd);
+ for(const view of ['contacts','calls'])assert.equal(menu.split('data-view="'+view+'"').length-1,1,view+' appears once in Menu');
  const railStart=html.indexOf('<aside class="rail"'),railEnd=html.indexOf('</aside>',railStart),rail=html.slice(railStart,railEnd);
- assert.ok(rail.includes('data-mobile-more'),'desktop rail must expose More');
- assert.ok(rail.includes('aria-controls="mobileMoreMenu"'),'More trigger must identify its menu');
- assert.ok(css.includes('@media(min-width:701px){.mobile-more-menu{position:fixed;z-index:130;'),'desktop More menu must be visible and positioned');
- for(const view of ['channels','saved','scheduled','settings']) assert.ok(css.includes('button[data-view="'+view+'"]'),'desktop More selector must target duplicate '+view);
- assert.ok(css.includes('.mobile-more-menu button[data-view="channels"]') && css.includes('display:none'),'desktop More must hide duplicate primary destinations');
- const menuStart=html.indexOf('id="mobileMoreMenu"'),menuEnd=html.indexOf('<nav class="mobile-nav"',menuStart),menu=html.slice(menuStart,menuEnd);
- for(const view of ['contacts','calls']) assert.ok(menu.includes('data-view="'+view+'"'),'More must retain '+view);
+ const mobileStart=html.indexOf('<nav class="mobile-nav"'),mobileEnd=html.indexOf('</nav>',mobileStart),mobile=html.slice(mobileStart,mobileEnd);
+ assert.ok(!rail.includes('data-mobile-more')&&!mobile.includes('data-mobile-more'),'Menu trigger must not remain in primary navigation');
+ assert.ok(!rail.includes('data-view="contacts"')&&!rail.includes('data-view="calls"'));
+ assert.ok(!mobile.includes('data-view="contacts"')&&!mobile.includes('data-view="calls"'));
+ assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(view))return"));
+ assert.ok(app.includes("if(view==='contacts')renderContacts()"));
+ assert.ok(app.includes("else if(view==='calls')renderCalls()"));
 });
 
+test('desktop rail has no More item and Profile renders the Menu trigger',()=>{
+ const html=read('index.html'),app=read('app.js'),css=read('styles.css');
+ const rail=html.slice(html.indexOf('<aside class="rail"'),html.indexOf('</aside>'));
+ assert.ok(!rail.includes('data-mobile-more'),'desktop rail must not expose a separate More item');
+ assert.match(app,/class="secondary-button profile-menu-trigger" data-mobile-more aria-haspopup="menu"/);
+ assert.match(app,/aria-controls="mobileMoreMenu"/);
+ assert.ok(css.includes('@media(min-width:701px){.mobile-more-menu{position:fixed;z-index:130;'));
+ const menu=html.slice(html.indexOf('id="mobileMoreMenu"'),html.indexOf('<nav class="mobile-nav"'));
+ for(const view of ['contacts','calls'])assert.ok(menu.includes('data-view="'+view+'"'));
+});
 
-test('More navigation exposes menu semantics and supports keyboard item navigation',()=>{const app=read('app.js'),html=read('index.html');assert.match(html,/data-mobile-more[^>]*aria-haspopup="menu"/);assert.match(html,/id="mobileMoreMenu" role="menu"/);assert.match(html,/role="menuitem"/);assert.match(app,/e\.key==='ArrowDown'\|\|e\.key==='ArrowUp'\|\|e\.key==='Home'\|\|e\.key==='End'/);assert.match(app,/items\[next\]\?\.focus\(\{preventScroll:true\}\)/);});
-
+test('Profile Menu exposes menu semantics and supports keyboard item navigation',()=>{
+ const app=read('app.js'),html=read('index.html');
+ assert.match(app,/data-mobile-more aria-haspopup="menu"/);
+ assert.match(html,/id="mobileMoreMenu" role="menu"/);
+ assert.match(html,/role="menuitem"/);
+ assert.match(app,/e\.key==='ArrowDown'\|\|e\.key==='ArrowUp'\|\|e\.key==='Home'\|\|e\.key==='End'/);
+ assert.match(app,/items\[next\]\?\.focus\(\{preventScroll:true\}\)/);
+});
 
 test('community feed, follow system, profile editing and photo/video publishing are wired into navigation',()=>{const app=read('app.js'),html=read('index.html'),css=read('styles.css');assert.ok(app.includes('function renderFeed()'));assert.ok(app.includes('function hydrateFeedMedia()'));assert.ok(app.includes('function showProfile(id)'));assert.ok(app.includes('function hydrateProfileAvatars()'));assert.ok(app.includes("for(const node of $$('[data-avatar-media]'))"),'avatar hydration must iterate every avatar, not a single querySelector result');assert.ok(app.includes("node.dataset.avatarMedia=state.profile.avatarMediaKey"),'mini profile avatar must retain its media key');assert.ok(app.includes('hydrateProfileAvatars();\n hydrateFeedMedia();'),'feed avatars must be hydrated after rendering');assert.ok(app.includes('id="profileAvatarInput" type="file" accept="image/*"'));assert.ok(app.includes('id="removeProfileAvatar"'));assert.ok(app.includes('async function removeMedia(id)'));assert.ok(app.includes('URL.revokeObjectURL(url)'));assert.ok(app.includes("toast('Profile photo removed from this device')"));assert.ok(app.includes('file.size>5*1024*1024'));assert.ok(app.includes("/^[a-z0-9_]{3,24}$/"),'profile usernames must follow the allowed format');assert.ok(app.includes('That username is already in use'),'duplicate usernames must be rejected');assert.ok(app.includes('if(previousKey&&previousKey!==key)await removeMedia(previousKey)'),'replacing an avatar must clean up the previous local image');assert.ok(app.includes('state.profile.following=[...next]'));assert.ok(app.includes('storeMedia(mediaKey,file)'));assert.ok(app.includes("post?.mediaKind==='audio'"));assert.ok(app.includes("post?.mediaKind==='image'"));assert.ok(app.includes("post?.mediaName||'linkedhub-attachment'"));assert.ok(app.includes("view==='feed'"));assert.ok(html.includes('data-view="feed"'));assert.ok(css.includes('.feed-composer'));});
 
 
-test('desktop navigation keeps Contacts and Calls in More without duplicating primary destinations',()=>{const html=read('index.html'),css=read('styles.css');for(const view of ['chats','feed','groups','channels','saved','scheduled','settings'])assert.ok(html.includes('data-view="'+view+'"'));for(const view of ['contacts','calls'])assert.ok(html.includes('data-view="'+view+'"'));for(const view of ['channels','saved','scheduled','settings'])assert.match(html,new RegExp('data-mobile-only[^>]*data-view="'+view+'"|data-view="'+view+'"[^>]*data-mobile-only'));assert.ok(css.includes('.mobile-more-menu [data-mobile-only]{display:none!important}'));assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="chats"[\s\S]*?data-view="feed"[\s\S]*?data-view="groups"[\s\S]*?data-mobile-more/);});
+test('desktop and mobile primary navigation exclude Menu while Profile keeps it available',()=>{const html=read('index.html'),app=read('app.js'),css=read('styles.css');for(const view of ['chats','feed','groups','channels','saved','scheduled','settings'])assert.ok(html.includes('data-view="'+view+'"'));for(const view of ['contacts','calls'])assert.ok(html.includes('data-view="'+view+'"'));assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="chats"[\s\S]*?data-view="feed"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self/);assert.ok(!html.includes('data-mobile-more'));assert.match(app,/profile-menu-trigger[^]*data-mobile-more/);assert.ok(css.includes('.profile-menu-trigger'));});
 
 
-test('mobile navigation exposes an actionable Profile destination without moving Contacts or Calls out of More',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self[\s\S]*?data-mobile-more/);assert.match(app,/\$\('#mobileProfileButton'\)\.onclick=\(\)=>showListView\('profile'\)/);assert.ok(app.includes("else if(view==='profile')showProfile()"));assert.ok(app.includes("'settings','profile'].includes(initialRoute)"));assert.match(app,/primary=\['chats','feed','groups','profile'\]/);});
+test('mobile navigation exposes Profile as its fourth and final primary destination',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self[\s\S]*?<\/nav>/);assert.doesNotMatch(html,/<nav class="mobile-nav"[\s\S]*?data-mobile-more/);assert.match(app,/\$\('#mobileProfileButton'\)\.onclick=\(\)=>showListView\('profile'\)/);assert.ok(app.includes("else if(view==='profile')showProfile()"));assert.ok(app.includes("'settings','profile'].includes(initialRoute)"));});
 
 
 
@@ -507,7 +504,7 @@ test('all navigation destinations are explicitly routed and the mobile More menu
 
 
 test('all settings sections have a unique tab destination including separate Privacy and Security panels',()=>{const app=read('app.js');assert.match(app,/const settingsGroups=\['appearance','notifications','privacy','security','devices','account'\]/);assert.match(app,/\['security','lock','Security'\]/);assert.match(app,/aria-controls="settings-panel-/);assert.match(app,/section\.hidden=section\.dataset\.settingsPanel!==key/);});
-test('Profile Menu exposes secondary destinations without occupying a main navigation slot',()=>{const app=read('app.js'),html=read('index.html'),css=read('styles.css');assert.match(app,/\$\$\('#mobileMoreMenu \[data-view\]'\)/);assert.ok(!html.includes('data-mobile-more'),'No Menu trigger belongs in the main navigation');assert.match(app,/data-mobile-more aria-haspopup=\\"menu/);assert.match(css,/\.profile-menu-trigger/);assert.match(css,/\.mobile-more-menu button\.active/);assert.match(css,/\.settings-nav-item:focus-visible/);});
+test('Profile Menu exposes secondary destinations without occupying a main navigation slot',()=>{const app=read('app.js'),html=read('index.html'),css=read('styles.css');assert.match(app,/\$\$\('#mobileMoreMenu \[data-view\]'\)/);assert.ok(!html.includes('data-mobile-more'),'No Menu trigger belongs in the main navigation');assert.match(app,/data-mobile-more aria-haspopup="menu"/);assert.match(css,/\.profile-menu-trigger/);assert.match(css,/\.mobile-more-menu button\.active/);assert.match(css,/\.settings-nav-item:focus-visible/);});
 
 
 test('settings tabs point to the exact unique panel IDs and each panel keeps its own accessible label',()=>{
