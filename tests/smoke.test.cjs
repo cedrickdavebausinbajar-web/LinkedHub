@@ -612,7 +612,7 @@ test('premium brand system uses one accessible LinkedHub mark and wordmark acros
 test('mobile top bar provides accessible theme and settings actions with safe-area spacing',()=>{
  const html=read('index.html'),css=read('styles.css'),app=read('app.js');
  assert.match(html,/id="themeButtonMobile"/);
- assert.match(html,/id="mobileSettingsButton" data-view="settings"/);
+ assert.match(html,/id="mobileSettingsButton" data-view="settings"/);\n  assert.match(html,/class="topbar-action profile-menu-trigger" data-mobile-more aria-haspopup="menu"/);
  assert.match(html,/aria-label="Open settings"/);
  assert.match(css,/padding:calc\(10px \+ env\(safe-area-inset-top\)\)/);
  assert.match(app,/function setTheme\(theme\)/);
@@ -635,7 +635,7 @@ test('Feed and Profile share premium LinkedHub brand, theme and settings control
  assert.match(app,/class="facefeed-brand" data-view="chats"/);
  assert.match(app,/class="brand-wordmark">Linked<span>Hub<\/span>/);
  assert.match(app,/class="section-topbar-actions"/);
- assert.match(app,/section-page-topbar/);
+ assert.match(app,/class="facefeed-header"/);
  assert.match(app,/data-section-theme/);
  assert.match(app,/data-view="settings" aria-label="Open settings"/);
  assert.match(app,/const sectionTheme=target\.closest\('\[data-section-theme\]'\)/);
@@ -671,14 +671,14 @@ test('Feed and Profile show the same visible LinkedHub logo, wordmark, theme and
  assert.match(app,/data-section-theme/);
  assert.match(app,/data-view="settings" aria-label="Open settings"/);
  assert.match(css,/#pageView \.facefeed-brand \.brand-wordmark\{\s*display:inline!important/);
- assert.match(css,/#pageView \.profile-page-top\.section-page-topbar/);
+ assert.match(css,/#pageView \.profile-page>\.facefeed-header/);
  assert.match(sw,/linkedhub-shell-v38/);
 });
 
 
 test('Feed and Profile render the same exact section top-bar structure and shared controls',()=>{
  const app=read('app.js');
- const profile=app.slice(app.indexOf("function renderProfile"),app.indexOf("function ",app.indexOf("function renderProfile")+20));
+ const profileStart=app.indexOf("function showProfile(");const profileEnd=app.indexOf("\nfunction ",profileStart+20);const profile=app.slice(profileStart,profileEnd<0?app.length:profileEnd);
  assert.match(app,/facefeed-header-inner[^]*section-topbar-actions/);
  assert.match(profile,/class="facefeed-header"/);
  assert.doesNotMatch(profile,/profile-page-top|profile-page-heading/);assert.match(profile,/profile-menu-trigger/);
