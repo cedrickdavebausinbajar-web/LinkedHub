@@ -67,10 +67,10 @@ test('dialogs support escape dismissal, focus restoration, and keyboard focus co
 test('messages can be replied to with accessible keyboard controls and quoted context', () => {
   const app = read('app.js');
   const css = read('styles.css');
-  assert.match(app, /function setReply\\(m\\)/);
+  assert.ok(app.includes('function setReply(m)'));
   assert.match(app, /role="button" tabindex="0"/);
   assert.match(app, /message-quote/);
   assert.match(app, /reply-cancel/);
   assert.match(app, /messageStream.*addEventListener.*keydown/);
-  assert.match(css, /\\.message-quote/);
+  assert.ok(css.includes('.message-quote'));
 });
