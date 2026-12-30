@@ -9,7 +9,7 @@ const seedPeople=[
 {id:'p6',name:'Mia Kim',username:'miakim',about:'Illustrator & visual storyteller',initials:'MK',tone:'a6',online:true,group:false,unread:0,last:'Sent you a sticker',time:'Sat',messages:[{id:'m10',from:'them',text:'Sent you a sticker ✨',time:'Sat'}]}
 ];
 let state=load(),activeChat=null,activeView='chats',handlingPopState=false,filter='all',activeFolder='all',replyTo=null,modalReturnFocus=null,pinnedReturnChat=null,forwardingSource=null,selectionMode=false,selectedMessageIds=[],editingScheduledId=null,activeDiscussionPostId=null;
-state.folders=Array.isArray(state.folders)?state.folders:[];let messageMatches=[],messageMatchIndex=-1;let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTimer=null;const mediaUrls=new Map();let mediaDBPromise=null;let storyViewerItems=[],storyViewerIndex=0,storyInterval=null,storyStartedAt=0,activeChannelId=null;
+state.folders=Array.isArray(state.folders)?state.folders:[];let messageMatches=[],messageMatchIndex=-1;let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTimer=null;const mediaUrls=new Map();let mediaDBPromise=null;let storyViewerItems=[],storyViewerIndex=0,storyInterval=null,storyStartedAt=0,activeChannelId=null,feedLiveStream=null,feedLiveStartedAt=0;
 function load(){const defaults={people:JSON.parse(JSON.stringify(seedPeople)),profile:{name:'Cedrick Bajar',username:'cedrick',about:'Hey there! I am using LinkedHub.',initials:'CB',following:[]},feedPosts:[{id:'feed-demo-1',ownerId:'p1',text:'Welcome to the LinkedHub community feed. Share ideas, moments and updates with your people.',createdAt:Date.now()-1800000,mediaKey:null}],calls:[{person:'Alex Morgan',kind:'outgoing',time:'Today, 9:14 AM'},{person:'Jordan Lee',kind:'incoming',time:'Yesterday, 6:42 PM'},{person:'Sam Rivera',kind:'missed',time:'Monday, 3:08 PM'}],settings:{notifications:true,sounds:true,readReceipts:true,compact:false,showOnlineStatus:true},scheduledMessages:[],savedMessages:[],reminders:[],channels:[{id:'ch-product',name:'Product Notes',username:'productnotes',about:'Thoughts on building useful products.',initials:'PN',tone:'a2',subscribers:128,subscribed:true,posts:[{id:'cp1',text:'Welcome to Product Notes — a place for small ideas that make products better. ✨',time:'Today, 9:00',createdAt:Date.now()-3600000},{id:'cp2',text:'Good interfaces make the next step feel obvious.',time:'Today, 10:15',createdAt:Date.now()-1800000}]},{id:'ch-design',name:'Design Daily',username:'designdaily',about:'Visual inspiration and design craft.',initials:'DD',tone:'a5',subscribers:86,subscribed:false,posts:[{id:'cp3',text:'A little whitespace can make a big difference.',time:'Yesterday',createdAt:Date.now()-86400000}]}],stories:[{id:'s-demo-1',ownerId:'p1',text:'A little progress every day adds up. ✨',background:'linear-gradient(135deg,#3978ef,#7b5ce1)',createdAt:Date.now()-3600000,seen:false},{id:'s-demo-2',ownerId:'p6',text:'Sketching something new today 🎨',background:'linear-gradient(135deg,#e45f8d,#f0a45d)',createdAt:Date.now()-7200000,seen:false}],theme:'light',scheduledMessages:[]};try{const x=JSON.parse(localStorage.getItem(STORE));if(x&&Array.isArray(x.people))return {...defaults,...x,profile:{...defaults.profile,...(x.profile||{}),following:Array.isArray(x.profile?.following)?x.profile.following:[]},feedPosts:Array.isArray(x.feedPosts)?x.feedPosts:defaults.feedPosts,calls:Array.isArray(x.calls)?x.calls:defaults.calls,settings:{...defaults.settings,...(x.settings||{})},stories:Array.isArray(x.stories)?x.stories:defaults.stories,channels:Array.isArray(x.channels)?x.channels:defaults.channels,scheduledMessages:Array.isArray(x.scheduledMessages)?x.scheduledMessages:defaults.scheduledMessages,savedMessages:Array.isArray(x.savedMessages)?x.savedMessages:[],reminders:Array.isArray(x.reminders)?x.reminders:[]}}catch{}return defaults}
 function save(){localStorage.setItem(STORE,JSON.stringify(state))}
 function applyMessageExpiry(chat,message){const seconds=Number(chat?.disappearingSeconds)||0;if(seconds>0)message.expiresAt=Date.now()+seconds*1000;return message}
@@ -168,7 +168,7 @@ function renderFeed(){
   return '<article class="feed-post" data-feed-post="'+esc(post.id)+'"><header class="feed-post-head"><button type="button" class="feed-author" data-feed-profile="'+esc(post.ownerId)+'">'+avatar(owner)+'<span><strong>'+esc(owner.name)+'</strong><small>@'+esc(owner.username||'member')+' · '+new Date(post.createdAt||Date.now()).toLocaleString()+'</small></span></button>'+(post.ownerId==='me'?'<button type="button" class="icon-button" data-feed-delete="'+esc(post.id)+'" aria-label="Delete post">⋯</button>':'')+'</header><p class="feed-post-text">'+esc(post.text||'')+'</p>'+(post.mediaKey?'<div class="feed-media" data-feed-media="'+esc(post.mediaKey)+'"><span class="media-loading">Loading media…</span></div>':'')+'<div class="feed-post-footer"><button type="button" class="feed-like-button '+(liked?'liked':'')+'" data-feed-like="'+esc(post.id)+'" aria-pressed="'+liked+'">'+(liked?'♥ Liked':'♡ Like')+' · '+(Number(post.likes)||0)+'</button><button type="button" class="feed-repost-button '+(reposted?'reposted':'')+'" data-feed-repost="'+esc(post.id)+'" aria-pressed="'+reposted+'">'+(reposted?'↻ Reposted':'↻ Repost')+' · '+(Number(post.reposts)||0)+'</button><span>'+comments.length+' comments</span></div><div class="feed-comments">'+comments.map(comment=>'<p class="feed-comment"><strong>'+esc(comment.author||'You')+'</strong> '+esc(comment.text||'')+'</p>').join('')+'</div><form class="feed-comment-form" data-feed-comment-form="'+esc(post.id)+'"><input name="comment" maxlength="500" required placeholder="Write a comment…" aria-label="Write a comment"><button type="submit" class="secondary-button">Comment</button></form></article>';
  }).join('');
  $('#pageView').style.display='block';
- $('#pageView').innerHTML='<div class="page-header"><div><h1>Community feed</h1><p>Photos, videos and updates from people you follow.</p></div></div><form id="feedComposer" class="feed-composer"><div class="feed-compose-top">'+avatar(state.profile,true)+'<textarea id="feedPostText" maxlength="2000" rows="3" placeholder="What would you like to share?" aria-label="Write a feed post"></textarea></div><div class="feed-compose-actions"><label class="feed-upload-label" for="feedMediaInput">＋ Add media or file</label><input id="feedMediaInput" type="file" hidden><span id="feedMediaName" class="subtle">Up to 40 MB</span><button class="primary-button" type="submit">Publish post</button></div></form><div class="feed-post-list">'+(cards||'<div class="feed-empty"><strong>Your feed starts here</strong><p>Follow people from Contacts to see their updates, or publish your first post.</p><button type="button" class="secondary-button" id="feedFindPeople">Find people</button></div>')+'</div>';
+ $('#pageView').innerHTML='<div class="page-header"><div><h1>Community feed</h1><p>Photos, videos and updates from people you follow.</p></div></div><section class="feed-live-panel" aria-labelledby="feedLiveHeading"><div class="feed-live-copy"><span class="feed-live-eyebrow">LIVE VIDEO</span><h2 id="feedLiveHeading">Go live with your people</h2><p>Start a camera preview and prepare your broadcast. Live streaming to other accounts needs a streaming server.</p></div><button type="button" class="feed-live-start" id="feedLiveStart">● Go live</button><div class="feed-live-stage" id="feedLiveStage" hidden><video id="feedLivePreview" autoplay muted playsinline></video><div class="feed-live-status"><span class="feed-live-dot"></span> LIVE PREVIEW · THIS DEVICE</div><button type="button" class="feed-live-end" id="feedLiveEnd">End live</button></div></section><form id="feedComposer" class="feed-composer"><div class="feed-compose-top">'+avatar(state.profile,true)+'<textarea id="feedPostText" maxlength="2000" rows="3" placeholder="What would you like to share?" aria-label="Write a feed post"></textarea></div><div class="feed-compose-actions"><label class="feed-upload-label" for="feedMediaInput">＋ Add media or file</label><input id="feedMediaInput" type="file" hidden><span id="feedMediaName" class="subtle">Up to 40 MB</span><button class="primary-button" type="submit">Publish post</button></div></form><div class="feed-post-list">'+(cards||'<div class="feed-empty"><strong>Your feed starts here</strong><p>Follow people from Contacts to see their updates, or publish your first post.</p><button type="button" class="secondary-button" id="feedFindPeople">Find people</button></div>')+'</div>';
  const input=$('#feedMediaInput');
  input.onchange=()=>{$('#feedMediaName').textContent=input.files?.[0]?.name||'Up to 40 MB'};
  $('#feedComposer').onsubmit=async e=>{
@@ -186,6 +186,8 @@ function renderFeed(){
   save();renderFeed();toast('Post published to your local feed');
  };
  $('#feedFindPeople')?.addEventListener('click',()=>showListView('contacts'));
+ $('#feedLiveStart')?.addEventListener('click',startFeedLive);
+ $('#feedLiveEnd')?.addEventListener('click',stopFeedLive);
  $$('[data-feed-profile]').forEach(b=>b.addEventListener('click',()=>showProfile(b.dataset.feedProfile)));
  $$('[data-feed-delete]').forEach(b=>b.addEventListener('click',()=>{
   if(!confirm('Delete this post? This cannot be undone.'))return;
@@ -212,6 +214,31 @@ function renderFeed(){
  }));
  hydrateProfileAvatars();
  hydrateFeedMedia();
+}
+async function startFeedLive(){
+ if(feedLiveStream){toast('Your live preview is already running');return}
+ if(!navigator.mediaDevices?.getUserMedia){toast('Camera access requires a supported browser and secure connection');return}
+ const button=$('#feedLiveStart');if(button){button.disabled=true;button.textContent='Starting…'}
+ try{
+  feedLiveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
+  feedLiveStartedAt=Date.now();
+  const stage=$('#feedLiveStage'),video=$('#feedLivePreview');
+  if(!stage||!video){feedLiveStream.getTracks().forEach(track=>track.stop());feedLiveStream=null;return}
+  video.srcObject=feedLiveStream;stage.hidden=false;if(button)button.hidden=true;
+  video.play().catch(()=>{});
+  toast('Camera preview started. This is local-only until a streaming service is connected.');
+ }catch(error){
+  feedLiveStream?.getTracks().forEach(track=>track.stop());feedLiveStream=null;
+  const reason=error?.name==='NotAllowedError'?'Allow camera and microphone access to go live.':error?.name==='NotFoundError'?'No camera or microphone was found.':'Could not start the camera preview.';
+  toast(reason);if(button){button.disabled=false;button.textContent='● Go live'}
+ }
+}
+function stopFeedLive(){
+ if(feedLiveStream){feedLiveStream.getTracks().forEach(track=>track.stop());feedLiveStream=null}
+ const video=$('#feedLivePreview');if(video)video.srcObject=null;
+ const stage=$('#feedLiveStage'),button=$('#feedLiveStart');if(stage)stage.hidden=true;
+ if(button){button.hidden=false;button.disabled=false;button.textContent='● Go live'}
+ feedLiveStartedAt=0;toast('Live preview ended');
 }
 async function hydrateFeedMedia(){
  for(const node of $$('#pageView [data-feed-media]')){
