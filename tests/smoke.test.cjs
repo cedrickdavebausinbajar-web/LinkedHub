@@ -562,7 +562,7 @@ test('removed group members are not silently re-added and cannot use group send,
 
 test('group member removal and moderation protect ownership and clean stale privileges', () => {
   assert.match(app, /if\(id===group\.ownerId\)\{toast\('Transfer group ownership before removing the owner'\)/);
-  assert.match(app, /Only the owner can change administrator roles/);
+  assert.match(app, /Only the group owner can change administrator roles/);
   assert.match(app, /delete moderation\.restrictions\[id\]/);
   assert.match(app, /The group owner cannot be banned/);
   assert.match(app, /Only the owner can ban an administrator/);
