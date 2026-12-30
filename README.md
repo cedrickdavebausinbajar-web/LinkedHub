@@ -4,7 +4,7 @@ A responsive, mobile-first messaging UI inspired by familiar chat applications, 
 
 ## Run locally
 
-Open `index.html` in a modern browser. There is no build step, package manager, framework, or backend. The app uses browser local storage to keep its demo data and preferences on the current device.
+Open `index.html` in a modern browser. The front end uses the pinned Supabase JavaScript SDK for email/password authentication and email OTP verification; the remaining prototype content and preferences still use browser local storage.
 
 For the installable/offline experience, serve the folder over HTTPS or localhost (service workers do not run from ordinary `file://` URLs).
 
@@ -42,17 +42,19 @@ A GitHub Actions workflow runs a JavaScript syntax check and Node.js smoke tests
 - `index.html` — semantic app shell and page structure
 - `styles.css` — responsive design system and components
 - `app.js` — app state, rendering, and interactions
+- `auth.js` / `auth.css` — Supabase email/password authentication, six-digit signup and recovery codes, and authentication UI
+- `AUTH_SETUP.md` — required Supabase email-token template and SMTP setup
 - `manifest.webmanifest` — install metadata
 - `sw.js` — basic offline cache
 - `icon.svg` — app icon
 
 ## Important scope notes
 
-LinkedHub is currently a front-end prototype. Messages, contacts, groups, settings, and call history are stored only in the browser's local storage. Messages are not delivered to other people. There is no account authentication, server database, real-time transport, push notification service, or actual voice/video calling yet. Voice recording requires microphone permission and a browser with MediaRecorder support; recordings are saved as local data and are not uploaded. Photo and video attachments are stored locally in IndexedDB and are not uploaded. Attachments are limited to 40 MB per file. Clearing browser site data can remove locally stored media.
+LinkedHub has Supabase email/password authentication with six-digit email verification and password-recovery codes. The Supabase email templates must be configured to use `{{ .Token }}` (not confirmation URLs), and production email delivery requires custom SMTP; see `AUTH_SETUP.md`. Messages, contacts, groups, feed content, settings, and call history remain prototype data stored locally in the browser unless their individual workflows are separately connected to the database. Messages are not yet delivered to other people. Real-time transport, push notifications, and actual voice/video calling are not yet implemented. Voice recording requires microphone permission and a browser with MediaRecorder support; recordings are saved as local data and are not uploaded. Photo and video attachments are stored locally in IndexedDB and are not uploaded. Attachments are limited to 40 MB per file. Clearing browser site data can remove locally stored media.
 
 ## Next engineering milestones
 
-1. Add authentication and a secure user profile service.
+1. Connect all conversations, groups, feed content, and media to the authenticated database with per-user authorization and RLS.
 2. Add a database schema for conversations, participants, messages, attachments, and read receipts.
 3. Add real-time message delivery and server-side authorization.
 4. Add secure file storage and upload validation.
