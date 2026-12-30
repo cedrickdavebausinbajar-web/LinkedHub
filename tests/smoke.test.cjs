@@ -450,7 +450,7 @@ test('desktop More navigation exposes Contacts and Calls without duplicating pri
  assert.ok(rail.includes('data-mobile-more'),'desktop rail must expose More');
  assert.ok(rail.includes('aria-controls="mobileMoreMenu"'),'More trigger must identify its menu');
  assert.ok(css.includes('@media(min-width:701px){.mobile-more-menu{position:fixed;z-index:130;'),'desktop More menu must be visible and positioned');
- for(const view of ['channels','saved','scheduled','settings']) assert.ok(css.includes('button[data-view="'+view+'"]'),'desktop More selector must target duplicate '+view);\n assert.match(css,/\\.mobile-more-menu button\\[data-view="channels"\\][\\s\\S]*?display:none/,'desktop More must hide duplicate primary destinations');
+ for(const view of ['channels','saved','scheduled','settings']) assert.ok(css.includes('button[data-view="'+view+'"]'),'desktop More selector must target duplicate '+view);\n assert.match(css,/\.mobile-more-menu button\[data-view="channels"\][\s\S]*?display:none/,'desktop More must hide duplicate primary destinations');
  const menuStart=html.indexOf('id="mobileMoreMenu"'),menuEnd=html.indexOf('<nav class="mobile-nav"',menuStart),menu=html.slice(menuStart,menuEnd);
  for(const view of ['contacts','calls']) assert.ok(menu.includes('data-view="'+view+'"'),'More must retain '+view);
 });
