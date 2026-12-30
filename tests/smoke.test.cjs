@@ -632,7 +632,7 @@ test('desktop and mobile theme controls share one persisted theme state and upda
 
 test('Feed and Profile share premium LinkedHub brand, theme and settings controls',()=>{
  const app=read('app.js'),css=read('styles.css');
- assert.match(app,/class="facefeed-brand" href="#feed"/);
+ assert.match(app,/class="facefeed-brand" data-view="chats"/);
  assert.match(app,/class="brand-wordmark">Linked<span>Hub<\/span>/);
  assert.match(app,/class="section-topbar-actions"/);
  assert.match(app,/section-page-topbar/);
