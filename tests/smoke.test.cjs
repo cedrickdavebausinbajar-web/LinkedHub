@@ -342,3 +342,22 @@ test('settings navigation groups every preference, preserves the selected sectio
  for(const key of ['appearance','notifications','privacy','devices','account']) assert.ok(app.includes("'"+key+"'"));
  assert.ok(css.includes('.settings-nav-item.active'));
 });
+
+
+test('all navigation controls share one capture-phase route controller and remain keyboard accessible',()=>{
+ const app=read('app.js'),html=read('index.html'),css=read('styles.css');
+ assert.ok(app.includes("target.closest('button[data-view]')"));
+ assert.ok(app.includes("target.closest('button[data-folder]')"));
+ assert.ok(app.includes("target.closest('[data-mobile-more]')"));
+ assert.ok(app.includes("menu.querySelector('button')?.focus({preventScroll:true})"));
+ assert.ok(app.includes("$('[data-mobile-more]')?.focus({preventScroll:true})"));
+ for(const view of ['chats','groups','contacts','channels','saved','scheduled','calls','settings']) {
+  assert.ok(html.includes('data-view="'+view+'"')||app.includes("'"+view+"'"),'missing navigation route '+view);
+ }
+ assert.ok(html.includes('data-folder="archived"'));
+ assert.ok(css.includes('[hidden]{display:none!important}'));
+ assert.ok(css.includes('z-index:120'));
+ assert.ok(css.includes('z-index:130'));
+ assert.ok(css.includes('.nav-button:focus-visible'));
+ assert.ok(css.includes('touch-action:manipulation'));
+});
