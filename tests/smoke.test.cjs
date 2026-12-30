@@ -597,3 +597,35 @@ test('group deletion is owner-only and cleans local navigation and scheduled ref
 
 
 test('leaving and deleting groups share complete local reference cleanup',()=>{const app=read('app.js');assert.match(app,/function removeGroupLocalReferences\(groupId\)/);for(const field of ['state\.people=state\.people\.filter','folder\.chatIds=folder\.chatIds\.filter','state\.scheduledMessages=','state\.reminders=','state\.savedMessages='])assert.match(app,new RegExp(field));assert.match(app,/removeGroupLocalReferences\(groupId\)/);assert.match(app,/removeGroupLocalReferences\(group\.id\)/)});
+
+
+test('premium brand system uses one accessible LinkedHub mark and wordmark across desktop and mobile',()=>{
+ const html=read('index.html'),css=read('styles.css'),icon=read('icon.svg');
+ assert.match(html,/class="brand-mark" aria-hidden="true"><svg/);
+ assert.match(html,/class="brand-wordmark">Linked<span>Hub<\/span>/);
+ assert.match(html,/aria-label="LinkedHub home"/);
+ assert.match(icon,/<linearGradient id="brand"/);
+ assert.match(css,/\.brand-mark svg/);
+ assert.match(css,/\.brand-wordmark/);
+});
+
+test('mobile top bar provides accessible theme and settings actions with safe-area spacing',()=>{
+ const html=read('index.html'),css=read('styles.css'),app=read('app.js');
+ assert.match(html,/id="themeButtonMobile"/);
+ assert.match(html,/id="mobileSettingsButton" data-view="settings"/);
+ assert.match(html,/aria-label="Open settings"/);
+ assert.match(css,/padding:calc\(10px \+ env\(safe-area-inset-top\)\)/);
+ assert.match(app,/function setTheme\(theme\)/);
+ assert.match(app,/themeColor\.content=dark\?'#111827':'#f3f6fb'/);
+ assert.match(app,/mobileTheme\.setAttribute\('aria-label',label\)/);
+});
+
+test('desktop and mobile theme controls share one persisted theme state and update their labels',()=>{
+ const html=read('index.html'),app=read('app.js');
+ assert.match(html,/id="themeButton"/);
+ assert.match(html,/id="themeIcon"/);
+ assert.match(html,/id="themeButtonLabel"/);
+ assert.match(app,/setTheme\(theme\);renderProfileMini\(\)/);
+ assert.match(app,/themeLabel\.textContent=dark\?'Light appearance':'Dark appearance'/);
+ assert.match(app,/\$\('#themeButtonMobile'\)\.onclick=\(\)=>setTheme/);
+});
