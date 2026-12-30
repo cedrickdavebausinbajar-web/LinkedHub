@@ -20,6 +20,7 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - Forward messages from any chat or group into another conversation, preserving original sender and source-chat attribution
 - Reply context previews include a keyboard-accessible jump link to the original message, with a temporary highlight and graceful handling when the original is unavailable
 - Record voice messages using the browser microphone, with a live timer, animated waveform, cancel control, and inline playback; short recordings are stored locally in browser storage
+- Attach photos and videos with inline previews, video playback, and a full-screen media viewer; binary files are kept in browser IndexedDB on this device
 - Add contacts and create group conversations
 - Contacts directory with profile previews
 - Calls history with clear-history control
@@ -45,7 +46,7 @@ A GitHub Actions workflow runs a JavaScript syntax check and Node.js smoke tests
 
 ## Important scope notes
 
-LinkedHub is currently a front-end prototype. Messages, contacts, groups, settings, and call history are stored only in the browser's local storage. Messages are not delivered to other people. There is no account authentication, server database, real-time transport, push notification service, or actual voice/video calling yet. Voice recording requires microphone permission and a browser with MediaRecorder support; recordings are saved as local data and are not uploaded. The attachment control adds a local message note with the selected file name; it does not upload the file.
+LinkedHub is currently a front-end prototype. Messages, contacts, groups, settings, and call history are stored only in the browser's local storage. Messages are not delivered to other people. There is no account authentication, server database, real-time transport, push notification service, or actual voice/video calling yet. Voice recording requires microphone permission and a browser with MediaRecorder support; recordings are saved as local data and are not uploaded. Photo and video attachments are stored locally in IndexedDB and are not uploaded. Attachments are limited to 40 MB per file. Clearing browser site data can remove locally stored media.
 
 ## Next engineering milestones
 
