@@ -60,3 +60,5 @@ LinkedHub is currently a front-end prototype. Messages, contacts, groups, settin
 6. Add automated accessibility, browser, and end-to-end tests.
 
 - Create polls and quizzes in chats and groups with 2–6 options, single or multiple voting, answer results, quiz correctness feedback, and poll closing; votes are stored locally on this device
+
+- Schedule text messages for a future date and time, review or cancel pending messages in the Scheduled screen, and automatically send due messages while the app remains open in the browser; schedules are local to this device
