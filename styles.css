@@ -1299,3 +1299,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  #pageView .profile-page>.facefeed-header{margin-bottom:14px}
  #pageView .profile-page>.facefeed-header .facefeed-header-inner{padding:0;min-height:44px}
 }
+
+/* More menu entry shares the same control geometry in every section header. */
+.mobile-top .profile-menu-trigger{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--muted)}
+#pageView .facefeed-header .profile-menu-trigger{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--muted)}
+.mobile-top .profile-menu-trigger:hover,#pageView .facefeed-header .profile-menu-trigger:hover{background:var(--primary-soft);color:var(--primary)}
+@media(max-width:700px){.mobile-top .profile-menu-trigger,#pageView .facefeed-header .profile-menu-trigger{width:36px;height:36px;border-radius:12px}}
