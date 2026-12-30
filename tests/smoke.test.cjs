@@ -574,3 +574,10 @@ test('group invite processing rejects revoked, malformed and banned-user invites
   assert.match(app, /moderation\.bannedUsers\.includes\('me'\)/);
   assert.match(app, /history\.replaceState\(\{\},'',location\.pathname\)/);
 });
+
+
+test('group ownership transfer is owner-only, targets an existing non-banned member and never removes the old owner before transfer',()=>{const app=read('app.js');for(const marker of ['function transferGroupOwnership(group,nextOwnerId)','Only the current owner can transfer ownership','The new owner must already be a group member','A banned member cannot become the owner','group.ownerId=nextOwnerId','Ownership transferred','id!==previousOwnerId'])assert.ok(app.includes(marker),'missing '+marker);assert.match(app,/if\(!group\.memberIds\.includes\(group\.ownerId\)\)group\.memberIds\.unshift\(group\.ownerId\)/)});
+
+test('group leaving blocks the owner until transfer and cleans local membership, pending requests, invite links, moderation and group references',()=>{const app=read('app.js');for(const marker of ['function cleanupGroupMemberState(group,userId)','function leaveGroup(group,overlay)','Transfer ownership to another member before leaving',"request.status='cancelled'",'link.active=false','delete moderation.restrictions[userId]','delete moderation.lastPostAt[userId]','state.people=state.people.filter(person=>person.id!==group.id)','folder.chatIds=folder.chatIds.filter(id=>id!==group.id)','state.scheduledMessages=(state.scheduledMessages||[]).filter(item=>item.chatId!==group.id)','id!==userId'])assert.ok(app.includes(marker),'missing '+marker);assert.match(app,/if\(groupRole\(group\)==='owner'\)\{toast\('Transfer ownership to another member before leaving'\)/)});
+
+test('group administration exposes ownership transfer and leave actions with current-member selection',()=>{const app=read('app.js');for(const marker of ['group-ownership-section','id="groupNewOwner"','id="transferGroupOwnership"','id="leaveGroupButton"','data-remove-member','cleanupGroupMemberState(group,id)'])assert.ok(app.includes(marker),'missing '+marker);});
