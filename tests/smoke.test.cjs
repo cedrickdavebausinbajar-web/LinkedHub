@@ -337,7 +337,7 @@ test('mobile chat header places the conversation name above a complete non-scrol
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v36/);
+ assert.match(worker,/linkedhub-shell-v37/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
