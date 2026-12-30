@@ -264,3 +264,10 @@ test('group moderation exports are permission-gated and include reports, appeals
  assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
  assert.ok(css.includes('.trust-export-actions'));
 });
+
+test('moderation queue supports moderator assignment, SLA escalation and searchable cases',()=>{
+ const app=read('app.js'),css=read('styles.css');
+ for(const marker of ['function assignGroupAppeal(group,itemId','function escalateOverdueGroupAppeals(group,now=Date.now())','Assigned to ','Case escalated','Pending appeal exceeded 24-hour target','Review exceeded 48-hour target','data-assign-case=','trustCaseSearch','data-trust-search=','escalateOverdueGroupAppeals(group)'])assert.ok(app.includes(marker),'missing '+marker);
+ assert.match(app,/now-base<limit/);assert.match(app,/canGroupAdmin\(group,'manageReports'\)/);
+ assert.ok(css.includes('.trust-queue-tools'));assert.ok(css.includes('.trust-escalated'));
+});
