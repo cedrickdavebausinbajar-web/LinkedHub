@@ -19,7 +19,9 @@ For the installable/offline experience, serve the folder over HTTPS or localhost
 - Contacts directory with profile previews
 - Calls history with clear-history control
 - Editable local profile
-- Settings for appearance, compact mode, notifications, sounds, and read receipts
+- Settings for appearance, compact mode (applied to layout), notifications, sounds, and read receipts
+- Defensive local-state migration so older or partially saved settings keep working
+- Profile and section back-navigation fixes
 - Export local app data as JSON and reset the demo state
 - Web app manifest, SVG app icon, and service-worker shell cache
 
