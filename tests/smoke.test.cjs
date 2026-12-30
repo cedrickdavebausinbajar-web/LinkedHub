@@ -327,5 +327,5 @@ test('deep links restore the selected LinkedHub view when the app is opened or r
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v28/);
+ assert.match(worker,/linkedhub-shell-v29/);
 });
