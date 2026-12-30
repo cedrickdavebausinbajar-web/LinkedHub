@@ -43,7 +43,7 @@ test('local state migration fills missing settings and profile defaults', () => 
 test('profile page has a working route back to its parent section', () => {
   const app = read('app.js');
   assert.match(app, /function installPageBack\(\)\{if\(\$\('#pageBack'\)\)return/);
-  assert.ok(app.includes("b.onclick=()=>showListView('chats')"));
+  assert.ok(app.includes("b.onclick=()=>{handlingPopState=true;showListView('chats');handlingPopState=false;replaceRoute('chats')}") );
   assert.match(app,/function pushRoute\(route\)/);
   assert.match(app,/function replaceRoute\(route\)/);
   assert.match(app,/\$\('#backButton'\)\.onclick=\(\)=>\{replaceRoute\(activeView==='chats'\?'chats':activeView\);activeChat=null;cancelReply\(\)/);
