@@ -497,5 +497,5 @@ test('own profile shows all reposted and liked feed items and calculates own fol
 test('creator profile adapts stats, action buttons and content grid to narrow mobile screens',()=>{const css=read('styles.css');for(const rule of ['.profile-stats>div{flex:1;min-width:0','.profile-actions{display:grid;grid-template-columns:1fr 1fr','.profile-post-preview{aspect-ratio:1/1}','@media(max-width:360px)'])assert.ok(css.includes(rule),'missing narrow profile layout '+rule);});
 
 
-test('feed comment author is a keyboard-accessible profile link',()=>{const app=read('app.js');assert.match(app,/class="feed-comment-author" data-feed-profile=/);assert.match(app,/feed-comment-author:focus-visible/);});
+test('feed comment author is a keyboard-accessible profile link',()=>{const app=read('app.js'),css=read('styles.css');assert.match(app,/class="feed-comment-author" data-feed-profile=/);assert.match(css,/\.feed-comment-author:focus-visible/);});
 test('feed media respects mobile viewport and keeps video controls',()=>{const app=read('app.js'),css=read('styles.css');assert.match(app,/video\.controls=true/);assert.match(css,/@media\(max-width:700px\)\{\.feed-media img,\.feed-media video\{max-height:62vh/);});
