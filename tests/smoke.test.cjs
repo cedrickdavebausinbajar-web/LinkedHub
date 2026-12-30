@@ -321,7 +321,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.ok(app.includes("$$('[data-message]').forEach"));
  assert.ok(app.includes("$$('[data-filter]').forEach"));
  assert.match(app,/const parentView=activeView==='profile'\?profileReturnView:activeView/);
- assert.match(app,/showListView\(parentView\);handlingPopState=false;replaceRoute\(parentView\)/);
+ assert.match(app,/showListView\(destination\);handlingPopState=false;replaceRoute\(destination\)/);
 });
 
 
