@@ -287,19 +287,47 @@ document.addEventListener('click',e=>{
  setTimeout(()=>{const dialog=document.querySelector('#groupAdminDialog');if(!dialog||dialog.querySelector('#openTrustCenter'))return;const btn=document.createElement('button');btn.type='button';btn.id='openTrustCenter';btn.className='primary-button';btn.textContent='Trust & reputation dashboard';btn.style.margin='12px 0 0';btn.onclick=openGroupTrustCenter;dialog.querySelector('.group-admin-body')?.prepend(btn);},0);
 });
 
+/* One capture-phase navigation controller keeps desktop, mobile and generated
+   folder controls on the same route/state path. */
 document.addEventListener('click',e=>{
- const viewButton=e.target.closest('[data-view]');
- if(viewButton){e.preventDefault();e.stopPropagation();showListView(viewButton.dataset.view);return;}
- const moreButton=e.target.closest('[data-mobile-more]');
- if(moreButton){e.preventDefault();const menu=$('#mobileMoreMenu');if(menu){menu.hidden=!menu.hidden;moreButton.setAttribute('aria-expanded',String(!menu.hidden))}return;}
- const folderButton=e.target.closest('[data-folder]');
- if(folderButton){e.preventDefault();activeFolder=folderButton.dataset.folder;filter='all';closeMobileMoreMenu();showListView(activeFolder==='archived'?'archived':'chats');return;}
- const actionButton=e.target.closest('[data-action="new-group"]');
+ const target=e.target instanceof Element?e.target:null;
+ if(!target)return;
+ const viewButton=target.closest('button[data-view]');
+ if(viewButton&&!viewButton.disabled){
+  e.preventDefault();e.stopPropagation();
+  showListView(viewButton.dataset.view);
+  return;
+ }
+ const moreButton=target.closest('[data-mobile-more]');
+ if(moreButton){
+  e.preventDefault();
+  const menu=$('#mobileMoreMenu');
+  if(menu){
+   menu.hidden=!menu.hidden;
+   moreButton.setAttribute('aria-expanded',String(!menu.hidden));
+   if(!menu.hidden)menu.querySelector('button')?.focus({preventScroll:true});
+  }
+  return;
+ }
+ const folderButton=target.closest('button[data-folder]');
+ if(folderButton&&!folderButton.disabled){
+  e.preventDefault();e.stopPropagation();
+  const folder=folderButton.dataset.folder;
+  activeFolder=folder;filter='all';
+  showListView(folder==='archived'?'archived':'chats');
+  return;
+ }
+ const actionButton=target.closest('[data-action="new-group"]');
  if(actionButton){e.preventDefault();closeMobileMoreMenu();openModal('group');return;}
- if(!e.target.closest('#mobileMoreMenu'))closeMobileMoreMenu();
+ if(!target.closest('#mobileMoreMenu'))closeMobileMoreMenu();
 },true);
 
-window.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const menu=$('#mobileMoreMenu');if(menu&&!menu.hidden){closeMobileMoreMenu();return}if(activeChat){$('#backButton')?.click();return}});
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ const menu=$('#mobileMoreMenu');
+ if(menu&&!menu.hidden){closeMobileMoreMenu();$('[data-mobile-more]')?.focus({preventScroll:true});return}
+ if(activeChat){$('#backButton')?.click();return}
+});
 window.addEventListener('popstate',()=>{handlingPopState=true;const route=history.state?.route||'chats';if(route.startsWith('chat:')){openChat(route.slice(5))}else if(route.startsWith('channel:')){openChannel(route.slice(8))}else if(['chats','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(route)){showListView(route)}else{showListView('chats')}handlingPopState=false});
 document.addEventListener('DOMContentLoaded',init);
 })();
