@@ -200,3 +200,5 @@ test('group settings migration preserves existing member totals and enforces cha
  assert.match(app,/permissions\.sendMedia===false/);
  assert.match(app,/group\.permissions=\{sendMessages:true,sendMedia:true,addMembers:true,changeInfo:true/);
 });
+
+test('channels have owner tools for admin roles, editing, pinned posts, and invite links',()=>{const app=read('app.js'),css=read('styles.css');for(const feature of ['function ensureChannelSettings(ch)','function channelRole(ch)','function channelCanPublish(ch)','function openChannelManagement(id)','function editChannelPost(channelId,postId)','function processChannelInvite()'])assert.ok(app.includes(feature),'missing '+feature);for(const action of ['data-channel-post-edit','data-channel-post-pin','data-channel-post-delete','data-channel-remove-admin','channelCreateInvite','data-channel-copy-invite','data-channel-revoke-invite'])assert.ok(app.includes(action),'missing '+action);assert.match(app,/owner:'me',adminIds:\[\],inviteLinks:\[\],posts:\[\]/);assert.ok(css.includes('.channel-post-actions'));});
