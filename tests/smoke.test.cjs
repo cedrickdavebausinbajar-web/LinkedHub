@@ -591,3 +591,6 @@ test('group membership additions share a deduplicating banned-user guard and kee
 test('pending join requests cannot bypass a ban applied after the request was created',()=>{const app=read('app.js');assert.match(app,/if\(req&&req\.status==='pending'\)\{if\(ensureGroupModeration\(group\)\.bannedUsers\.includes\(req\.userId\)\)\{req\.status='declined'/);assert.match(app,/req\.decisionReason='User is banned'/);assert.match(app,/req\.status='approved';req\.decidedAt=Date\.now\(\)/)});
 
 test('group invite processing does not create duplicate pending join requests',()=>{const app=read('app.js');assert.match(app,/if\(existing\)\{toast\('Your join request is already pending'\)\}else\{group\.joinRequests\.push/)});
+
+
+test('group deletion is owner-only and cleans local navigation and scheduled references',()=>{const app=read('app.js');assert.match(app,/function deleteGroup\(group,overlay\)\{[\s\S]*?if\(groupRole\(group\)!=='owner'\)/);assert.match(app,/state\.people=state\.people\.filter\(person=>person\.id!==groupId\)/);assert.match(app,/folder\.chatIds=folder\.chatIds\.filter\(id=>id!==groupId\)/);assert.match(app,/item\.chatId!==groupId/);assert.match(app,/id="deleteGroupButton"/);assert.match(app,/addEventListener\('click',\(\)=>deleteGroup\(group,overlay\)\)/)});
