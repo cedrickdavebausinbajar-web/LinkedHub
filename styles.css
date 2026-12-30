@@ -1143,3 +1143,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .panel-head{padding-top:15px}
 }
 @media(prefers-reduced-motion:reduce){.topbar-action{transition:none}}
+
+/* Shared premium section chrome for Feed and Profile; Chats and Groups use the app shell header. */
+.facefeed-header-inner{gap:18px}
+.facefeed-brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--text);text-decoration:none;font:inherit}
+.facefeed-brand .brand-mark{width:38px;height:38px;border-radius:13px}
+.facefeed-brand .brand-mark svg{width:100%;height:100%;padding:6px}
+.facefeed-brand .brand-wordmark{font-size:18px}
+.section-topbar-actions,.profile-top-actions{display:flex;align-items:center;gap:8px}
+.section-topbar-actions{flex:0 0 auto}
+.section-topbar-actions .topbar-action,.profile-top-actions .topbar-action{width:40px;height:40px}
+.section-page-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 20px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:5}
+.section-page-topbar .profile-page-heading{min-width:0;flex:1}
+.section-page-topbar .profile-page-heading h1{margin:2px 0 0;font-size:18px;letter-spacing:-.45px}
+.section-page-topbar .profile-top-actions{flex:0 0 auto}
+@media(max-width:700px){
+ .facefeed-header-inner{gap:10px}
+ .facefeed-brand .brand-mark{width:35px;height:35px;border-radius:12px}
+ .facefeed-brand .brand-wordmark{font-size:17px}
+ .section-page-topbar{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:8px}
+ .section-page-topbar .profile-page-heading{display:none}
+ .section-page-topbar .profile-top-actions{gap:6px}
+ .section-page-topbar .topbar-action{width:38px;height:38px}
+ .section-page-topbar .profile-menu-trigger{padding:8px 10px;font-size:11px}
+}
