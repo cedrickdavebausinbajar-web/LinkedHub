@@ -468,3 +468,6 @@ test('community feed, follow system, profile editing and photo/video publishing 
 
 
 test('desktop navigation keeps Contacts and Calls in More without duplicating primary destinations',()=>{const html=read('index.html'),css=read('styles.css');for(const view of ['chats','feed','groups','channels','saved','scheduled','settings'])assert.ok(html.includes('data-view="'+view+'"'));for(const view of ['contacts','calls'])assert.ok(html.includes('data-view="'+view+'"'));for(const view of ['channels','saved','scheduled','settings'])assert.match(html,new RegExp('data-mobile-only[^>]*data-view="'+view+'"|data-view="'+view+'"[^>]*data-mobile-only'));assert.ok(css.includes('.mobile-more-menu [data-mobile-only]{display:none!important}'));assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="chats"[\s\S]*?data-view="feed"[\s\S]*?data-view="groups"[\s\S]*?data-mobile-more/);});
+
+
+test('mobile navigation exposes an actionable Profile destination without moving Contacts or Calls out of More',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self[\s\S]*?data-mobile-more/);assert.match(app,/\$\('#mobileProfileButton'\)\.onclick=\(\)=>\{showListView\('settings'\);showProfile\(\);renderNav\(\)\}/);assert.match(app,/primary=\['chats','feed','groups','profile'\]/);});
