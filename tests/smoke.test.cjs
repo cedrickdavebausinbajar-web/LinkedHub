@@ -603,7 +603,7 @@ test('premium brand system uses one accessible LinkedHub mark and wordmark acros
  const html=read('index.html'),css=read('styles.css'),icon=read('icon.svg');
  assert.match(html,/class="brand-mark" aria-hidden="true"><svg/);
  assert.match(html,/class="brand-wordmark">Linked<span>Hub<\/span>/);
- assert.match(html,/aria-label="LinkedHub home"/);
+ assert.match(html,/aria-label="Go to Chats home"/);
  assert.match(icon,/<linearGradient id="brand"/);
  assert.match(css,/\.brand-mark svg/);
  assert.match(css,/\.brand-wordmark/);
