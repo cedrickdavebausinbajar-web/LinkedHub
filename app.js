@@ -301,3 +301,4 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('DOMContentLoaded',init);
 })();
+/* Navigation regression coverage: groups and archived chats are first-class list routes. */
