@@ -2,12 +2,8 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/linkedhub_navy" />
     <item
+        android:drawable="@drawable/splash_brand"
         android:width="116dp"
         android:height="116dp"
-        android:gravity="center">
-        <bitmap
-            android:src="@drawable/splash_brand"
-            android:gravity="center"
-            android:filter="true" />
-    </item>
+        android:gravity="center" />
 </layer-list>
