@@ -65,7 +65,7 @@
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
       const { data, error } = await client.from('profiles')
-        .select('id,username,full_name,bio,avatar_url,updated_at')
+        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at')
         .eq('id', user.id).single();
       if (error) throw error;
       return data;
@@ -78,16 +78,58 @@
       const username = String(values.username || '').trim().toLowerCase();
       const full_name = String(values.full_name || '').trim();
       const bio = String(values.bio || '').trim();
+      const number = (value, fallback, min, max) => {
+        const n = Number(value);
+        return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;
+      };
       if (!full_name || !/^[a-z0-9_]{3,24}$/.test(username) || bio.length > 160) {
         throw new Error('Check your name, username, and bio length.');
       }
       const { data, error } = await client.from('profiles')
-        .update({ username, full_name, bio, updated_at: new Date().toISOString() })
+        .update({
+          username, full_name, bio,
+          avatar_url: values.avatar_url ?? null,
+          banner_url: values.banner_url ?? null,
+          avatar_position_x: number(values.avatar_position_x, 50, 0, 100),
+          avatar_position_y: number(values.avatar_position_y, 50, 0, 100),
+          avatar_zoom: number(values.avatar_zoom, 100, 100, 200),
+          banner_position_x: number(values.banner_position_x, 50, 0, 100),
+          banner_position_y: number(values.banner_position_y, 50, 0, 100),
+          banner_zoom: number(values.banner_zoom, 100, 100, 200),
+          updated_at: new Date().toISOString()
+        })
         .eq('id', user.id)
         .select('id,username,full_name,bio,avatar_url,updated_at')
         .single();
       if (error) throw error;
       return data;
+    },
+    async uploadProfileMedia(file, kind) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (!file || !['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) throw new Error('Choose a JPG, PNG, WebP, or GIF image.');
+      if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image smaller than 10 MB.');
+      if (!['avatar','banner'].includes(kind)) throw new Error('Invalid profile image type.');
+      const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
+      const path = user.id + '/' + kind + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+      const { data, error } = await client.storage.from('profile-media').upload(path, file, {
+        contentType: file.type, cacheControl: '3600', upsert: false
+      });
+      if (error) throw error;
+      const publicResult = client.storage.from('profile-media').getPublicUrl(data.path);
+      return { path: data.path, url: publicResult.data.publicUrl };
+    },
+    async deleteProfileMedia(path) {
+      if (!path) return;
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      if (!String(path).startsWith(user.id + '/')) throw new Error('You can only remove your own profile media.');
+      const { error } = await client.storage.from('profile-media').remove([path]);
+      if (error) throw error;
     },
     ensureProfile
   };
