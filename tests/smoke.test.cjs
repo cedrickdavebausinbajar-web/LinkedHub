@@ -232,3 +232,6 @@ test('group analytics include membership history, net member growth and admin ac
 
 
 test('group member profiles show contribution stats, topic activity and earned role or participation badges',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['function groupMemberStats(group,userId)','function openGroupMemberProfile(group,userId)','data-member-profile=','Conversation leader','Helpful replier','Topic explorer','Top topics','Membership recorded'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.group-member-profile'));assert.ok(css.includes('.member-contribution-badge'));assert.ok(css.includes('.group-admin-profile-trigger'));});
+
+
+test('member profiles include authored-message report totals and moderation history',()=>{const app=read('app.js'),css=read('styles.css');for(const marker of ['reportRecords=moderation.reports.filter','safetyEvents','reportCount:reportRecords.length','openReports:reportRecords.filter','Safety & report history','No matching moderation events recorded'])assert.ok(app.includes(marker),'missing '+marker);assert.ok(css.includes('.member-safety-summary'));});
