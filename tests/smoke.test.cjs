@@ -307,7 +307,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  assert.equal(app.includes('$$$('),false);
  assert.ok(app.includes("const viewButton=target.closest('button[data-view]')"));
  assert.ok(app.includes("document.addEventListener('click',e=>"));
- assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"));
+ assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(view))return"));
  const html=read('index.html'),css=read('styles.css');
  assert.ok(html.includes('id="mobileMoreMenu"'));
  for(const view of ['chats','groups','contacts','calls','settings']) assert.ok(html.includes('data-view="'+view+'"'));
@@ -422,7 +422,7 @@ test('channel detail back action restores the channels route and navigation stat
  const app=read('app.js');
  assert.ok(app.includes("$('#channelBack').onclick=()=>{activeChannelId=null;replaceRoute('channels');renderChannels();renderNav()}"));
  assert.ok(app.includes("else if(route.startsWith('channel:')){const id=route.slice(8);if((state.channels||[]).some(ch=>ch.id===id)){openChannel(id)}else{showListView('channels');replaceRoute('channels')}}"));
- assert.ok(app.includes("else if(['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(route)){showListView(route)}"));
+ assert.ok(app.includes("else if(['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(route)){showListView(route)}"));
 });
 
 test('Contacts and Calls are available only inside More navigation on desktop and mobile',()=>{
@@ -442,7 +442,7 @@ test('Contacts and Calls are available only inside More navigation on desktop an
  assert.ok(!rail.includes('data-view="contacts"')&&!rail.includes('data-view="calls"'),'Contacts and Calls must not remain in desktop rail');
  assert.ok(!mobile.includes('data-view="contacts"')&&!mobile.includes('data-view="calls"'),'Contacts and Calls must not remain in bottom navigation');
  assert.ok(app.includes("primary=['chats','feed','groups','profile']"),'More must be active for secondary sections');
- assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings'].includes(view))return"),'Both routes must remain valid');
+ assert.ok(app.includes("if(!['chats','feed','groups','archived','contacts','channels','saved','scheduled','calls','settings','profile'].includes(view))return"),'Both routes must remain valid');
  assert.ok(app.includes("if(view==='contacts')renderContacts()"),'Contacts route must keep its renderer');
  assert.ok(app.includes("else if(view==='calls')renderCalls()"),'Calls route must keep its renderer');
 });
