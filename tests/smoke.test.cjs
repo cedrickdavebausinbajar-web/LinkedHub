@@ -310,7 +310,7 @@ test('navigation boot and list interactions use multi-element selectors safely',
  const html=read('index.html'),css=read('styles.css');
  assert.ok(html.includes('id="mobileMoreMenu"'));
  for(const view of ['chats','groups','contacts','calls','settings']) assert.ok(html.includes('data-view="'+view+'"'));
- assert.ok(!html.includes('data-mobile-more'),'More menu is not duplicated in the global shell');assert.ok(!app.includes('profile-menu-trigger'),'Profile uses the same shared top bar; More remains in primary navigation');assert.ok(html.includes('id="mobileMoreMenu"'),'Shared More menu remains available from the app shell');
+ assert.ok(!html.includes('data-mobile-more'),'More menu is not duplicated in the global shell');assert.ok(app.includes('profile-menu-trigger'),'More remains accessible in the shared section header');assert.ok(html.includes('id="mobileMoreMenu"'),'Shared More menu remains available from the app shell');
  assert.ok(html.indexOf('<nav class="mobile-nav"')>html.indexOf('<section class="list-panel">'));
  assert.ok(html.includes('data-folder="archived"'));
  assert.ok(css.includes('.mobile-nav{position:fixed'));
@@ -445,7 +445,7 @@ test('desktop rail has no More item and Profile renders the Menu trigger',()=>{
  const html=read('index.html'),app=read('app.js'),css=read('styles.css');
  const rail=html.slice(html.indexOf('<aside class="rail"'),html.indexOf('</aside>'));
  assert.ok(!rail.includes('data-mobile-more'),'desktop rail must not expose a separate More item');
- assert.match(app,/class="secondary-button profile-menu-trigger" data-mobile-more aria-haspopup="menu"/);
+ assert.match(app,/class="topbar-action profile-menu-trigger" data-mobile-more aria-haspopup="menu"/);
  assert.match(app,/aria-controls="mobileMoreMenu"/);
  assert.ok(css.includes('@media(min-width:701px){.mobile-more-menu{position:fixed;z-index:130;'));
  const menu=html.slice(html.indexOf('id="mobileMoreMenu"'),html.indexOf('<nav class="mobile-nav"'));
@@ -667,7 +667,7 @@ test('Feed and Profile show the same visible LinkedHub logo, wordmark, theme and
  const app=read('app.js'),css=read('styles.css'),sw=read('sw.js');
  assert.match(app,/class="facefeed-brand" data-view="chats"/);
  assert.match(app,/class="brand-wordmark">Linked<span>Hub<\/span>/);
- assert.match(app,/class="profile-page-top section-page-topbar"/);
+ assert.match(app,/class="facefeed-header"/);
  assert.match(app,/data-section-theme/);
  assert.match(app,/data-view="settings" aria-label="Open settings"/);
  assert.match(css,/#pageView \.facefeed-brand \.brand-wordmark\{\s*display:inline!important/);
@@ -681,7 +681,7 @@ test('Feed and Profile render the same exact section top-bar structure and share
  const profile=app.slice(app.indexOf("function renderProfile"),app.indexOf("function ",app.indexOf("function renderProfile")+20));
  assert.match(app,/facefeed-header-inner[^]*section-topbar-actions/);
  assert.match(profile,/class="facefeed-header"/);
- assert.doesNotMatch(profile,/profile-page-top|profile-menu-trigger|profile-page-heading/);
+ assert.doesNotMatch(profile,/profile-page-top|profile-page-heading/);assert.match(profile,/profile-menu-trigger/);
  assert.match(profile,/class="facefeed-brand" data-view="chats"/);
  assert.match(profile,/data-section-theme/);
  assert.match(profile,/data-view="settings" aria-label="Open settings"/);
