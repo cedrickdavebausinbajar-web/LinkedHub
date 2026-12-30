@@ -111,3 +111,8 @@ test('message reactions render four options and persist toggle state locally', (
   assert.match(app, /save\(\);renderMessages\(\)/);
   assert.ok(css.includes('.reaction-chip.selected'));
 });
+
+test('messages can be pinned and opened from a dedicated pinned messages screen', () => {
+ const app=read('app.js'),html=read('index.html'),css=read('styles.css');
+ assert.match(app,/function togglePinned\(messageId\)/);assert.match(app,/function renderPinnedBanner\(\)/);assert.match(app,/function renderPinnedMessages\(\)/);assert.match(app,/data-message-action=\"pin\"/);assert.match(app,/data-open-pinned-message/);assert.match(html,/id=\"pinnedMessagesButton\"/);assert.match(html,/id=\"pinnedBanner\"/);assert.ok(css.includes('.pinned-item'));
+});
