@@ -504,15 +504,25 @@
       const { data: members, error: membersError } = await client.from('conversation_members')
         .select('conversation_id,user_id,role,joined_at').in('conversation_id', groupIds);
       if (membersError) throw membersError;
+      const { data: settingsRows, error: settingsError } = await client.from('conversation_group_settings')
+        .select('conversation_id,send_messages,send_media,add_members,change_info,admin_permissions')
+        .in('conversation_id', groupIds);
+      if (settingsError) throw settingsError;
+      const settingsById = new Map((settingsRows || []).map(row => [row.conversation_id, row]));
       const userIds = [...new Set((members || []).map(row => row.user_id))];
       const { data: profiles, error: profilesError } = userIds.length
         ? await client.from('profiles').select('id,username,full_name,avatar_url').in('id', userIds)
         : { data: [], error: null };
       if (profilesError) throw profilesError;
       const byId = new Map((profiles || []).map(row => [row.id, row]));
-      return (conversations || []).map(conversation => ({
+      return (conversations || []).map(conversation => {
+        const settings = settingsById.get(conversation.id) || {};
+        return ({
         conversationId: conversation.id, title: conversation.title || 'Group',
         description: conversation.description || '', avatarUrl: conversation.avatar_url || null,
+        permissions: { sendMessages: settings.send_messages !== false, sendMedia: settings.send_media !== false,
+          addMembers: settings.add_members !== false, changeInfo: settings.change_info !== false },
+        adminPermissions: settings.admin_permissions || { manageMembers: true, manageReports: true, manageSettings: true, manageAnnouncements: true },
         ownerId: conversation.created_by, createdAt: conversation.created_at, currentUserId: user.id,
         members: (members || []).filter(row => row.conversation_id === conversation.id).map(row => {
           const profile = byId.get(row.user_id) || {};
@@ -520,7 +530,24 @@
             name: profile.full_name || profile.username || 'Member',
             username: profile.username || 'member', avatarUrl: profile.avatar_url || null };
         })
-      }));
+      });});
+    },
+    async updateGroupSettings(conversationId, permissions, adminPermissions) {
+      if (!conversationId) throw new Error('A group is required.');
+      const p = permissions || {};
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session?.user) throw new Error('Your session has expired. Please sign in again.');
+      const row = {
+        conversation_id: conversationId,
+        send_messages: p.sendMessages !== false,
+        send_media: p.sendMedia !== false,
+        add_members: p.addMembers !== false,
+        change_info: p.changeInfo !== false
+      };
+      if (adminPermissions && typeof adminPermissions === 'object') row.admin_permissions = adminPermissions;
+      const { error } = await client.from('conversation_group_settings').upsert(row, { onConflict: 'conversation_id' });
+      if (error) throw error;
     },
     async addConversationMember(conversationId, userId) {
       if (!conversationId || !userId) throw new Error('A group and member are required.');
