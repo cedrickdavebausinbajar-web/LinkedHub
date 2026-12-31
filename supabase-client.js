@@ -327,6 +327,17 @@
       const userId = sessionData.session?.user?.id;
       if (!userId) throw new Error('Your session has expired. Please sign in again.');
       const rows = data || [];
+      const { data: reactionRows, error: reactionsError } = rows.length
+        ? await client.from('message_reactions').select('message_id,user_id,emoji').in('message_id', rows.map(row => row.id))
+        : { data: [], error: null };
+      if (reactionsError) throw reactionsError;
+      const reactionsByMessage = new Map();
+      for (const reaction of reactionRows || []) {
+        const entry = reactionsByMessage.get(reaction.message_id) || { counts: {}, mine: [] };
+        entry.counts[reaction.emoji] = (entry.counts[reaction.emoji] || 0) + 1;
+        if (reaction.user_id === userId) entry.mine.push(reaction.emoji);
+        reactionsByMessage.set(reaction.message_id, entry);
+      }
       const incomingIds = rows.filter(row => row.sender_id !== userId).map(row => row.id);
       const outgoingIds = rows.filter(row => row.sender_id === userId).map(row => row.id);
       if (incomingIds.length) {
@@ -353,29 +364,62 @@
           from: row.sender_id === userId ? 'me' : 'them',
           text: row.content, time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
-          replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,
+          replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,\n          reactions: reactionsByMessage.get(row.id)?.counts || {}, myReactions: reactionsByMessage.get(row.id)?.mine || [],
           remoteMediaUrl: attachmentUrl, mediaKind: row.attachment_mime?.startsWith('video/') ? 'video' : 'image',
           mediaName: row.attachment_name || 'Attachment', mediaSize: Number(row.attachment_size) || 0,
           deliveryStatus: row.sender_id === userId ? (readMessageIds.has(row.id) ? 'read' : 'sent') : 'read'
         };
       }));
     },
-    async sendDirectMessage(conversationId, body) {
+    async sendDirectMessage(conversationId, body, replyToId = null) {
       const value = String(body || '').trim();
       if (!conversationId || !value || value.length > 5000) throw new Error('Messages must contain 1–5000 characters.');
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
-      const { data, error } = await client.from('messages')
-        .insert({ conversation_id: conversationId, sender_id: user.id, content: value, message_type: 'text' })
+      const row = { conversation_id: conversationId, sender_id: user.id, content: value, message_type: 'text' };
+      if (replyToId) row.reply_to_id = replyToId;
+      const { data, error } = await client.from('messages').insert(row)
         .select('id,conversation_id,sender_id,content,created_at,edited_at,reply_to_id,message_type,pinned_at').single();
       if (error) throw error;
       return {
         id: data.id, remoteId: data.id, senderId: data.sender_id, from: 'me',
         text: data.content, time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        createdAt: new Date(data.created_at).getTime(), type: data.message_type
+        createdAt: new Date(data.created_at).getTime(), replyTo: data.reply_to_id,
+        type: data.message_type, pinned: !!data.pinned_at, reactions: {}, myReactions: []
       };
+    },
+    async updateDirectMessage(messageId, content) {
+      const value = String(content || '').trim();
+      if (!messageId || !value || value.length > 5000) throw new Error('Messages must contain 1–5000 characters.');
+      const { data, error } = await client.from('messages').update({ content: value, edited_at: new Date().toISOString() })
+        .eq('id', messageId).select('id,content,edited_at').single();
+      if (error) throw error;
+      return data;
+    },
+    async deleteDirectMessage(messageId) {
+      if (!messageId) throw new Error('A message is required.');
+      const { error } = await client.from('messages').delete().eq('id', messageId);
+      if (error) throw error;
+    },
+    async setDirectMessageReaction(messageId, emoji, selected) {
+      if (!messageId || !['👍','❤️','😂','😮'].includes(emoji)) throw new Error('Invalid message reaction.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const result = selected
+        ? await client.from('message_reactions').upsert({ message_id: messageId, user_id: user.id, emoji }, { onConflict: 'message_id,user_id,emoji', ignoreDuplicates: true })
+        : await client.from('message_reactions').delete().eq('message_id', messageId).eq('user_id', user.id).eq('emoji', emoji);
+      if (result.error) throw result.error;
+    },
+    async setDirectMessagePinned(messageId, pinned) {
+      if (!messageId) throw new Error('A message is required.');
+      const { data, error } = await client.from('messages').update({ pinned_at: pinned ? new Date().toISOString() : null })
+        .eq('id', messageId).select('id,pinned_at').single();
+      if (error) throw error;
+      return data;
     },
     async sendDirectAttachment(conversationId, file) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
