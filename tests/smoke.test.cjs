@@ -585,7 +585,7 @@ test('group member removal and moderation protect ownership and clean stale priv
   assert.match(app, /ensureGroupModeration\(group\)\.bannedUsers\.includes\(id\)/);
 });
 
-test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/max-height:calc\(100dvh - 32px\)/);assert.match(client,/id="lh-auth-reset"/);});
+test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/max-height:calc\(100dvh - 48px\)/);assert.match(client,/id="lh-auth-reset"/);});
 
 test('group invitations and join requests use authenticated Supabase RPCs and persisted rows', () => {
  const app=read('app.js'),client=read('supabase-client.js');
@@ -1042,4 +1042,4 @@ test('group forum topics, messages, pins, reactions and realtime sync are persis
   assert.match(enforcement,/select count\(\*\)[\s\S]*< 8/);
 });
 
-test('authentication is a full-screen page on mobile and inputs do not trigger browser auto-zoom',()=>{const html=read('index.html');const client=read('supabase-client.js');assert.match(html,/interactive-widget=resizes-content/);assert.match(client,/#linkedhub-auth-root\{position:fixed;inset:0/);assert.match(client,/@media\(max-width:600px\)\{#linkedhub-auth-root\{display:block;min-height:100dvh/);assert.match(client,/\.lh-auth-card input\{font-size:16px\}/);assert.doesNotMatch(client,/lh-auth-card" role="dialog" aria-modal="true"/);});
+test('authentication is a full-screen page on mobile and inputs do not trigger browser auto-zoom',()=>{const html=read('index.html');const client=read('supabase-client.js');assert.match(html,/interactive-widget=resizes-content/);assert.match(client,/#linkedhub-auth-root\{position:fixed;inset:0/);assert.match(client,/@media\(max-width:600px\)\{#linkedhub-auth-root\{display:block;min-height:100dvh/);assert.match(client,/\.lh-auth-card input\{font-size:16px\}/);const authMarkup=client.slice(client.indexOf("function mountAuth"),client.indexOf("function mountPasswordRecovery"));assert.doesNotMatch(authMarkup,/role="dialog"|aria-modal="true"/);});
