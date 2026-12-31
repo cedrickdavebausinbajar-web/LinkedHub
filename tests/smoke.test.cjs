@@ -40,7 +40,7 @@ test('core interaction entry points exist', () => {
 });
 
 
-test('existing-account authentication defaults to password sign-in and routes sign-in before OTP signup',()=>{const client=read('supabase-client.js');assert.match(client,/let mode = 'signin', step = 'email', busy = false/);assert.match(client,/if \(mode === 'signup' && step === 'email'\)/);assert.match(client,/else if \(mode === 'signin' && step === 'email'\)/);assert.match(client,/api\.signInWithPassword\(email, password\)/);assert.match(client,/Already-signed-in sessions are restored automatically/);});
+test('existing-account authentication defaults to password sign-in and routes sign-in before OTP signup',()=>{const client=read('supabase-client.js');assert.match(client,/let mode = 'signin', step = 'email', busy = false/);assert.match(client,/if \(mode === 'signup' && step === 'email'\)/);assert.match(client,/else if \(mode === 'signin' && step === 'email'\)/);assert.match(client,/api\.signInWithPassword\(email, password\)/);assert.match(client,/api\.requireAuth = async callback =>/);assert.match(client,/const \{ data, error \} = await api\.getSession\(\)/);assert.match(client,/if \(data\.session\?\.user\)/);assert.match(client,/await api\.ensureProfile\(data\.session\.user\)/);});
 
 test('local state migration fills missing settings and profile defaults', () => {
   const app = read('app.js');
@@ -585,7 +585,7 @@ test('group member removal and moderation protect ownership and clean stale priv
   assert.match(app, /ensureGroupModeration\(group\)\.bannedUsers\.includes\(id\)/);
 });
 
-test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/max-height:calc\(100dvh - 48px\)/);assert.match(client,/id="lh-auth-reset"/);});
+test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/#linkedhub-auth-root\{display:block;min-height:100dvh;height:100%;padding:0/);assert.match(client,/lh-auth-card\{width:100%;min-height:100dvh;max-height:none/);assert.match(client,/id="lh-auth-reset"/);});
 
 test('group invitations and join requests use authenticated Supabase RPCs and persisted rows', () => {
  const app=read('app.js'),client=read('supabase-client.js');
