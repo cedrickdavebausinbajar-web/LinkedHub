@@ -35,4 +35,4 @@ Some secondary features (including stories, channels, scheduled messages, calls,
 
 ## Deployment
 
-The static web app is deployed through GitHub Pages using the workflow in `.github/workflows/deploy-pages.yml`.
+The GitHub Pages deployment workflow is ready, but the repository has not enabled Pages yet. A repository administrator must open Settings → Pages → Build and deployment, choose GitHub Actions as the source, and then rerun the LinkedHub web deployment workflow.
