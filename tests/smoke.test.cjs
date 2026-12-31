@@ -929,10 +929,10 @@ test('direct chat attachment picker enforces the same supported types and 100 MB
   const start = app.indexOf('async function sendMediaFile');
   const end = app.indexOf('function openMediaViewer', start);
   const sendMedia = app.slice(start, end);
-  assert.match(sendMedia, /allowedMediaTypes=\['image\\/jpeg','image\\/png','image\\/webp','image\\/gif','video\\/mp4','video\\/webm'\]/);
-  assert.match(sendMedia, /file\\.size>100\\*1024\\*1024/);
-  assert.doesNotMatch(sendMedia, /file\\.size>25\\*1024\\*1024/);
-  assert.match(client, /file\\.size > 100 \\* 1024 \\* 1024/);
+  assert.ok(sendMedia.includes("allowedMediaTypes=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm']"));
+  assert.ok(sendMedia.includes('file.size>100*1024*1024'));
+  assert.ok(!sendMedia.includes('file.size>25*1024*1024'));
+  assert.ok(client.includes('file.size > 100 * 1024 * 1024'));
 });
 
 test('remote chat media retries signed URLs and opens received attachments by message ID', () => {
