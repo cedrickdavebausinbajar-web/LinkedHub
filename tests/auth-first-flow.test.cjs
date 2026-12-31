@@ -27,3 +27,11 @@ test('signup and password recovery verify the correct six-digit OTP type', () =>
   assert.match(source, /client\.auth\.updateUser\(\{password\}\)/);
   assert.match(source, /pattern=\"\[0-9\]\{6\}\"/);
 });
+
+
+test('profile creation checks username ownership and gives a clear conflict message', () => {
+  assert.match(source, /requestedUsername = String\(values\.username \|\| current\?\.username \|\| meta\.username \|\| ''\)\.trim\(\)\.toLowerCase\(\)/);
+  assert.match(source, /That username is already taken\. Please choose another username\./);
+  assert.match(source, /\.eq\('username',username\.toLowerCase\(\)\)\.maybeSingle\(\)/);
+  assert.match(source, /error\.code === '23505'/);
+});
