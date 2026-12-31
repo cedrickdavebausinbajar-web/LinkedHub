@@ -16,7 +16,7 @@ test('first authentication screen stays inside the existing Supabase client', ()
 test('signup stores password through Supabase Auth, never in user metadata', () => {
   assert.match(source, /signUpWithPassword\(email, password, metadata = \{\}\)/);
   assert.match(source, /client\.auth\.signUp\(\{ email: String\(email \|\| ''\)\.trim\(\)\.toLowerCase\(\), password: String\(password \|\| ''\), options: \{ data: metadata \} \}\)/);
-  assert.match(source, /api\.signUpWithPassword\(email,password,\{full_name,username\}\)/);
+  assert.match(source, /api\.signUpWithPassword\(email,password,\{full_name,username:username\.toLowerCase\(\)\}\)/);
   assert.doesNotMatch(source, /sendEmailOtp\(email,\{full_name,username,password\}/);
 });
 
@@ -26,4 +26,12 @@ test('signup and password recovery verify the correct six-digit OTP type', () =>
   assert.match(source, /resetAccountPassword\(email\)/);
   assert.match(source, /client\.auth\.updateUser\(\{password\}\)/);
   assert.match(source, /pattern=\"\[0-9\]\{6\}\"/);
+});
+
+
+test('profile creation checks username ownership and gives a clear conflict message', () => {
+  assert.match(source, /requestedUsername = String\(values\.username \|\| current\?\.username \|\| meta\.username \|\| ''\)\.trim\(\)\.toLowerCase\(\)/);
+  assert.match(source, /That username is already taken\. Please choose another username\./);
+  assert.match(source, /\.eq\('username',username\.toLowerCase\(\)\)\.maybeSingle\(\)/);
+  assert.match(source, /error\.code === '23505'/);
 });

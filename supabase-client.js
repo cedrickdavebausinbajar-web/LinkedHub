@@ -24,9 +24,16 @@
       .select('id,username,full_name,bio,avatar_url,banner_url,avatar_path,banner_path,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom').eq('id', user.id).maybeSingle();
     if (readError) throw readError;
     const meta = user.user_metadata || {};
+    const requestedUsername = String(values.username || current?.username || meta.username || '').trim().toLowerCase();
+    if (requestedUsername) {
+      const { data: owner, error: usernameReadError } = await client.from('profiles')
+        .select('id').eq('username', requestedUsername).neq('id', user.id).maybeSingle();
+      if (usernameReadError) throw usernameReadError;
+      if (owner) throw new Error('That username is already taken. Please choose another username.');
+    }
     const row = {
       id: user.id,
-      username: values.username || current?.username || meta.username || null,
+      username: requestedUsername || null,
       full_name: values.full_name || current?.full_name || meta.full_name || meta.name || user.email?.split('@')[0] || '',
       bio: values.bio ?? current?.bio ?? '',
       avatar_url: values.avatar_url ?? current?.avatar_url ?? meta.avatar_url ?? null,
@@ -43,7 +50,12 @@
     };
     const { data, error } = await client.from('profiles')
       .upsert(row, { onConflict: 'id' }).select().single();
-    if (error) throw error;
+    if (error) {
+      if (error.code === '23505' && String(error.message || '').includes('username')) {
+        throw new Error('That username is already taken. Please choose another username.');
+      }
+      throw error;
+    }
     return data;
   }
 
@@ -1197,7 +1209,7 @@
     $('#lh-auth-forgot').addEventListener('click',()=>{email=$('#lh-auth-email').value.trim().toLowerCase();if(!email)return setError('Enter your email address first.');mode='forgot';renderMode();});
     $('#lh-auth-form').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;email=$('#lh-auth-email').value.trim().toLowerCase();try{
       if(mode==='login'){const password=$('#lh-auth-password').value;if(!email||!password)return setError('Enter your email and password.');setBusy(true);setError('');const {data,error}=await api.signInWithPassword(email,password);if(error)throw error;if(!data.user)throw new Error('Sign-in did not return an account.');await api.ensureProfile(data.user);await api.startFeedRealtime();await api.startChannelsRealtime();root.remove();style.remove();callback(data.user);return;}
-      if(mode==='signup'){const full_name=$('#lh-auth-name').value.trim(),username=$('#lh-auth-username').value.trim(),password=$('#lh-auth-password').value;if(!email||!full_name||!/^[a-zA-Z0-9_]{3,24}$/.test(username))return setError('Enter your name and a username with 3–24 letters, numbers or underscores.');if(password.length<8)return setError('Use a password with at least 8 characters.');setBusy(true);setError('');const {error}=await api.signUpWithPassword(email,password,{full_name,username});if(error)throw error;mode='verify-signup';renderMode();setError('Verification code sent. Check your inbox and spam folder.',true);return;}
+      if(mode==='signup'){const full_name=$('#lh-auth-name').value.trim(),username=$('#lh-auth-username').value.trim(),password=$('#lh-auth-password').value;if(!email||!full_name||!/^[a-zA-Z0-9_]{3,24}$/.test(username))return setError('Enter your name and a username with 3–24 letters, numbers or underscores.');if(password.length<8)return setError('Use a password with at least 8 characters.');setBusy(true);setError('');const {data:usernameOwner,error:usernameError}=await client.from('profiles').select('id').eq('username',username.toLowerCase()).maybeSingle();if(usernameError)throw usernameError;if(usernameOwner){setBusy(false);return setError('That username is already taken. Please choose another.');}const {error}=await api.signUpWithPassword(email,password,{full_name,username:username.toLowerCase()});if(error)throw error;mode='verify-signup';renderMode();setError('Verification code sent. Check your inbox and spam folder.',true);return;}
       if(mode==='forgot'){if(!email)return setError('Enter your account email.');setBusy(true);setError('');const {error}=await api.resetAccountPassword(email);if(error)throw error;mode='verify-recovery';renderMode();setError('If the account exists, a recovery code has been sent.',true);return;}
       if(mode==='verify-signup'||mode==='verify-recovery'){const token=$('#lh-auth-code').value.trim();if(!/^\d{6}$/.test(token))return setError('Enter the six-digit code from your email.');const type=mode==='verify-recovery'?'recovery':'signup';setBusy(true);setError('');const {data,error}=await api.verifyEmailOtp(email,token,type);if(error)throw error;if(!data.user)throw new Error('Verification succeeded but no user session was returned.');if(type==='recovery'){mode='reset-password';renderMode();setError('Email verified. Set your new password.',true);return;}await api.ensureProfile(data.user,{full_name:$('#lh-auth-name').value.trim(),username:$('#lh-auth-username').value.trim()});await api.startFeedRealtime();await api.startChannelsRealtime();root.remove();style.remove();callback(data.user);return;}
       if(mode==='reset-password'){const password=$('#lh-auth-password').value;if(password.length<8)return setError('Use a password with at least 8 characters.');setBusy(true);setError('');const {data,error}=await client.auth.updateUser({password});if(error)throw error;if(!data.user)throw new Error('Password update did not return an account.');await api.ensureProfile(data.user);await api.startFeedRealtime();await api.startChannelsRealtime();root.remove();style.remove();callback(data.user);return;}

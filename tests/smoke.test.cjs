@@ -40,7 +40,7 @@ test('core interaction entry points exist', () => {
 });
 
 
-test('authentication defaults to password login and uses the shared session gate for signup and recovery',()=>{const client=read('supabase-client.js');assert.ok(client.includes("let mode = 'login', busy = false"));assert.ok(client.includes('api.signInWithPassword(email,password)'));assert.ok(client.includes('api.signUpWithPassword(email,password,{full_name,username})'));assert.ok(client.includes('verifyEmailOtp(email,token,type)'));assert.ok(client.includes('api.requireAuth = async callback =>'));assert.ok(client.includes('api.getSession()'));});
+test('authentication defaults to password login and uses the shared session gate for signup and recovery',()=>{const client=read('supabase-client.js');assert.ok(client.includes("let mode = 'login', busy = false"));assert.ok(client.includes('api.signInWithPassword(email,password)'));assert.ok(client.includes('api.signUpWithPassword(email,password,{full_name,username:username.toLowerCase()})'));assert.ok(client.includes('verifyEmailOtp(email,token,type)'));assert.ok(client.includes('api.requireAuth = async callback =>'));assert.ok(client.includes('api.getSession()'));});
 
 test('local state migration fills missing settings and profile defaults', () => {
   const app = read('app.js');
