@@ -1,64 +1,38 @@
 # LinkedHub
 
-A responsive, mobile-first messaging UI inspired by familiar chat applications, with original LinkedHub branding.
+LinkedHub is a mobile-first social and messaging web application connected to Supabase.
+
+## Live backend integrations
+
+- Supabase email/password and email OTP authentication.
+- Per-account profile records and profile media stored in Supabase Storage.
+- Direct conversations and group conversations stored in Supabase.
+- Server-backed text messages, reactions, read receipts, and chat media.
+- Feed posts, comments, likes, reposts, media uploads, and Realtime refresh.
+- Group membership and ownership controls enforced by database policies and RPCs.
 
 ## Run locally
 
-Open `index.html` in a modern browser. There is no build step, package manager, framework, or backend. The app uses browser local storage to keep its demo data and preferences on the current device.
-
-For the installable/offline experience, serve the folder over HTTPS or localhost (service workers do not run from ordinary `file://` URLs).
-
-## Features
-
-- Responsive layout: compact navigation on smaller screens and a three-pane workspace on desktop
-- Light and dark appearance, saved between visits
-- Searchable chat list with All, Unread, and Groups filters
-- Sample direct and group conversations
-- Send messages locally, with timestamps and read-state styling
-- React to any message with 👍 ❤️ 😂 😮; counts and your selected reactions toggle and persist in local storage
-- Pin and unpin important messages, view a pinned-message banner, and open a dedicated pinned messages screen
-- Forward messages from any chat or group into another conversation, preserving original sender and source-chat attribution
-- Reply context previews include a keyboard-accessible jump link to the original message, with a temporary highlight and graceful handling when the original is unavailable
-- Record voice messages using the browser microphone, with a live timer, animated waveform, cancel control, and inline playback; short recordings are stored locally in browser storage
-- Attach photos and videos with inline previews, video playback, and a full-screen media viewer; binary files are kept in browser IndexedDB on this device
-- Create text stories with selectable backgrounds, browse story rings, and view updates with timed progress bars; stories expire after 24 hours and stay local to this browser
-- Create and browse broadcast channels, subscribe or unsubscribe, and publish text posts to locally stored channel feeds
-- Add contacts and create group conversations
-- Contacts directory with profile previews
-- Calls history with clear-history control
-- Editable local profile
-- Settings for appearance, compact mode (applied to layout), notifications, sounds, and read receipts
-- Defensive local-state migration so older or partially saved settings keep working
-- Profile and section back-navigation fixes
-- Export local app data as JSON and reset the demo state
-- Web app manifest, SVG app icon, and service-worker shell cache
+Serve this directory over HTTPS or localhost. The app uses the Supabase project configured in `supabase-client.js`; never add a service-role key to browser code.
 
 ## Validation
 
-A GitHub Actions workflow runs a JavaScript syntax check and Node.js smoke tests on pushes and pull requests targeting `main`. Run the same checks locally with `node --check app.js` and `node --test tests/smoke.test.cjs`.
+Run:
 
-## Project files
+```sh
+node --check app.js
+node --check supabase-client.js
+node --test tests/smoke.test.cjs
+```
 
-- `index.html` — semantic app shell and page structure
-- `styles.css` — responsive design system and components
-- `app.js` — app state, rendering, and interactions
-- `manifest.webmanifest` — install metadata
-- `sw.js` — basic offline cache
-- `icon.svg` — app icon
+GitHub Actions runs the smoke checks and builds a debug Android APK.
 
-## Important scope notes
+## Data integrity
 
-LinkedHub is currently a front-end prototype. Messages, contacts, groups, settings, and call history are stored only in the browser's local storage. Messages are not delivered to other people. There is no account authentication, server database, real-time transport, push notification service, or actual voice/video calling yet. Voice recording requires microphone permission and a browser with MediaRecorder support; recordings are saved as local data and are not uploaded. Photo and video attachments are stored locally in IndexedDB and are not uploaded. Attachments are limited to 40 MB per file. Clearing browser site data can remove locally stored media.
+The app does not seed sample conversations or pretend a local-only message was delivered. Outgoing text and media require a server-backed conversation. Voice messages remain unavailable until secure server-side audio upload and message persistence are implemented.
 
-## Next engineering milestones
+Some secondary features (including stories, channels, scheduled messages, calls, local device session history, and portions of group moderation) still need server-side persistence and cross-account verification. They must not be described as fully synchronized production features yet.
 
-1. Add authentication and a secure user profile service.
-2. Add a database schema for conversations, participants, messages, attachments, and read receipts.
-3. Add real-time message delivery and server-side authorization.
-4. Add secure file storage and upload validation.
-5. Add WebRTC calling and push notifications.
-6. Add automated accessibility, browser, and end-to-end tests.
+## Deployment
 
-- Create polls and quizzes in chats and groups with 2–6 options, single or multiple voting, answer results, quiz correctness feedback, and poll closing; votes are stored locally on this device
-
-- Schedule text messages for a future date and time, review or cancel pending messages in the Scheduled screen, and automatically send due messages while the app remains open in the browser; schedules are local to this device
+The static web app is deployed through GitHub Pages using the workflow in `.github/workflows/deploy-pages.yml`.
