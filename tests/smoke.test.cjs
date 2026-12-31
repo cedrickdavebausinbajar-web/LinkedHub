@@ -578,6 +578,8 @@ test('group member removal and moderation protect ownership and clean stale priv
   assert.match(app, /ensureGroupModeration\(group\)\.bannedUsers\.includes\(id\)/);
 });
 
+test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/max-height:calc\(100dvh - 32px\)/);assert.match(client,/id="lh-auth-reset"/);});
+
 test('group invitations and join requests use authenticated Supabase RPCs and persisted rows', () => {
  const app=read('app.js'),client=read('supabase-client.js');
  for(const marker of ['createRemoteGroupInvite','revokeRemoteGroupInvite','requestRemoteGroupJoin','reviewRemoteGroupJoinRequest']) assert.ok(client.includes(marker),'missing '+marker);
@@ -783,7 +785,7 @@ test('direct conversations are created atomically and the inbox synchronizes rem
 test('group conversation metadata changes trigger cross-account inbox synchronization', () => {
   const client = read('supabase-client.js');
   const app = read('app.js');
-  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements', 'group_topics', 'group_topic_messages', 'group_topic_reactions'\]\)/);
+  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements', 'group_topics', 'group_topic_messages', 'group_topic_reactions', 'group_invites', 'group_join_requests'\]\)/);
   assert.match(client, /conversationId: payload\.new\?\.conversation_id \|\| payload\.old\?\.conversation_id \|\| payload\.new\?\.id \|\| payload\.old\?\.id \|\| null/);
   assert.match(client, /status: 'conversation-list-change'/);
   assert.match(app, /detail\.status==='conversation-list-change'/);
