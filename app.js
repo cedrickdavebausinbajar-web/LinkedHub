@@ -349,12 +349,20 @@ function renderSettings(){const previousSettingsPanel=$('#pageView [data-setting
 function showProfile(id){
  if(id&&id===state.profile.id)id=undefined;
  if(activeView==='feed'&&feedLiveStream)stopFeedLive(true);const p=id?state.people.find(x=>x.id===id):state.profile;
+ if(id&&p&&!p.group&&!p._profileLoaded&&window.LinkedHubSupabase?.loadPublicProfile){
+  $('#pageView').style.display='block';$('#pageView').innerHTML='<div class="profile-grid-empty"><strong>Loading profile…</strong><p>Refreshing this member’s live account profile.</p></div>';
+  Promise.all([window.LinkedHubSupabase.loadPublicProfile(id),window.LinkedHubSupabase.loadFeedPosts?.().catch(()=>null)]).then(([remote,remotePosts])=>{
+   if(!remote){$('#pageView').innerHTML='<div class="profile-grid-empty"><strong>Profile not found</strong><p>This account may not exist or is not available.</p></div>';return}
+   Object.assign(p,{id:remote.id,name:remote.full_name||'Member',username:remote.username||'member',about:remote.bio||'',initials:initials(remote.full_name||'Member'),avatarUrl:remote.avatar_url||null,bannerUrl:remote.banner_url||null,avatarPositionX:remote.avatar_position_x??50,avatarPositionY:remote.avatar_position_y??50,avatarZoom:remote.avatar_zoom??100,bannerPositionX:remote.banner_position_x??50,bannerPositionY:remote.banner_position_y??50,bannerZoom:remote.banner_zoom??100,_remoteProfile:true,_profileLoaded:true,group:false});
+   if(Array.isArray(remotePosts))state.feedPosts=remotePosts;showProfile(p.id);
+  }).catch(error=>{$('#pageView').innerHTML='<div class="profile-grid-empty"><strong>Could not load profile</strong><p>'+esc(error?.message||'Check your connection and try again.')+'</p></div>'});return;
+ }
  if(id&&!p&&window.LinkedHubSupabase?.loadPublicProfile){
   $('#pageView').style.display='block';$('#pageView').innerHTML='<div class="profile-grid-empty"><strong>Loading profile…</strong><p>Getting this member’s public profile.</p></div>';
-  window.LinkedHubSupabase.loadPublicProfile(id).then(remote=>{
+  Promise.all([window.LinkedHubSupabase.loadPublicProfile(id),window.LinkedHubSupabase.loadFeedPosts?.().catch(()=>null)]).then(([remote,remotePosts])=>{
    if(!remote){$('#pageView').innerHTML='<div class="profile-grid-empty"><strong>Profile not found</strong><p>This account may not exist or is not available.</p></div>';return}
    const person={id:remote.id,name:remote.full_name,username:remote.username||'member',about:remote.bio||'',initials:initials(remote.full_name),avatarUrl:remote.avatar_url||null,bannerUrl:remote.banner_url||null,avatarPositionX:remote.avatar_position_x??50,avatarPositionY:remote.avatar_position_y??50,avatarZoom:remote.avatar_zoom??100,bannerPositionX:remote.banner_position_x??50,bannerPositionY:remote.banner_position_y??50,bannerZoom:remote.banner_zoom??100,following:[],_remoteProfile:true,group:false};
-   state.people.push(person);showProfile(person.id);
+   person._profileLoaded=true;state.people.push(person);if(Array.isArray(remotePosts))state.feedPosts=remotePosts;showProfile(person.id);
    window.LinkedHubSupabase.getProfileFollowState(person.id).then(stats=>{
     const statNodes=$('#pageView .profile-stats strong');if(statNodes.length===3){statNodes[1].textContent=String(stats.followerCount);statNodes[2].textContent=String(stats.followingCount)}
     const button=$('#profileFollow');if(button){button.textContent=stats.isFollowing?'Following · Unfollow':'＋ Follow';button.className=stats.isFollowing?'secondary-button':'primary-button'}
