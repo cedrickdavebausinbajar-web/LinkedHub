@@ -815,3 +815,6 @@ test('direct messages mark incoming rows read and hydrate outgoing read receipts
   assert.match(client, /neq\('user_id', userId\)/);
   assert.match(client, /readMessageIds\.has\(row\.id\) \? 'read' : 'sent'/);
 });
+
+
+test('authenticated accounts use isolated local app stores before loading profile and chats',()=>{const app=read('app.js');assert.match(app,/let STORE='linkedhub-v2'/);assert.match(app,/STORE='linkedhub-v2:'\+user\.id;state=load\(\)/);});
