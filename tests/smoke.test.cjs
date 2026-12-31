@@ -1060,5 +1060,5 @@ test('media uploads use resumable TUS transfers above 6 MiB and preserve retry p
   assert.match(client, /resumeFromPreviousUpload/);
   assert.match(client, /uploadStorageObject\\('feed-media'/);
   assert.match(client, /uploadStorageObject\\('chat-attachments'/);
-  assert.match(client, /uploadStorageObject\\('profile-media'/);
+  assert.match(client, /uploadStorageObject\\('profile-media'/);\n  assert.match(client, /user\\.id \\+ ':conversation:' \\+ conversationId/);\n  assert.match(client, /user\\.id \\+ ':profile:' \\+ kind/);\n  assert.match(read('sw.js'), /linkedhub-shell-v42/);
 });
