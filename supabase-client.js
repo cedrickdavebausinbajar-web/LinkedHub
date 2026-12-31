@@ -124,6 +124,12 @@
       if (profileError) throw profileError;
       const profileMap = new Map((profiles || []).map(p => [p.id, p]));
       const memberMap = new Map((memberships.data || []).map(m => [m.channel_id, m]));
+      const channelIds = (channels.data || []).map(row => row.id);
+      const { data: subscriberCounts, error: countError } = channelIds.length
+        ? await client.rpc('get_channel_subscriber_counts', { p_channel_ids: channelIds })
+        : { data: [], error: null };
+      if (countError) throw countError;
+      const subscriberCountMap = new Map((subscriberCounts || []).map(row => [row.channel_id, Number(row.subscriber_count) || 0]));
       const commentsByPost = new Map();
       for (const row of comments.data || []) {
         const author = profileMap.get(row.author_id) || {};
@@ -141,7 +147,7 @@
       return (channels.data || []).map(row => {
         const owner = profileMap.get(row.owner_id) || {}, membership = memberMap.get(row.id);
         const ownPosts = postsByChannel.get(row.id) || [];
-        return { id: row.id, name: row.name, username: row.handle, about: row.description, avatarUrl: row.avatar_url, initials: (row.name || 'CH').slice(0, 2).toUpperCase(), tone: 'a3', ownerId: row.owner_id, owner: row.owner_id === user.id ? 'me' : row.owner_id, adminIds: membership?.role === 'admin' ? ['me'] : [], subscribed: !!membership, subscribers: membership ? 1 : 0, posts: ownPosts, ownerName: owner.full_name || owner.username || 'Member' };
+        return { id: row.id, name: row.name, username: row.handle, about: row.description, avatarUrl: row.avatar_url, initials: (row.name || 'CH').slice(0, 2).toUpperCase(), tone: 'a3', ownerId: row.owner_id, owner: row.owner_id === user.id ? 'me' : row.owner_id, adminIds: membership?.role === 'admin' ? ['me'] : [], subscribed: !!membership, subscribers: subscriberCountMap.get(row.id) || 0, posts: ownPosts, ownerName: owner.full_name || owner.username || 'Member' };
       });
     },
     async createRemoteChannel({ name, handle, description = '' }) {
