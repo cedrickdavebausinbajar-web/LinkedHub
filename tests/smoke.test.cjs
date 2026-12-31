@@ -815,7 +815,7 @@ test('direct chat attachments use private Supabase storage and render signed med
   assert.match(client, /25 \* 1024 \* 1024/);
   assert.match(app, /sendDirectAttachment\(p\.remoteConversationId,file\)/);
   assert.match(app, /data-remote-media-url/);
-  assert.match(app, /node\.dataset\.remoteMediaUrl\|\|await mediaUrl\(id\)/);
+  assert.match(app, /createDirectAttachmentUrl\(node\.dataset\.remoteAttachmentPath\)/);
 });
 
 test('direct messages mark incoming rows read and hydrate outgoing read receipts', () => {
@@ -857,9 +857,12 @@ test('service worker refreshes app shell assets from network with offline fallba
 test('direct chat attachment picker enforces the same supported types and 25 MB limit as Supabase', () => {
   const app = read('app.js');
   const client = read('supabase-client.js');
-  assert.match(app, /allowedMediaTypes=\['image\/jpeg','image\/png','image\/webp','image\/gif','video\/mp4','video\/webm'\]/);
-  assert.match(app, /file\.size>25\*1024\*1024/);
-  assert.doesNotMatch(app, /file\.size>40\*1024\*1024/);
+  const start = app.indexOf('async function sendMediaFile');
+  const end = app.indexOf('function openMediaViewer', start);
+  const sendMedia = app.slice(start, end);
+  assert.match(sendMedia, /allowedMediaTypes=\['image\/jpeg','image\/png','image\/webp','image\/gif','video\/mp4','video\/webm'\]/);
+  assert.match(sendMedia, /file\.size>25\*1024\*1024/);
+  assert.doesNotMatch(sendMedia, /file\.size>40\*1024\*1024/);
   assert.match(client, /file\.size > 25 \* 1024 \* 1024/);
 });
 
