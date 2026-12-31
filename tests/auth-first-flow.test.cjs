@@ -16,7 +16,7 @@ test('first authentication screen stays inside the existing Supabase client', ()
 test('signup stores password through Supabase Auth, never in user metadata', () => {
   assert.match(source, /signUpWithPassword\(email, password, metadata = \{\}\)/);
   assert.match(source, /client\.auth\.signUp\(\{ email: String\(email \|\| ''\)\.trim\(\)\.toLowerCase\(\), password: String\(password \|\| ''\), options: \{ data: metadata \} \}\)/);
-  assert.match(source, /api\.signUpWithPassword\(email,password,\{full_name,username\}\)/);
+  assert.match(source, /api\.signUpWithPassword\(email,password,\{full_name,username:username\.toLowerCase\(\)\}\)/);
   assert.doesNotMatch(source, /sendEmailOtp\(email,\{full_name,username,password\}/);
 });
 
