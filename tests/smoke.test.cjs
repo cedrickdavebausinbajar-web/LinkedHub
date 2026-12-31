@@ -984,3 +984,26 @@ test('group moderation settings and member bans persist in Supabase and are enfo
   assert.match(muteMigration,/restriction\.value ->> 'until'/);
   assert.match(muteMigration,/members can send messages as themselves/i);
 });
+
+test('group forum topics, messages, pins, reactions and realtime sync are persisted in Supabase', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  const migration = read('supabase/migrations/20261231043000_persist_group_topics_and_messages.sql');
+  const indexes = read('supabase/migrations/20261231043100_index_group_topic_foreign_keys.sql');
+  for (const method of ['listRemoteGroupTopics','createRemoteGroupTopic','updateRemoteGroupTopic','createRemoteGroupTopicMessage','updateRemoteGroupTopicMessage','deleteRemoteGroupTopicMessage','setRemoteGroupTopicMessagePinned','toggleRemoteGroupTopicReaction']) {
+    assert.match(client,new RegExp('async '+method+'\\('));
+  }
+  assert.match(client,/group_topic_messages/);
+  assert.match(client,/group_topic_reactions/);
+  assert.match(app,/listRemoteGroupTopics\(group\.remoteConversationId\)/);
+  assert.match(app,/createRemoteGroupTopic\(group\.remoteConversationId/);
+  assert.match(app,/createRemoteGroupTopicMessage\(group\.remoteConversationId/);
+  assert.match(app,/toggleRemoteGroupTopicReaction\(/);
+  assert.match(app,/linkedhub:supabase/);
+  assert.match(migration,/enable row level security/);
+  assert.match(migration,/Group managers can create topics/);
+  assert.match(migration,/Group members can send topic messages/);
+  assert.match(migration,/Members can add own topic reactions/);
+  assert.match(indexes,/group_topic_messages_sender_id_idx/);
+  assert.match(indexes,/group_topics_created_by_idx/);
+});
