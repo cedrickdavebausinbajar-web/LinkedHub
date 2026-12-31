@@ -1082,7 +1082,7 @@
       if (!conversationId) throw new Error('A conversation is required.');
       const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8) || 'bin';
       const basePath = () => conversationId + '/' + user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-      const resumable = file.size > RESUMABLE_THRESHOLD ? resumablePath('chat-attachments', user.id, file, basePath) : null;
+      const resumable = file.size > RESUMABLE_THRESHOLD ? resumablePath('chat-attachments', user.id + ':conversation:' + conversationId, file, basePath) : null;
       const path = resumable?.path || basePath();
       const uploaded = await uploadStorageObject('chat-attachments', path, file, resumable?.key);
       const label = file.type.startsWith('video/') ? 'Video' : 'Photo';
@@ -1186,7 +1186,7 @@
       if (!['avatar','banner'].includes(kind)) throw new Error('Invalid profile image type.');
       const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
       const basePath = () => user.id + '/' + kind + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-      const resumable = file.size > RESUMABLE_THRESHOLD ? resumablePath('profile-media', user.id, file, basePath) : null;
+      const resumable = file.size > RESUMABLE_THRESHOLD ? resumablePath('profile-media', user.id + ':profile:' + kind, file, basePath) : null;
       const path = resumable?.path || basePath();
       const data = await uploadStorageObject('profile-media', path, file, resumable?.key);
       const publicResult = client.storage.from('profile-media').getPublicUrl(data.path);
