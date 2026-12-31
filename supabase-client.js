@@ -566,6 +566,14 @@
       });
       if (error) throw error;
     },
+    async setGroupMemberRestriction(conversationId, userId, untilMs = null, reason = 'Temporary mute') {
+      if (!conversationId || !userId) throw new Error('A group and member are required.');
+      const { error } = await client.rpc('set_group_member_restriction', {
+        p_conversation_id: conversationId, p_user_id: userId,
+        p_until_ms: untilMs == null ? null : Number(untilMs), p_reason: String(reason || 'Temporary mute')
+      });
+      if (error) throw error;
+    },
     async createGroupReport(conversationId, topicId, messageId, targetUserId, reason = 'Member report') {
       if (!conversationId || !topicId || !messageId) throw new Error('Report is missing group or message details.');
       const row = { conversation_id: conversationId, topic_id: String(topicId), message_id: String(messageId),
