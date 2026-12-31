@@ -903,3 +903,6 @@ test('Feed post editing is owner-scoped in the client and database migration',()
  assert.match(app,/updateFeedPost\(post\.id,value\)/);
  assert.match(migration,/for update[\s\S]*using \(author_id = \(select auth\.uid\(\)\)\)[\s\S]*with check \(author_id = \(select auth\.uid\(\)\)\)/i);
 });
+
+
+test('group member Follow uses the authenticated Supabase follow relationship instead of local-only state',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(app,/groupMemberFollow[\s\S]*?await window\.LinkedHubSupabase\.followProfile\(userId\)/);assert.match(app,/await window\.LinkedHubSupabase\.unfollowProfile\(userId\)/);assert.match(app,/This member does not have a linked public profile yet/);assert.match(client,/async followProfile\(profileId\)/);assert.match(client,/async unfollowProfile\(profileId\)/)});
