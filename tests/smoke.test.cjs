@@ -340,7 +340,7 @@ test('mobile chat header places the conversation name above a complete non-scrol
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v40/);
+ assert.match(worker,/linkedhub-shell-v41/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
@@ -690,7 +690,7 @@ test('Feed and Profile show the same visible LinkedHub logo, wordmark, theme and
  assert.match(app,/data-view="settings" aria-label="Open settings"/);
  assert.match(css,/#pageView \.facefeed-brand \.brand-wordmark\{\s*display:inline!important/);
  assert.match(css,/#pageView \.profile-page>\.facefeed-header/);
- assert.match(sw,/linkedhub-shell-v40/);
+ assert.match(sw,/linkedhub-shell-v41/);
 });
 
 
@@ -904,7 +904,7 @@ test('signing out tears down user-scoped realtime subscriptions', () => {
 
 test('service worker refreshes app shell assets from network with offline fallback', () => {
   const worker = read('sw.js');
-  assert.match(worker, /const CACHE='linkedhub-shell-v40'/);
+  assert.match(worker, /const CACHE='linkedhub-shell-v41'/);
   assert.match(worker, /const SHELL_PATHS=CORE\.map/);
   assert.match(worker, /event\.request\.mode==='navigate'\|\|SHELL_PATHS\.includes/);
   assert.match(worker, /if\(isShellAsset\)\{/);
