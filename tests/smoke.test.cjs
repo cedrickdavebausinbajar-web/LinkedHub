@@ -816,6 +816,15 @@ test('group permission controls load and persist in Supabase with database-enfor
  const infoPolicy=read('supabase/migrations/20261231040300_enforce_group_change_info_permission.sql');
  assert.match(createGroup,/insert into public\.conversation_group_settings/i);
  assert.match(infoPolicy,/gs\.change_info = true/i);
+ const reports=read('supabase/migrations/20261231040500_persist_and_enforce_group_reports.sql');
+ assert.match(client,/async createGroupReport\\(/);
+ assert.match(client,/async listGroupReports\\(/);
+ assert.match(client,/async resolveGroupReport\\(/);
+ assert.match(app,/createGroupReport\\(group\\.remoteConversationId/);
+ assert.match(reports,/enable row level security/i);
+ assert.match(reports,/manageReports/);
+ assert.match(reports,/Members can report group messages/);
+
 });
 
 
