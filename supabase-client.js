@@ -116,7 +116,7 @@
       for (const row of comments.data || []) {
         const author = profileMap.get(row.author_id) || {};
         const list = commentsByPost.get(row.post_id) || [];
-        list.push({ id: row.id, authorId: row.author_id, authorName: author.full_name || author.username || 'Member', text: row.body, createdAt: new Date(row.created_at).getTime(), parentId: row.parent_id, pinned: !!row.pinned_at, reactions: {}, myReactions: [] });
+        list.push({ id: row.id, authorId: row.author_id === user.id ? 'me' : row.author_id, authorName: author.full_name || author.username || 'Member', text: row.body, createdAt: new Date(row.created_at).getTime(), parentId: row.parent_id, pinned: !!row.pinned_at, reactions: {}, myReactions: [] });
         commentsByPost.set(row.post_id, list);
       }
       const postsByChannel = new Map();
