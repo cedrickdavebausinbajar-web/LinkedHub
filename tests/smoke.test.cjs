@@ -146,7 +146,7 @@ test('photo and video attachments have local storage, previews, and a media view
 test('stories support local creation, 24-hour expiry, and timed viewing', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="storiesStrip"/); assert.match(app,/function liveStories\(\)/); assert.match(app,/Date\.now\(\)-86400000/); assert.match(app,/function createStory\(\)/); assert.match(app,/function openStoryViewer\(ownerId\)/); assert.match(app,/function showStoryFrame\(index\)/); assert.match(app,/setInterval\(\(\)=>\{/); assert.ok(css.includes('.story-viewer')); assert.ok(css.includes('.story-progress-track')); });
 
 
-test('channels support creation, subscription, and publishing local broadcast posts', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/data-view="channels"/); assert.match(app,/function renderChannels\(\)/); assert.match(app,/function openChannel\(id\)/); assert.match(app,/function createChannel\(\)/); assert.match(app,/function createChannel\(\)/); assert.match(app,/ch\.subscribed=!ch\.subscribed/); assert.match(app,/channelPostForm/); assert.match(app,/type==='channel'/); assert.ok(css.includes('.channel-card')); assert.ok(css.includes('.channel-post')); });
+test('channels load from Supabase and create, subscribe, and publish remotely',()=>{const app=read('app.js'),client=read('supabase-client.js'),html=read('index.html'),css=read('styles.css');assert.match(html,/data-view="channels"/);assert.match(app,/function renderChannels\(loadRemote=true\)/);assert.match(app,/async function openChannel\(id\)/);assert.match(app,/async function createChannel\(\)/);assert.match(app,/refreshRemoteChannels\(\)/);assert.match(client,/async loadRemoteChannels\(\)/);assert.match(client,/async createRemoteChannel\(/);assert.match(client,/async setChannelSubscription\(/);assert.match(client,/async createChannelPost\(/);assert.doesNotMatch(app,/ch\.subscribed=!ch\.subscribed/);assert.match(app,/channelPostForm/);assert.match(app,/type==='channel'/);assert.ok(css.includes('.channel-card'));assert.ok(css.includes('.channel-post'));});
 
 
 test('chat polls and quizzes render, accept votes, and can be closed', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="createPollButton"/); assert.match(app,/function renderPoll\(m\)/); assert.match(app,/function createPoll\(\)/); assert.match(app,/function votePoll\(/); assert.match(app,/function closePoll\(/); assert.match(app,/data-poll-vote/); assert.match(app,/correctOptionId/); assert.ok(css.includes('.poll-card')); });
@@ -216,7 +216,7 @@ test('group settings migration preserves existing member totals and enforces cha
  assert.match(app,/group\.permissions=\{sendMessages:true,sendMedia:true,addMembers:true,changeInfo:true/);
 });
 
-test('channels have owner tools for admin roles, editing, pinned posts, and invite links',()=>{const app=read('app.js'),css=read('styles.css');for(const feature of ['function ensureChannelSettings(ch)','function channelRole(ch)','function channelCanPublish(ch)','function openChannelManagement(id)','function editChannelPost(channelId,postId)','function processChannelInvite()'])assert.ok(app.includes(feature),'missing '+feature);for(const action of ['data-channel-post-edit','data-channel-post-pin','data-channel-post-delete','data-channel-remove-admin','channelCreateInvite','data-channel-copy-invite','data-channel-revoke-invite'])assert.ok(app.includes(action),'missing '+action);assert.match(app,/owner:'me',adminIds:\[\],inviteLinks:\[\],posts:\[\]/);assert.ok(css.includes('.channel-post-actions'));});
+test('channel moderation and post actions are backed by Supabase policies and APIs',()=>{const app=read('app.js'),client=read('supabase-client.js'),css=read('styles.css');assert.match(app,/function channelCanPublish\(ch\)/);assert.match(app,/async function editChannelPost\(channelId,postId\)/);for(const action of ['data-channel-post-edit','data-channel-post-pin','data-channel-post-delete'])assert.ok(app.includes(action),'missing '+action);for(const api of ['updateChannelPost','setChannelPostPinned','deleteChannelPost','createChannelComment','updateChannelComment','setChannelCommentPinned','deleteChannelComment'])assert.ok(client.includes(api),'missing remote API '+api);assert.doesNotMatch(app,/id="channelManageButton"/);assert.ok(css.includes('.channel-post-actions'));});
 
 test('channel discussions support threaded replies, reactions, comment moderation, and pinned comments',()=>{const app=read('app.js'),css=read('styles.css');for(const feature of ['function renderPostDiscussion(ch,post)','function replyToChannelComment(channelId,postId,commentId)','function editChannelComment(channelId,postId,commentId)','function deleteChannelComment(channelId,postId,commentId)','function toggleChannelCommentPin(channelId,postId,commentId)','function toggleChannelCommentReaction(channelId,postId,commentId,emoji)'])assert.ok(app.includes(feature),'missing '+feature);for(const action of ['data-channel-discussion','data-discussion-form','data-discussion-reply','data-discussion-reaction','data-discussion-delete','data-discussion-pin'])assert.ok(app.includes(action),'missing '+action);assert.ok(css.includes('.channel-discussion'));assert.ok(css.includes('.channel-comment-replies'));});
 
@@ -419,9 +419,10 @@ test('invalid chat targets do not change the active route or view', () => {
  assert.ok(app.includes("if(activeView!=='chats')showListView('chats');"));
 });
 
-test('opening a channel clears stale chat selection and closes the conversation pane', () => {
+test('opening a remote channel clears stale chat selection and closes the conversation pane', () => {
  const app=read('app.js');
- assert.ok(app.includes("function openChannel(id){const ch=ensureChannelSettings((state.channels||[]).find(x=>x.id===id));if(!ch)return;if(activeChannelId!==id)pushRoute('channel:'+id);activeChat=null;cancelReply();$('#conversation').classList.remove('visible');activeChannelId=id;activeView='channels';renderNav();"));
+ assert.ok(app.includes("async function openChannel(id){activeView='channels';let ch="));
+ assert.ok(app.includes("activeChat=null;cancelReply();$('#conversation').classList.remove('visible');activeChannelId=id;activeView='channels';renderNav();"));
 });
 
 test('channel detail back action restores the channels route and navigation state', () => {
@@ -879,13 +880,13 @@ test('remote chat media retries signed URLs and opens received attachments by me
 });
 
 test('direct conversation SECURITY DEFINER RPC pins pg_catalog before application schemas', () => {
-  const migration = read('supabase/migrations/20261231012000_harden_direct_conversation_rpc_search_path.sql');
+  const migration = read('supabase/migrations/20261231013528_harden_direct_conversation_rpc_search_path.sql');
   assert.match(migration, /alter function public\.open_direct_conversation\(uuid\)/);
   assert.match(migration, /set search_path = pg_catalog, public, pg_temp/i);
 });
 
 test('private conversation membership helper is executable only by authenticated RLS callers', () => {
-  const migration = read('supabase/migrations/20261231012100_restrict_membership_helper_execute.sql');
+  const migration = read('supabase/migrations/20261231013556_restrict_membership_helper_execute.sql');
   assert.match(migration, /revoke execute on function private\.is_conversation_member\(uuid\) from public/i);
   assert.match(migration, /grant execute on function private\.is_conversation_member\(uuid\) to authenticated/i);
 });
@@ -895,7 +896,7 @@ test('profile photo and banner uploads persist to Supabase and removal cleans up
 
 
 test('Feed post editing is owner-scoped in the client and database migration',()=>{
- const client=read('supabase-client.js'),app=read('app.js'),migration=read('supabase/migrations/20261231014500_allow_owner_feed_post_edits.sql');
+ const client=read('supabase-client.js'),app=read('app.js'),migration=read('supabase/migrations/20261231014658_allow_owner_feed_post_edits.sql');
  assert.match(client,/async updateFeedPost\(postId, body\)/);
  assert.match(client,/\.eq\('author_id', user\.id\)/);
  assert.match(client,/\.update\(\{ body: value \}\)/);

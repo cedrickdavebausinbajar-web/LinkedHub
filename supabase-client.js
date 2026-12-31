@@ -46,6 +46,7 @@
   }
 
   let feedRealtimeChannel = null;
+  let channelsRealtimeChannel = null;
   let directRealtimeChannel = null;
   async function startFeedRealtime() {
     const { data, error } = await client.auth.getSession();
@@ -91,6 +92,132 @@
     url: SUPABASE_URL,
     client,
     startFeedRealtime,
+    async loadRemoteChannels() {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const [channels, memberships, posts, comments] = await Promise.all([
+        client.from('channels').select('id,owner_id,name,handle,description,avatar_url,created_at').order('created_at', { ascending: false }).limit(200),
+        client.from('channel_members').select('channel_id,user_id,role').eq('user_id', user.id),
+        client.from('channel_posts').select('id,channel_id,author_id,body,created_at,pinned_at').order('created_at', { ascending: false }).limit(500),
+        client.from('channel_comments').select('id,post_id,author_id,parent_id,body,created_at,pinned_at').order('created_at', { ascending: true }).limit(1000)
+      ]);
+      const failure = channels.error || memberships.error || posts.error || comments.error;
+      if (failure) throw failure;
+      const ids = [...new Set([...(channels.data || []).map(x => x.owner_id), ...(posts.data || []).map(x => x.author_id), ...(comments.data || []).map(x => x.author_id)])];
+      const { data: profiles, error: profileError } = ids.length
+        ? await client.from('profiles').select('id,full_name,username,avatar_url').in('id', ids)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+      const memberMap = new Map((memberships.data || []).map(m => [m.channel_id, m]));
+      const commentsByPost = new Map();
+      for (const row of comments.data || []) {
+        const author = profileMap.get(row.author_id) || {};
+        const list = commentsByPost.get(row.post_id) || [];
+        list.push({ id: row.id, authorId: row.author_id === user.id ? 'me' : row.author_id, authorName: author.full_name || author.username || 'Member', text: row.body, createdAt: new Date(row.created_at).getTime(), parentId: row.parent_id, pinned: !!row.pinned_at, reactions: {}, myReactions: [] });
+        commentsByPost.set(row.post_id, list);
+      }
+      const postsByChannel = new Map();
+      for (const row of posts.data || []) {
+        const author = profileMap.get(row.author_id) || {};
+        const list = postsByChannel.get(row.channel_id) || [];
+        list.push({ id: row.id, authorId: row.author_id, authorName: author.full_name || author.username || 'Member', text: row.body, time: new Date(row.created_at).toLocaleString(), createdAt: new Date(row.created_at).getTime(), pinned: !!row.pinned_at, comments: commentsByPost.get(row.id) || [] });
+        postsByChannel.set(row.channel_id, list);
+      }
+      return (channels.data || []).map(row => {
+        const owner = profileMap.get(row.owner_id) || {}, membership = memberMap.get(row.id);
+        const ownPosts = postsByChannel.get(row.id) || [];
+        return { id: row.id, name: row.name, username: row.handle, about: row.description, avatarUrl: row.avatar_url, initials: (row.name || 'CH').slice(0, 2).toUpperCase(), tone: 'a3', ownerId: row.owner_id, owner: row.owner_id === user.id ? 'me' : row.owner_id, adminIds: membership?.role === 'admin' ? ['me'] : [], subscribed: !!membership, subscribers: membership ? 1 : 0, posts: ownPosts, ownerName: owner.full_name || owner.username || 'Member' };
+      });
+    },
+    async createRemoteChannel({ name, handle, description = '' }) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data: channel, error } = await client.from('channels').insert({ owner_id: user.id, name, handle, description }).select('id').single();
+      if (error) throw error;
+      const { error: memberError } = await client.from('channel_members').insert({ channel_id: channel.id, user_id: user.id, role: 'owner' });
+      if (memberError) {
+        await client.from('channels').delete().eq('id', channel.id).eq('owner_id', user.id);
+        throw memberError;
+      }
+      return channel.id;
+    },
+    async setChannelSubscription(channelId, subscribed) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const result = subscribed
+        ? await client.from('channel_members').upsert({ channel_id: channelId, user_id: user.id, role: 'member' }, { onConflict: 'channel_id,user_id', ignoreDuplicates: true })
+        : await client.from('channel_members').delete().eq('channel_id', channelId).eq('user_id', user.id);
+      if (result.error) throw result.error;
+    },
+    async createChannelPost(channelId, body) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const value = String(body || '').trim();
+      if (!value || value.length > 1200) throw new Error('Channel posts must contain 1–1200 characters.');
+      const { data, error } = await client.from('channel_posts').insert({ channel_id: channelId, author_id: user.id, body: value }).select('id').single();
+      if (error) throw error;
+      return data;
+    },
+    async updateChannelPost(postId, body) {
+      const value = String(body || '').trim();
+      if (!value || value.length > 1200) throw new Error('Channel posts must contain 1–1200 characters.');
+      const { data, error } = await client.from('channel_posts').update({ body: value, updated_at: new Date().toISOString() }).eq('id', postId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Post not found or permission denied.');
+    },
+    async setChannelPostPinned(postId, pinned) {
+      const { data, error } = await client.from('channel_posts').update({ pinned_at: pinned ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', postId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Post not found or permission denied.');
+    },
+    async deleteChannelPost(postId) {
+      const { error } = await client.from('channel_posts').delete().eq('id', postId);
+      if (error) throw error;
+    },
+    async createChannelComment(postId, body, parentId = null) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const value = String(body || '').trim();
+      if (!value || value.length > 1000) throw new Error('Comments must contain 1–1000 characters.');
+      const { error } = await client.from('channel_comments').insert({ post_id: postId, author_id: user.id, parent_id: parentId, body: value });
+      if (error) throw error;
+    },
+    async updateChannelComment(commentId, body) {
+      const value = String(body || '').trim();
+      if (!value || value.length > 1000) throw new Error('Comments must contain 1–1000 characters.');
+      const { data, error } = await client.from('channel_comments').update({ body: value, updated_at: new Date().toISOString() }).eq('id', commentId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Comment not found or permission denied.');
+    },
+    async setChannelCommentPinned(commentId, pinned) {
+      const { data, error } = await client.from('channel_comments').update({ pinned_at: pinned ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', commentId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Comment not found or permission denied.');
+    },
+    async deleteChannelComment(commentId) {
+      const { error } = await client.from('channel_comments').delete().eq('id', commentId);
+      if (error) throw error;
+    },
+    startChannelsRealtime() {
+      if (channelsRealtimeChannel) client.removeChannel(channelsRealtimeChannel);
+      channelsRealtimeChannel = client.channel('linkedhub-channels');
+      for (const table of ['channels', 'channel_members', 'channel_posts', 'channel_comments']) {
+        channelsRealtimeChannel.on('postgres_changes', { event: '*', schema: 'public', table }, payload => announce({ status: 'channels-change', table, event: payload.eventType }));
+      }
+      channelsRealtimeChannel.subscribe(status => announce({ status: 'channels-realtime', state: status }));
+      return channelsRealtimeChannel;
+    },
     sendEmailOtp(email, metadata = {}, shouldCreateUser = true) {
       return client.auth.signInWithOtp({
         email: String(email || '').trim().toLowerCase(),
@@ -709,6 +836,7 @@
         if(!data.user)throw new Error('Password update returned no account.');
         await api.ensureProfile(data.user);
         await api.startFeedRealtime();
+          await api.startChannelsRealtime();
         root.remove();style.remove();recoveryMounted=false;
         history.replaceState(history.state,'',location.pathname+location.search);
         if(appAuthCallback)appAuthCallback(data.user);
@@ -825,6 +953,7 @@
           if (!data.user) throw new Error('Sign-in did not return an account.');
           await api.ensureProfile(data.user);
           await api.startFeedRealtime();
+          await api.startChannelsRealtime();
           root.remove(); style.remove(); callback(data.user);
         } catch (error) {
           setError(error.message || 'Could not sign in. Check your email and password.');
@@ -841,6 +970,7 @@
           const profileValues = mode === 'signup' ? { full_name: $('#lh-auth-name').value.trim(), username: $('#lh-auth-username').value.trim() } : {};
           await api.ensureProfile(data.user, profileValues);
           await api.startFeedRealtime();
+          await api.startChannelsRealtime();
           root.remove(); style.remove();
           callback(data.user);
         } catch (error) {
@@ -861,6 +991,7 @@
       if (data.session?.user) {
         await api.ensureProfile(data.session.user);
         await api.startFeedRealtime();
+          await api.startChannelsRealtime();
         callback(data.session.user);
       } else {
         mountAuth(callback);
