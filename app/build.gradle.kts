@@ -13,12 +13,12 @@ val hasReleaseSigning = listOf(
 
 android {
     namespace = "com.linkedhub.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.linkedhub.app"
         minSdk = 23
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
     }
