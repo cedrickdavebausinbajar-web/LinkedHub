@@ -1339,3 +1339,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     padding-top:env(safe-area-inset-top);
   }
 }
+
+
+/* Account-scoped storage usage in Settings. */
+.storage-usage-card{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.storage-usage-total{font-size:1.45rem;font-weight:750;letter-spacing:-.03em}
+.storage-usage-breakdown{display:grid;gap:10px}
+.storage-usage-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.storage-usage-row span{display:grid;gap:3px}
+.storage-usage-row small{color:var(--muted);font-size:.82rem}
+.storage-usage-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.storage-usage-grand-total{border-bottom:0;border-top:1px solid var(--line);font-weight:750}
