@@ -524,6 +524,7 @@
           addMembers: settings.add_members !== false, changeInfo: settings.change_info !== false },
         adminPermissions: settings.admin_permissions || { manageMembers: true, manageReports: true, manageSettings: true, manageAnnouncements: true },
         moderationSettings: settings.moderation_settings || { slow_mode_seconds: 0, anti_spam: true, rules: '', welcome_message: '', banned_user_ids: [] },
+        moderationSettings: settings.moderation_settings || { slow_mode_seconds: 0, anti_spam: true, rules: '', welcome_message: '', banned_user_ids: [] },
         ownerId: conversation.created_by, createdAt: conversation.created_at, currentUserId: user.id,
         members: (members || []).filter(row => row.conversation_id === conversation.id).map(row => {
           const profile = byId.get(row.user_id) || {};
@@ -549,6 +550,20 @@
       if (adminPermissions && typeof adminPermissions === 'object') row.admin_permissions = adminPermissions;
       if (moderationSettings && typeof moderationSettings === 'object') row.moderation_settings = moderationSettings;
       const { error } = await client.from('conversation_group_settings').upsert(row, { onConflict: 'conversation_id' });
+      if (error) throw error;
+    },
+    async updateGroupModerationSettings(conversationId, settings) {
+      if (!conversationId || !settings || typeof settings !== 'object') throw new Error('Invalid group moderation settings.');
+      const { error } = await client.rpc('update_group_moderation_settings', {
+        p_conversation_id: conversationId, p_settings: settings
+      });
+      if (error) throw error;
+    },
+    async setGroupMemberBan(conversationId, userId, banned) {
+      if (!conversationId || !userId) throw new Error('A group and member are required.');
+      const { error } = await client.rpc('set_group_member_ban', {
+        p_conversation_id: conversationId, p_user_id: userId, p_banned: !!banned
+      });
       if (error) throw error;
     },
     async createGroupReport(conversationId, topicId, messageId, targetUserId, reason = 'Member report') {
