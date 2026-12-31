@@ -878,7 +878,7 @@ test('direct chat attachments use private Supabase storage and render signed med
   const client = read('supabase-client.js');
   const app = read('app.js');
   assert.match(client, /async sendDirectAttachment/);
-  assert.match(client, /uploadStorageObject\\('chat-attachments'/);
+  assert.ok(client.includes("uploadStorageObject('chat-attachments'"));
   assert.match(client, /attachment_path/);
   assert.match(client, /createSignedUrl/);
   assert.match(client, /25 \* 1024 \* 1024/);
