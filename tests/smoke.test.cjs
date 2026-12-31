@@ -954,3 +954,26 @@ test('Feed post editing is owner-scoped in the client and database migration',()
 
 
 test('group member Follow uses the authenticated Supabase follow relationship instead of local-only state',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(app,/groupMemberFollow[\s\S]*?await window\.LinkedHubSupabase\.followProfile\(userId\)/);assert.match(app,/await window\.LinkedHubSupabase\.unfollowProfile\(userId\)/);assert.match(app,/This member does not have a linked public profile yet/);assert.match(client,/async followProfile\(profileId\)/);assert.match(client,/async unfollowProfile\(profileId\)/)});
+
+test('group moderation settings and member bans persist in Supabase and are enforced by message RLS', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  const settingsMigration = read('supabase/migrations/20261231042500_persist_and_enforce_group_moderation_settings.sql');
+  const rpcMigration = read('supabase/migrations/20261231042600_harden_group_moderation_settings_rpcs.sql');
+  assert.match(client,/moderation_settings/);
+  assert.match(client,/async updateGroupModerationSettings\(/);
+  assert.match(client,/update_group_moderation_settings/);
+  assert.match(client,/async setGroupMemberBan\(/);
+  assert.match(client,/set_group_member_ban/);
+  assert.match(app,/groupSlowModeField/);
+  assert.match(app,/groupAntiSpamField/);
+  assert.match(app,/updateGroupModerationSettings\(/);
+  assert.match(app,/setGroupMemberBan\(/);
+  assert.match(settingsMigration,/Members can send messages as themselves/);
+  assert.match(settingsMigration,/slow_mode_seconds/);
+  assert.match(settingsMigration,/anti_spam/);
+  assert.match(settingsMigration,/banned_user_ids/);
+  assert.match(rpcMigration,/manageSettings/);
+  assert.match(rpcMigration,/manageMembers/);
+  assert.match(rpcMigration,/The group owner cannot be banned/);
+});
