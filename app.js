@@ -10,6 +10,23 @@ window.addEventListener('linkedhub:supabase',event=>{
  if(detail.status==='feed-change'&&activeView==='feed'){
   clearTimeout(feedRealtimeRefreshTimer);
   feedRealtimeRefreshTimer=setTimeout(()=>refreshRemoteFeed(),180);
+ }else if(detail.status==='profile-change'&&detail.profile?.id){
+  const profile=detail.profile;
+  if(state.profile.id===profile.id){
+   state.profile={...state.profile,id:profile.id,name:profile.full_name||'Your name',username:profile.username||'',about:profile.bio||'',avatarUrl:profile.avatar_url||null,bannerUrl:profile.banner_url||null};
+   save();
+  }
+  const person=state.people.find(item=>item.id===profile.id);
+  if(person){
+   Object.assign(person,{name:profile.full_name||'Member',username:profile.username||'member',initials:initials(profile.full_name||'Member'),avatarUrl:profile.avatar_url||null,bannerUrl:profile.banner_url||null});
+   save();
+   if(activeView==='chats')renderChatList();
+   if(activeChat===person.id)renderMessages();
+  }
+  if(activeView==='feed'){
+   clearTimeout(feedRealtimeRefreshTimer);
+   feedRealtimeRefreshTimer=setTimeout(()=>refreshRemoteFeed(),180);
+  }
  }else if(detail.status==='conversation-list-change'){
   clearTimeout(conversationSyncTimer);
   conversationSyncTimer=setTimeout(async()=>{
