@@ -587,6 +587,8 @@ test('group member removal and moderation protect ownership and clean stale priv
 
 test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/#linkedhub-auth-root\{display:block;min-height:100dvh;height:100%;padding:0/);assert.match(client,/lh-auth-card\{width:100%;min-height:100dvh;max-height:none/);assert.match(client,/id="lh-auth-reset"/);});
 
+test('open group administration refreshes persisted invites and join requests on Supabase realtime changes',()=>{const app=read('app.js');const start=app.indexOf('function openGroupManagement()'),end=app.indexOf('function ensureGroupTopics',start),panel=app.slice(start,end);assert.match(panel,/groupAdminRealtimeHandler=event=>/);assert.match(panel,/detail\.status!=='conversation-list-change'/);assert.match(panel,/window\.addEventListener\('linkedhub:supabase',groupAdminRealtimeHandler\)/);assert.match(panel,/removeEventListener\('linkedhub:supabase',groupAdminRealtimeHandler\)/)});
+
 test('group invitations and join requests use authenticated Supabase RPCs and persisted rows', () => {
  const app=read('app.js'),client=read('supabase-client.js');
  for(const marker of ['createRemoteGroupInvite','revokeRemoteGroupInvite','requestRemoteGroupJoin','reviewRemoteGroupJoinRequest']) assert.ok(client.includes(marker),'missing '+marker);
