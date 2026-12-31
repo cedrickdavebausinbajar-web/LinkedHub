@@ -974,7 +974,7 @@ test('Feed post editing is owner-scoped in the client and database migration',()
 
 test('channel content and membership changes are subscribed to Supabase realtime',()=>{
   const client=read('supabase-client.js');
-  assert.match(client,/\['channels', 'channel_members', 'channel_posts', 'channel_comments'\]/);
+  assert.match(client,/\['channels', 'channel_members', 'channel_posts', 'channel_comments', 'channel_comment_reactions'\]/);
   assert.match(client,/status: 'channels-change'/);
   assert.match(client,/payload\.new\?\.channel_id \|\| payload\.old\?\.channel_id/);
 });
