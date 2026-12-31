@@ -91,8 +91,8 @@ test('messages can be replied to with accessible keyboard controls and quoted co
 test('own messages can be edited or deleted with confirmation', () => {
   const app = read('app.js');
   const css = read('styles.css');
-  assert.ok(app.includes('function editMessage(id)'));
-  assert.ok(app.includes('function deleteMessage(id)'));
+  assert.match(app,/async function editMessage\(id\)/);
+  assert.match(app,/async function deleteMessage\(id\)/);
   assert.match(app, /data-message-action="edit"/);
   assert.match(app, /data-message-action="delete"/);
   assert.match(app, /Delete this message\? This cannot be undone\./);
@@ -126,7 +126,7 @@ test('message reactions render four options and persist toggle state locally', (
 
 test('messages can be pinned and opened from a dedicated pinned messages screen', () => {
  const app=read('app.js'),html=read('index.html'),css=read('styles.css');
- assert.match(app,/function togglePinned\(messageId\)/);assert.match(app,/function renderPinnedBanner\(\)/);assert.match(app,/function renderPinnedMessages\(\)/);assert.match(app,/data-message-action=\"pin\"/);assert.match(app,/data-open-pinned-message/);assert.match(html,/id=\"pinnedMessagesButton\"/);assert.match(html,/id=\"pinnedBanner\"/);assert.ok(css.includes('.pinned-item'));
+ assert.match(app,/async function togglePinned\(messageId\)/);assert.match(app,/function renderPinnedBanner\(\)/);assert.match(app,/function renderPinnedMessages\(\)/);assert.match(app,/data-message-action=\"pin\"/);assert.match(app,/data-open-pinned-message/);assert.match(html,/id=\"pinnedMessagesButton\"/);assert.match(html,/id=\"pinnedBanner\"/);assert.ok(css.includes('.pinned-item'));
 });
 
 test('messages can be forwarded between chats with original source attribution', () => { const app=read('app.js'),css=read('styles.css'); assert.match(app,/function forwardMessage\(messageId\)/); assert.match(app,/function confirmForward\(\)/); assert.match(app,/data-message-action="forward"/); assert.match(app,/forwardedFrom:\{chat:source\.name,sender\}/); assert.match(app,/Forward message/); assert.ok(css.includes('.forwarded-label')); });
@@ -527,10 +527,7 @@ test('More menu is moved to the document layer before opening to avoid workspace
 
 test('opening a conversation does not summon the mobile keyboard before the user selects the composer',()=>{const app=read('app.js');const start=app.indexOf('function openChat(id)');const end=app.indexOf('let activeCallStream',start);assert.ok(start>=0&&end>start);assert.doesNotMatch(app.slice(start,end),/messageInput.*\.focus\(/);assert.match(app,/function sendMessage\(\)/);});
 
-test('legacy demo conversations restore their seeded message history when saved state lost the message array',()=>{const app=read('app.js');assert.ok(app.includes("const people=x.people.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.id==='string'&&p.id.trim()).map(p=>{const next={...p,messages:Array.isArray(p.messages)?p.messages.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)):[]}"));assert.match(app,/const demo=seedPeople\.find\(item=>item\.id===next\.id\)/);assert.match(app,/next\.last===demo\.last&&demo\.messages\.length/);});
-
-
-test('saved conversation recovery ignores malformed people and message records',()=>{const app=read('app.js');assert.ok(app.includes("x.people.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.id==='string'&&p.id.trim())"));assert.ok(app.includes("messages:Array.isArray(p.messages)?p.messages.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)):[]"));});
+test('production app no longer seeds demo conversations, Feed posts, channels or stories',()=>{const app=read('app.js');assert.match(app,/const seedPeople=\[\]/);assert.match(app,/feedPosts:\[\],calls:\[\]/);assert.match(app,/channels:\[\],stories:\[\]/);assert.match(app,/!\/\^p\[1-6\]\$\/.test\(p\.id\)/);assert.match(app,/post\?\.id!=='feed-demo-1'/);});\n\ntest('saved conversation recovery ignores malformed people and message records',()=>{const app=read('app.js');assert.ok(app.includes("x.people.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.id==='string'&&p.id.trim())"));assert.ok(app.includes("messages:Array.isArray(p.messages)?p.messages.filter(m=>m&&typeof m==='object'&&!Array.isArray(m)):[]"));});
 
 
 test('group topic recovery filters malformed topic and message records and normalizes message fields',()=>{const app=read('app.js');assert.ok(app.includes("group.topics.filter(topic=>topic&&typeof topic==='object'&&!Array.isArray(topic)&&typeof topic.id==='string'&&topic.id.trim())"));assert.ok(app.includes("topic.messages.filter(message=>message&&typeof message==='object'&&!Array.isArray(message)&&typeof message.id==='string'&&message.id.trim())"));assert.ok(app.includes("message.reactions=message.reactions&&typeof message.reactions==='object'&&!Array.isArray(message.reactions)?message.reactions:{}"));});
@@ -778,7 +775,7 @@ test('direct message hydration is restored when an existing conversation is open
 });
 
 
-test('Android APK packages the Supabase client required by the local app shell', () => {
+test('remote DM replies, edits, deletes, reactions and pins use Supabase persistence',()=>{const client=read('supabase-client.js'),app=read('app.js');assert.match(client,/async sendDirectMessage\(conversationId, body, replyToId = null\)/);assert.match(client,/reply_to_id = replyToId/);for(const method of ['updateDirectMessage','deleteDirectMessage','setDirectMessageReaction','setDirectMessagePinned'])assert.match(client,new RegExp('async '+method+'\\\\('));assert.match(client,/from\('message_reactions'\)/);assert.match(client,/table: 'message_reactions'/);assert.match(app,/sendDirectMessage\(p\.remoteConversationId,text,replyTo\?\.id\|\|null\)/);assert.match(app,/await window\.LinkedHubSupabase\.updateDirectMessage/);assert.match(app,/await window\.LinkedHubSupabase\.deleteDirectMessage/);assert.match(app,/await window\.LinkedHubSupabase\.setDirectMessageReaction/);assert.match(app,/await window\.LinkedHubSupabase\.setDirectMessagePinned/);});\n\ntest('Android APK packages the Supabase client required by the local app shell', () => {
   const html = read('index.html');
   const workflow = read('.github/workflows/android-debug.yml');
   assert.match(html, /src=["']\.\/supabase-client\.js["']/);
