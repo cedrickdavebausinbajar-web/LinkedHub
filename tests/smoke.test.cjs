@@ -923,16 +923,16 @@ test('service worker refreshes app shell assets from network with offline fallba
   assert.match(worker, /cached\|\|caches\.match\('\.\/index\.html'\)/);
 });
 
-test('direct chat attachment picker enforces the same supported types and 25 MB limit as Supabase', () => {
+test('direct chat attachment picker enforces the same supported types and 100 MB limit as Supabase', () => {
   const app = read('app.js');
   const client = read('supabase-client.js');
   const start = app.indexOf('async function sendMediaFile');
   const end = app.indexOf('function openMediaViewer', start);
   const sendMedia = app.slice(start, end);
-  assert.match(sendMedia, /allowedMediaTypes=\['image\/jpeg','image\/png','image\/webp','image\/gif','video\/mp4','video\/webm'\]/);
-  assert.match(sendMedia, /file\.size>25\*1024\*1024/);
-  assert.doesNotMatch(sendMedia, /file\.size>40\*1024\*1024/);
-  assert.match(client, /file\.size > 25 \* 1024 \* 1024/);
+  assert.match(sendMedia, /allowedMediaTypes=\['image\\/jpeg','image\\/png','image\\/webp','image\\/gif','video\\/mp4','video\\/webm'\]/);
+  assert.match(sendMedia, /file\\.size>100\\*1024\\*1024/);
+  assert.doesNotMatch(sendMedia, /file\\.size>25\\*1024\\*1024/);
+  assert.match(client, /file\\.size > 100 \\* 1024 \\* 1024/);
 });
 
 test('remote chat media retries signed URLs and opens received attachments by message ID', () => {
