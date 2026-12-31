@@ -843,3 +843,13 @@ test('signing out tears down user-scoped realtime subscriptions', () => {
   assert.match(client, /removeChannel\(directChannel\)/);
 });
 
+
+test('service worker refreshes app shell assets from network with offline fallback', () => {
+  const worker = read('sw.js');
+  assert.match(worker, /const CACHE='linkedhub-shell-v40'/);
+  assert.match(worker, /const SHELL_PATHS=CORE\.map/);
+  assert.match(worker, /event\.request\.mode==='navigate'\|\|SHELL_PATHS\.includes/);
+  assert.match(worker, /if\(isShellAsset\)\{/);
+  assert.match(worker, /fetch\(event\.request\)\.then/);
+  assert.match(worker, /cached\|\|caches\.match\('\.\/index\.html'\)/);
+});
