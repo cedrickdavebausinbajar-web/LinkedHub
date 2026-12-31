@@ -1351,3 +1351,54 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .storage-usage-row small{color:var(--muted);font-size:.82rem}
 .storage-usage-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .storage-usage-grand-total{border-bottom:0;border-top:1px solid var(--line);font-weight:750}
+
+
+/* Feed empty-state layout guard: never let the empty panel collapse into a flex/grid column. */
+#pageView .feed-page,
+#pageView .facefeed-main,
+#pageView .facefeed-shell {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+#pageView .feed-page .feed-empty,
+#pageView .facefeed-main .feed-empty,
+#pageView .facefeed-shell .feed-empty {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 0 100%;
+  grid-column: 1 / -1;
+  margin-inline: 0;
+  padding: clamp(24px, 5vw, 38px) clamp(16px, 4vw, 24px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#pageView .feed-page .feed-empty strong,
+#pageView .facefeed-main .feed-empty strong,
+#pageView .facefeed-shell .feed-empty strong {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#pageView .feed-page .feed-empty p,
+#pageView .facefeed-main .feed-empty p,
+#pageView .facefeed-shell .feed-empty p {
+  width: min(100%, 34rem);
+  max-width: 100%;
+  margin: 8px auto 0;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  #pageView .feed-page .feed-empty,
+  #pageView .facefeed-main .feed-empty,
+  #pageView .facefeed-shell .feed-empty {
+    padding: 26px 16px;
+    border-radius: 12px;
+  }
+}
