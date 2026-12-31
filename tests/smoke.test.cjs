@@ -814,8 +814,8 @@ test('group permission controls load and persist in Supabase with database-enfor
  assert.match(enforcement,/coalesce\(gs\.add_members, true\)/i);
  const createGroup=read('supabase/migrations/20261231040400_initialize_permissions_for_new_groups.sql');
  const infoPolicy=read('supabase/migrations/20261231040300_enforce_group_change_info_permission.sql');
- assert.match(createGroup,/insert into public\\.conversation_group_settings/i);
- assert.match(infoPolicy,/gs\\.change_info = true/i);
+ assert.match(createGroup,/insert into public\.conversation_group_settings/i);
+ assert.match(infoPolicy,/gs\.change_info = true/i);
 });
 
 
