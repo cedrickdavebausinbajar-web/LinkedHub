@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 20
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check supabase-client.js
       - name: Run project smoke tests
         run: node --test tests/smoke.test.cjs
