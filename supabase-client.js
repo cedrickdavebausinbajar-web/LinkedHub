@@ -689,6 +689,14 @@
 
   client.auth.onAuthStateChange((event)=>{
     if(event==='PASSWORD_RECOVERY') mountPasswordRecovery();
+    if(event==='SIGNED_OUT'){
+      const feedChannel=feedRealtimeChannel;
+      const directChannel=directRealtimeChannel;
+      feedRealtimeChannel=null;
+      directRealtimeChannel=null;
+      if(feedChannel) client.removeChannel(feedChannel).catch(error=>console.warn('Feed realtime cleanup failed:',error));
+      if(directChannel) client.removeChannel(directChannel).catch(error=>console.warn('Direct-message realtime cleanup failed:',error));
+    }
   });
 
   function mountAuth(callback) {
