@@ -1,3 +1,16 @@
+create or replace function private.is_conversation_admin(p_conversation_id uuid)
+returns boolean language sql stable security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select (select auth.uid()) is not null and exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = (select auth.uid()) and cm.role = 'admin'
+  );
+$$;
+revoke all on function private.is_conversation_admin(uuid) from public, anon;
+grant execute on function private.is_conversation_admin(uuid) to authenticated;
+
 
 drop policy if exists "Members can send messages as themselves" on public.messages;
 create policy "Members can send messages as themselves"
