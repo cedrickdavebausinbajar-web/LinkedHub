@@ -457,7 +457,7 @@ function renderProfileMini(){
  hydrateProfileAvatars();
 }
 async function hydrateProfileAvatars(){
- for(const node of $('[data-avatar-media],[data-avatar-url],[data-avatar-path]')){
+ for(const node of $$('[data-avatar-media],[data-avatar-url],[data-avatar-path]')){
   try{
    const url=node.dataset.avatarUrl||(node.dataset.avatarPath?window.LinkedHubSupabase?.getProfileMediaUrl?.(node.dataset.avatarPath):null)||await mediaUrl(node.dataset.avatarMedia);
    if(!url||!node.isConnected)continue;
