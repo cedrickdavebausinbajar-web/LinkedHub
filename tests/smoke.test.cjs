@@ -589,6 +589,10 @@ test('group invitations and join requests use authenticated Supabase RPCs and pe
  assert.match(app,/await window\.LinkedHubSupabase\.requestRemoteGroupJoin/);
  assert.match(app,/await window\.LinkedHubSupabase\.reviewRemoteGroupJoinRequest\(req\.id,true\)/);
  assert.match(app,/await window\.LinkedHubSupabase\.reviewRemoteGroupJoinRequest\(req\.id,false\)/);
+ const migrations=read('supabase/migrations/20261231124000_harden_and_serialize_group_invites.sql');
+ assert.match(migrations,/pg_advisory_xact_lock/);
+ assert.match(migrations,/for update of i/);
+ assert.match(migrations,/set search_path = pg_catalog, public, private, pg_temp/);
 });
 
 
