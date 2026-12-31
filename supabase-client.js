@@ -316,6 +316,16 @@
         }];
       });
     },
+    async createRemoteGroup(title, memberIds = []) {
+      const value = String(title || '').trim();
+      if (!value || value.length > 48) throw new Error('Group name must contain 1–48 characters.');
+      const ids = [...new Set((Array.isArray(memberIds) ? memberIds : []).filter(id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)))];
+      const { data, error } = await client.rpc('create_group_conversation', { p_title: value, p_member_ids: ids });
+      if (error) throw error;
+      const conversationId = Array.isArray(data) ? data[0] : data;
+      if (typeof conversationId !== 'string') throw new Error('The group was not created successfully.');
+      return { id: conversationId, title: value };
+    },
     async listRemoteGroups() {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
