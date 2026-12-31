@@ -889,3 +889,6 @@ test('private conversation membership helper is executable only by authenticated
   assert.match(migration, /revoke execute on function private\.is_conversation_member\(uuid\) from public/i);
   assert.match(migration, /grant execute on function private\.is_conversation_member\(uuid\) to authenticated/i);
 });
+
+
+test('profile photo and banner uploads persist to Supabase and removal cleans up staged uploads',()=>{ const app=read('app.js'),client=read('supabase-client.js'); assert.ok(app.includes('uploadProfileMedia(file,\'avatar\')')); assert.ok(app.includes('uploadProfileMedia(file,\'banner\')')); assert.ok(app.includes('p.avatarUrl||p.avatarMediaKey?\'\':\'hidden\'')); assert.ok(app.includes('if(uploadedAvatarPath)window.LinkedHubSupabase?.deleteProfileMedia(uploadedAvatarPath)')); assert.ok(app.includes('if(uploadedBannerPath)window.LinkedHubSupabase?.deleteProfileMedia(uploadedBannerPath)')); assert.ok(client.includes("from('profile-media').upload")); assert.ok(client.includes('avatar_url: values.avatar_url')); assert.ok(client.includes('banner_url: values.banner_url')); });
