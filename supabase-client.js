@@ -549,6 +549,32 @@
       const { error } = await client.from('conversation_group_settings').upsert(row, { onConflict: 'conversation_id' });
       if (error) throw error;
     },
+    async createGroupReport(conversationId, topicId, messageId, targetUserId, reason = 'Member report') {
+      if (!conversationId || !topicId || !messageId) throw new Error('Report is missing group or message details.');
+      const row = { conversation_id: conversationId, topic_id: String(topicId), message_id: String(messageId),
+        target_user_id: targetUserId && targetUserId !== 'me' ? targetUserId : null, reason: String(reason || 'Member report').slice(0,500) };
+      const { data, error } = await client.from('group_reports').insert(row)
+        .select('id,conversation_id,topic_id,message_id,target_user_id,reporter_id,reason,status,created_at').single();
+      if (error) throw error;
+      return data;
+    },
+    async listGroupReports(conversationId) {
+      if (!conversationId) return [];
+      const { data, error } = await client.from('group_reports').select('id,conversation_id,topic_id,message_id,target_user_id,reporter_id,reason,status,created_at,resolved_at,resolved_by')
+        .eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(200);
+      if (error) throw error;
+      return data || [];
+    },
+    async resolveGroupReport(reportId) {
+      if (!reportId) throw new Error('A report is required.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Your session has expired. Please sign in again.');
+      const { error } = await client.from('group_reports').update({ status: 'resolved', resolved_at: new Date().toISOString(), resolved_by: userId })
+        .eq('id', reportId);
+      if (error) throw error;
+    },
     async addConversationMember(conversationId, userId) {
       if (!conversationId || !userId) throw new Error('A group and member are required.');
       const { error } = await client.from('conversation_members').insert({ conversation_id: conversationId, user_id: userId, role: 'member' });
