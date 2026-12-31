@@ -70,13 +70,13 @@
       profile: payload.new || payload.old || null,
       event: payload.eventType
     }));
-    for (const table of ['conversation_members', 'messages']) {
+    for (const table of ['conversations', 'conversation_members', 'messages']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
         status: 'conversation-list-change',
         table: payload.table,
-        conversationId: payload.new?.conversation_id || payload.old?.conversation_id || null,
+        conversationId: payload.new?.id || payload.old?.id || payload.new?.conversation_id || payload.old?.conversation_id || null,
         senderId: payload.new?.sender_id || null,
         event: payload.eventType
       }));
