@@ -73,7 +73,7 @@
       profile: payload.new || payload.old || null,
       event: payload.eventType
     }));
-    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements', 'group_topics', 'group_topic_messages', 'group_topic_reactions']) {
+    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements', 'group_topics', 'group_topic_messages', 'group_topic_reactions', 'group_invites', 'group_join_requests']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
@@ -504,12 +504,18 @@
       const { data: members, error: membersError } = await client.from('conversation_members')
         .select('conversation_id,user_id,role,joined_at').in('conversation_id', groupIds);
       if (membersError) throw membersError;
+      const [inviteResult, requestResult] = await Promise.all([
+        client.from('group_invites').select('id,conversation_id,token,created_at,expires_at,revoked_at,created_by').in('conversation_id', groupIds),
+        client.from('group_join_requests').select('id,conversation_id,user_id,status,created_at,decided_at').in('conversation_id', groupIds)
+      ]);
+      if (inviteResult.error) throw inviteResult.error;
+      if (requestResult.error) throw requestResult.error;
       const { data: settingsRows, error: settingsError } = await client.from('conversation_group_settings')
         .select('conversation_id,send_messages,send_media,add_members,change_info,admin_permissions,moderation_settings')
         .in('conversation_id', groupIds);
       if (settingsError) throw settingsError;
       const settingsById = new Map((settingsRows || []).map(row => [row.conversation_id, row]));
-      const userIds = [...new Set((members || []).map(row => row.user_id))];
+      const userIds = [...new Set([...(members || []).map(row => row.user_id), ...(requestResult.data || []).map(row => row.user_id)])];
       const { data: profiles, error: profilesError } = userIds.length
         ? await client.from('profiles').select('id,username,full_name,avatar_url').in('id', userIds)
         : { data: [], error: null };
@@ -524,8 +530,18 @@
           addMembers: settings.add_members !== false, changeInfo: settings.change_info !== false },
         adminPermissions: settings.admin_permissions || { manageMembers: true, manageReports: true, manageSettings: true, manageAnnouncements: true },
         moderationSettings: settings.moderation_settings || { slow_mode_seconds: 0, anti_spam: true, rules: '', welcome_message: '', banned_user_ids: [] },
-        moderationSettings: settings.moderation_settings || { slow_mode_seconds: 0, anti_spam: true, rules: '', welcome_message: '', banned_user_ids: [] },
         ownerId: conversation.created_by, createdAt: conversation.created_at, currentUserId: user.id,
+        inviteLinks: (inviteResult.data || []).filter(row => row.conversation_id === conversation.id).map(row => ({
+          id: row.id, token: row.token, active: !row.revoked_at && (!row.expires_at || Date.parse(row.expires_at) > Date.now()),
+          createdAt: Date.parse(row.created_at) || Date.now(), createdBy: row.created_by,
+          expiresAt: row.expires_at, revokedAt: row.revoked_at
+        })),
+        joinRequests: (requestResult.data || []).filter(row => row.conversation_id === conversation.id).map(row => {
+          const profile = byId.get(row.user_id) || {};
+          return { id: row.id, userId: row.user_id === user.id ? 'me' : row.user_id,
+            name: profile.full_name || profile.username || 'New member', status: row.status,
+            createdAt: Date.parse(row.created_at) || Date.now(), decidedAt: row.decided_at ? Date.parse(row.decided_at) : null };
+        }),
         members: (members || []).filter(row => row.conversation_id === conversation.id).map(row => {
           const profile = byId.get(row.user_id) || {};
           return { id: row.user_id, role: row.role, joinedAt: row.joined_at,
@@ -753,6 +769,32 @@
         published_at: null, scheduled_for: null, cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString()
       }).eq('id', announcementId);
       if (error) throw error;
+    },
+    async createRemoteGroupInvite(conversationId, expiresAt = null, useLimit = null) {
+      const { data, error } = await client.rpc('create_group_invite', {
+        p_conversation_id: conversationId, p_expires_at: expiresAt, p_use_limit: useLimit
+      });
+      if (error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row?.invite_token) throw new Error('The invite link was not created.');
+      return { id: row.invite_id, token: row.invite_token, expiresAt: row.expires_at || null };
+    },
+    async revokeRemoteGroupInvite(inviteId) {
+      const { data, error } = await client.rpc('revoke_group_invite', { p_invite_id: inviteId });
+      if (error) throw error;
+      if (data !== true) throw new Error('The invite could not be revoked.');
+    },
+    async requestRemoteGroupJoin(token) {
+      const { data, error } = await client.rpc('request_group_join', { p_invite_token: token });
+      if (error) throw error;
+      return data;
+    },
+    async reviewRemoteGroupJoinRequest(requestId, approve) {
+      const { data, error } = await client.rpc('review_group_join_request', {
+        p_request_id: requestId, p_approve: !!approve
+      });
+      if (error) throw error;
+      if (data !== true) throw new Error('The join request could not be updated.');
     },
     async addConversationMember(conversationId, userId) {
       if (!conversationId || !userId) throw new Error('A group and member are required.');
