@@ -883,3 +883,9 @@ test('direct conversation SECURITY DEFINER RPC pins pg_catalog before applicatio
   assert.match(migration, /alter function public\.open_direct_conversation\(uuid\)/);
   assert.match(migration, /set search_path = pg_catalog, public, pg_temp/i);
 });
+
+test('private conversation membership helper is executable only by authenticated RLS callers', () => {
+  const migration = read('supabase/migrations/20261231012100_restrict_membership_helper_execute.sql');
+  assert.match(migration, /revoke execute on function private\.is_conversation_member\(uuid\) from public/i);
+  assert.match(migration, /grant execute on function private\.is_conversation_member\(uuid\) to authenticated/i);
+});
