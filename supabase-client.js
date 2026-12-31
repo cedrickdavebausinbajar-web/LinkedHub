@@ -73,7 +73,7 @@
       profile: payload.new || payload.old || null,
       event: payload.eventType
     }));
-    for (const table of ['conversations', 'conversation_members', 'messages']) {
+    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
