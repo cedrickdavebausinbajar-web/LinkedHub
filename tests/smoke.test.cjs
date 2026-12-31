@@ -1007,6 +1007,10 @@ test('group forum topics, messages, pins, reactions and realtime sync are persis
   assert.match(migration,/Members can add own topic reactions/);
   assert.match(indexes,/group_topic_messages_sender_id_idx/);
   assert.match(indexes,/group_topics_created_by_idx/);
+  const pinSecurity = read('supabase/migrations/20261231043300_secure_topic_message_pin_and_edit_columns.sql');
+  assert.match(client,/rpc\('set_group_topic_message_pin'/);
+  assert.match(pinSecurity,/revoke update on public\.group_topic_messages/);
+  assert.match(pinSecurity,/grant update\(content, edited_at\)/);
   const enforcement = read('supabase/migrations/20261231043200_enforce_topic_parent_and_anti_spam_rules.sql');
   assert.match(enforcement,/parent\.topic_id = group_topic_messages\.topic_id/);
   assert.match(enforcement,/select count\(\*\)[\s\S]*< 8/);
