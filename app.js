@@ -10,6 +10,9 @@ window.addEventListener('linkedhub:supabase',event=>{
  if(detail.status==='feed-change'&&activeView==='feed'){
   clearTimeout(feedRealtimeRefreshTimer);
   feedRealtimeRefreshTimer=setTimeout(()=>refreshRemoteFeed(),180);
+ }else if(detail.status==='channels-change'&&activeView==='channels'){
+  clearTimeout(window.linkedHubChannelsRefreshTimer);
+  window.linkedHubChannelsRefreshTimer=setTimeout(async()=>{await refreshRemoteChannels();if(activeChannelId&&activeView==='channels')await openChannel(activeChannelId)},220);
  }else if(detail.status==='profile-change'&&detail.profile?.id){
   const profile=detail.profile;
   if(state.profile.id===profile.id){
