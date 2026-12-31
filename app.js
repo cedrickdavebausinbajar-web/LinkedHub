@@ -355,7 +355,7 @@ function stopFeedLive(silent=false){
  feedLiveStartedAt=0;if(!silent)toast('Live preview ended');
 }
 async function hydrateFeedMedia(){
- for(const node of $('#pageView .feed-media[data-feed-media-url],#pageView .feed-media[data-feed-media]')){
+ for(const node of $$('#pageView .feed-media[data-feed-media-url],#pageView .feed-media[data-feed-media]')){
   try{
    const post=(state.feedPosts||[]).find(p=>p.id===node.dataset.feedPostId);
    const url=node.dataset.feedMediaUrl||await mediaUrl(node.dataset.feedMedia);

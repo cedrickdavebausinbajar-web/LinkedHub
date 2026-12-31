@@ -753,6 +753,8 @@ test('Feed publishing, likes, comments, reposts and deletes persist through Supa
 });
 
 
+test('Feed media hydration iterates every media element so cross-account videos and images render',()=>{const app=read('app.js');assert.match(app,/for\(const node of \$\$\('#pageView \.feed-media\[data-feed-media-url\],#pageView \.feed-media\[data-feed-media\]'\)\)/);assert.doesNotMatch(app,/for\(const node of \$\('#pageView \.feed-media/);assert.match(app,/kind==='video'[\s\S]*video\.controls=true/);});
+
 test('Feed media is validated, uploaded to owner-scoped Supabase Storage and rendered across accounts',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(client,/async createFeedPost\(body, file = null\)/);assert.match(client,/file\.size>40\*1024\*1024/);assert.match(client,/storage\.from\('feed-media'\)\.upload/);assert.match(client,/storage\.from\('feed-media'\)\.remove/);assert.match(client,/media_kind:mediaKind/);assert.match(client,/getPublicUrl\(row\.media_path\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/kind==='audio'/);assert.match(app,/accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,audio\/mpeg,audio\/mp4,audio\/ogg,audio\/wav"/);});
 
 
