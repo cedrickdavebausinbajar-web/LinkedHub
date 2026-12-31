@@ -1051,14 +1051,17 @@ test('authentication is full-screen on mobile and input text prevents browser au
 test('media uploads use resumable TUS transfers above 6 MiB and preserve retry paths', () => {
   const client = read('supabase-client.js');
   const html = read('index.html');
-  assert.match(html, /tus-js-client@4\\.3\\.1\\/dist\\/tus\\.min\\.js/);
-  assert.match(client, /RESUMABLE_THRESHOLD = 6 \\* 1024 \\* 1024/);
-  assert.match(client, /storage\\.supabase\\.co\\/storage\\/v1\\/upload\\/resumable/);
-  assert.match(client, /retryDelays: \\[0, 3000, 5000, 10000, 20000\\]/);
-  assert.match(client, /chunkSize: RESUMABLE_THRESHOLD/);
-  assert.match(client, /findPreviousUploads\\(\\)/);
-  assert.match(client, /resumeFromPreviousUpload/);
-  assert.match(client, /uploadStorageObject\\('feed-media'/);
-  assert.match(client, /uploadStorageObject\\('chat-attachments'/);
-  assert.match(client, /uploadStorageObject\\('profile-media'/);\n  assert.match(client, /user\\.id \\+ ':conversation:' \\+ conversationId/);\n  assert.match(client, /user\\.id \\+ ':profile:' \\+ kind/);\n  assert.match(read('sw.js'), /linkedhub-shell-v42/);
+  assert.ok(html.includes('tus-js-client@4.3.1/dist/tus.min.js'));
+  assert.ok(client.includes('RESUMABLE_THRESHOLD = 6 * 1024 * 1024'));
+  assert.ok(client.includes('storage.supabase.co/storage/v1/upload/resumable'));
+  assert.ok(client.includes('retryDelays: [0, 3000, 5000, 10000, 20000]'));
+  assert.ok(client.includes('chunkSize: RESUMABLE_THRESHOLD'));
+  assert.ok(client.includes('findPreviousUploads()'));
+  assert.ok(client.includes('resumeFromPreviousUpload'));
+  assert.ok(client.includes("uploadStorageObject('feed-media'"));
+  assert.ok(client.includes("uploadStorageObject('chat-attachments'"));
+  assert.ok(client.includes("uploadStorageObject('profile-media'"));
+  assert.ok(client.includes("user.id + ':conversation:' + conversationId"));
+  assert.ok(client.includes("user.id + ':profile:' + kind"));
+  assert.ok(read('sw.js').includes('linkedhub-shell-v42'));
 });
