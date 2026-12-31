@@ -79,7 +79,7 @@
       }, payload => announce({
         status: 'conversation-list-change',
         table: payload.table,
-        conversationId: payload.new?.id || payload.old?.id || payload.new?.conversation_id || payload.old?.conversation_id || null,
+        conversationId: payload.new?.conversation_id || payload.old?.conversation_id || payload.new?.id || payload.old?.id || null,
         senderId: payload.new?.sender_id || null,
         event: payload.eventType
       }));
