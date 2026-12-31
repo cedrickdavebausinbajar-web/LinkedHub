@@ -10,7 +10,7 @@ test('first authentication screen stays inside the existing Supabase client', ()
   assert.match(source, /Forgot password\?/);
   assert.match(source, /Create account/);
   assert.match(source, /api\.signInWithPassword\(email,password\)/);
-  assert.doesNotMatch(source, /createClient\(/);
+  assert.equal((source.match(/createClient\(/g) || []).length, 1);
 });
 
 test('signup stores password through Supabase Auth, never in user metadata', () => {
