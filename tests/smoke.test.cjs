@@ -779,7 +779,7 @@ test('direct conversations are created atomically and the inbox synchronizes rem
 test('group conversation metadata changes trigger cross-account inbox synchronization', () => {
   const client = read('supabase-client.js');
   const app = read('app.js');
-  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages', 'conversation_group_settings'\]\)/);
+  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements'\]\)/);
   assert.match(client, /conversationId: payload\.new\?\.id \|\| payload\.old\?\.id \|\| payload\.new\?\.conversation_id \|\| payload\.old\?\.conversation_id \|\| null/);
   assert.match(client, /status: 'conversation-list-change'/);
   assert.match(app, /detail\.status==='conversation-list-change'/);
@@ -827,6 +827,23 @@ test('group permission controls load and persist in Supabase with database-enfor
 
 });
 
+
+test('group announcements and schedules are persisted and protected by Supabase RLS', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  const migration = read('supabase/migrations/20261231042000_persist_group_announcements.sql');
+  assert.match(client,/async loadGroupAnnouncements\(/);
+  assert.match(client,/async createGroupAnnouncement\(/);
+  assert.match(client,/async cancelGroupAnnouncement\(/);
+  assert.match(client,/publish_due_group_announcements/);
+  assert.match(client,/group_announcements/);
+  assert.match(app,/createGroupAnnouncement\(group\.remoteConversationId/);
+  assert.match(app,/loadGroupAnnouncements\(group\.remoteConversationId/);
+  assert.match(app,/cancelGroupAnnouncement\(/);
+  assert.match(migration,/enable row level security/i);
+  assert.match(migration,/manageAnnouncements/);
+  assert.match(migration,/publish_due_group_announcements/);
+});
 
 test('Android APK packages the Supabase client required by the local app shell', () => {
   const html = read('index.html');
