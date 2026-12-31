@@ -386,7 +386,7 @@
       if(value.length>2000) throw new Error('Posts can contain up to 2000 characters.');
       const allowed={'image/jpeg':['image','jpg'],'image/png':['image','png'],'image/webp':['image','webp'],'image/gif':['image','gif'],'video/mp4':['video','mp4'],'video/webm':['video','webm'],'audio/mpeg':['audio','mp3'],'audio/mp4':['audio','m4a'],'audio/ogg':['audio','ogg'],'audio/wav':['audio','wav']};
       if(!value&&!file) throw new Error('Write something or attach a photo, video, or audio file.');
-      if(file&&(!allowed[file.type]||file.size>40*1024*1024)) throw new Error('Choose JPG, PNG, WebP, GIF, MP4, WebM, MP3, M4A, OGG or WAV media under 40 MB.');
+      if(file&&(!allowed[file.type]||file.size>100*1024*1024)) throw new Error('Choose JPG, PNG, WebP, GIF, MP4, WebM, MP3, M4A, OGG or WAV media under 100 MB.');
       let mediaPath=null,mediaKind=null,mediaType=null;
       if(file){
         mediaKind=allowed[file.type][0];mediaType=file.type;
@@ -997,7 +997,7 @@
       if (!user) throw new Error('Your session has expired. Please sign in again.');
       const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
       if (!file || !allowed.includes(file.type)) throw new Error('Choose a JPG, PNG, WebP, GIF, MP4, or WebM file.');
-      if (file.size > 25 * 1024 * 1024) throw new Error('Chat attachments must be 25 MB or smaller.');
+      if (file.size > 100 * 1024 * 1024) throw new Error('Chat attachments must be 100 MB or smaller.');
       if (!conversationId) throw new Error('A conversation is required.');
       const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8) || 'bin';
       const path = conversationId + '/' + user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
@@ -1102,7 +1102,7 @@
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
       if (!file || !['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) throw new Error('Choose a JPG, PNG, WebP, or GIF image.');
-      if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image smaller than 10 MB.');
+      if (file.size > 25 * 1024 * 1024) throw new Error('Choose an image smaller than 25 MB.');
       if (!['avatar','banner'].includes(kind)) throw new Error('Invalid profile image type.');
       const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
       const path = user.id + '/' + kind + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
