@@ -802,7 +802,7 @@ test('group permission controls load and persist in Supabase with database-enfor
  const client=read('supabase-client.js'),app=read('app.js');
  const settings=read('supabase/migrations/20261231040000_persist_group_permissions_server_side.sql');
  const enforcement=read('supabase/migrations/20261231040100_enforce_group_permission_flags.sql');
- assert.match(client,/async updateGroupSettings\(conversationId, permissions, adminPermissions\)/);
+ assert.match(client,/async updateGroupSettings\(conversationId, permissions, adminPermissions, moderationSettings\)/);
  assert.match(client,/from\('conversation_group_settings'\)/);
  assert.match(client,/admin_permissions/);
  assert.match(app,/updateGroupSettings\(group\.remoteConversationId,group\.permissions/);
