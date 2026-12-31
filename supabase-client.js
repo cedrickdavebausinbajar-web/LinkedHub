@@ -28,7 +28,7 @@
       id: user.id,
       username: values.username || current?.username || meta.username || null,
       full_name: values.full_name || current?.full_name || meta.full_name || meta.name || user.email?.split('@')[0] || '',
-      bio: current?.bio || '',
+      bio: values.bio ?? current?.bio ?? '',
       avatar_url: values.avatar_url ?? current?.avatar_url ?? meta.avatar_url ?? null,
       banner_url: values.banner_url ?? current?.banner_url ?? null,
       avatar_path: values.avatar_path ?? current?.avatar_path ?? null,
@@ -717,6 +717,11 @@
           payload => announce({ status: 'direct-message-change', conversationId, event: payload.eventType }))
         .subscribe(status => announce({ status: 'direct-message-realtime', conversationId, state: status }));
       return directRealtimeChannel;
+    },
+    async getMyStorageUsage() {
+      const { data, error } = await client.rpc('get_my_storage_usage');
+      if (error) throw error;
+      return Array.isArray(data) ? data : [];
     },
     async loadProfile() {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
