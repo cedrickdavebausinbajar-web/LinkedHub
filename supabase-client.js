@@ -466,6 +466,8 @@
           payload => announce({ status: 'direct-message-change', conversationId, event: payload.eventType }))
         .on('postgres_changes', { event: '*', schema: 'public', table: 'message_receipts' },
           payload => announce({ status: 'direct-message-change', conversationId, event: payload.eventType }))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' },
+          payload => announce({ status: 'direct-message-change', conversationId, event: payload.eventType }))
         .subscribe(status => announce({ status: 'direct-message-realtime', conversationId, state: status }));
       return directRealtimeChannel;
     },
