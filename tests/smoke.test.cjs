@@ -719,7 +719,7 @@ test('Feed loads authenticated Supabase posts and maps remote authors for public
 test('Feed publishing, likes, comments, reposts and deletes persist through Supabase instead of local-only state',()=>{
  const app=read('app.js'),client=read('supabase-client.js');
  for(const method of ['createFeedPost','deleteFeedPost','setFeedLike','setFeedRepost','addFeedComment'])assert.ok(client.includes('async '+method+'('),'missing '+method);
- assert.match(app,/createFeedPost\(text\)/);
+ assert.match(app,/createFeedPost\(text,file\|\|null\)/);
  assert.match(app,/setFeedLike\(post\.id,next\)/);
  assert.match(app,/setFeedRepost\(post\.id,next\)/);
  assert.match(app,/addFeedComment\(post\.id,value\)/);
@@ -739,7 +739,7 @@ test('authenticated Supabase sessions subscribe to Feed changes and refresh an o
   }
   assert.match(client, /startFeedRealtime/);
   assert.match(client, /postgres_changes/);
-  assert.match(app, /event\.detail\?\.status!=='feed-change'/);
+  assert.match(app, /detail\.status==='feed-change'/);
   assert.match(app, /refreshRemoteFeed\(\)/);
 });
 
