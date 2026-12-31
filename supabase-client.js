@@ -451,7 +451,8 @@
           from: row.sender_id === userId ? 'me' : 'them',
           text: row.content, time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
-          replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,\n          reactions: reactionsByMessage.get(row.id)?.counts || {}, myReactions: reactionsByMessage.get(row.id)?.mine || [],
+          replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,
+          reactions: reactionsByMessage.get(row.id)?.counts || {}, myReactions: reactionsByMessage.get(row.id)?.mine || [],
           remoteMediaUrl: attachmentUrl, mediaKind: row.attachment_mime?.startsWith('video/') ? 'video' : 'image',
           mediaName: row.attachment_name || 'Attachment', mediaSize: Number(row.attachment_size) || 0,
           deliveryStatus: row.sender_id === userId ? (readMessageIds.has(row.id) ? 'read' : 'sent') : 'read'
