@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];let STORE='linkedhub-v2';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let STORE='linkedhub-v2';
 const seedPeople=[];
 let state=load(),activeChat=null,activeView='chats',profileReturnView='chats',handlingPopState=false,filter='all',activeFolder='all',replyTo=null,modalReturnFocus=null,pinnedReturnChat=null,forwardingSource=null,selectionMode=false,selectedMessageIds=[],editingScheduledId=null,activeDiscussionPostId=null,profileTab='posts',activeFeedFilter='all';
 state.folders=Array.isArray(state.folders)?state.folders:[];let messageMatches=[],messageMatchIndex=-1;let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0,voiceTimer=null;const mediaUrls=new Map();let mediaDBPromise=null;let storyViewerItems=[],storyViewerIndex=0,storyInterval=null,storyStartedAt=0,activeChannelId=null,feedLiveStream=null,feedLiveStartedAt=0,feedPublishing=false,feedPreviewUrl=null;
