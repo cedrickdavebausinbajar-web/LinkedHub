@@ -347,7 +347,7 @@ test('mobile chat header places the conversation name above a complete non-scrol
 
 test('service worker cache version is bumped for the repaired interaction bundle', () => {
  const worker=read('sw.js');
- assert.match(worker,/linkedhub-shell-v41/);
+ assert.match(worker,/linkedhub-shell-v42/);
 });
 
 test('modal workflows expose dialog semantics, trap keyboard focus, and close with Escape',()=>{const app=read('app.js');assert.ok(app.includes("modalShell.setAttribute('role','dialog')"));assert.ok(app.includes("modalShell.setAttribute('aria-modal','true')"));assert.ok(app.includes("modalShell.setAttribute('aria-labelledby','modalTitle')"));assert.ok(app.includes("if(event.shiftKey&&document.activeElement===start)"));assert.ok(app.includes("if(!event.shiftKey&&document.activeElement===end)"));assert.ok(app.includes("if(modal?.classList.contains('open')){e.preventDefault();closeModal();return}"));assert.ok(app.includes("if(target&&typeof target.focus==='function')target.focus()"));});
@@ -699,7 +699,7 @@ test('Feed and Profile show the same visible LinkedHub logo, wordmark, theme and
  assert.match(app,/data-view="settings" aria-label="Open settings"/);
  assert.match(css,/#pageView \.facefeed-brand \.brand-wordmark\{\s*display:inline!important/);
  assert.match(css,/#pageView \.profile-page>\.facefeed-header/);
- assert.match(sw,/linkedhub-shell-v41/);
+ assert.match(sw,/linkedhub-shell-v42/);
 });
 
 
@@ -749,13 +749,13 @@ test('Feed publishing, likes, comments, reposts and deletes persist through Supa
  assert.match(app,/setFeedRepost\(post\.id,next\)/);
  assert.match(app,/addFeedComment\(post\.id,value\)/);
  assert.match(app,/deleteFeedPost\(b\.dataset\.feedDelete\)/);
- assert.match(app,/createFeedPost\(text,file\|\|null\)/);assert.match(app,/data-feed-media-url/);assert.match(client,/row\.media_path\?client\.storage\.from\('feed-media'\)\.getPublicUrl/);assert.match(client,/from\('feed-media'\)\.upload/);assert.match(client,/media_path:mediaPath/);
+ assert.match(app,/createFeedPost\(text,file\|\|null\)/);assert.match(app,/data-feed-media-url/);assert.match(client,/row\.media_path\?client\.storage\.from\('feed-media'\)\.getPublicUrl/);assert.match(client,/uploadStorageObject\\('feed-media'/);assert.match(client,/media_path:mediaPath/);
 });
 
 
 test('Feed media hydration iterates every media element so cross-account videos and images render',()=>{const app=read('app.js');assert.match(app,/for\(const node of \$\$\('#pageView \.feed-media\[data-feed-media-url\],#pageView \.feed-media\[data-feed-media\]'\)\)/);assert.doesNotMatch(app,/for\(const node of \$\('#pageView \.feed-media/);assert.match(app,/kind==='video'[\s\S]*video\.controls=true/);});
 
-test('Feed media is validated, uploaded to owner-scoped Supabase Storage and rendered across accounts',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(client,/async createFeedPost\(body, file = null\)/);assert.match(client,/file\.size>40\*1024\*1024/);assert.match(client,/storage\.from\('feed-media'\)\.upload/);assert.match(client,/storage\.from\('feed-media'\)\.remove/);assert.match(client,/media_kind:mediaKind/);assert.match(client,/getPublicUrl\(row\.media_path\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/kind==='audio'/);assert.match(app,/accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,audio\/mpeg,audio\/mp4,audio\/ogg,audio\/wav"/);});
+test('Feed media is validated, uploaded to owner-scoped Supabase Storage and rendered across accounts',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(client,/async createFeedPost\(body, file = null\)/);assert.match(client,/file\.size>40\*1024\*1024/);assert.match(client,/storage\.uploadStorageObject\\('feed-media'/);assert.match(client,/storage\.from\('feed-media'\)\.remove/);assert.match(client,/media_kind:mediaKind/);assert.match(client,/getPublicUrl\(row\.media_path\)/);assert.match(app,/data-feed-media-url/);assert.match(app,/kind==='audio'/);assert.match(app,/accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,audio\/mpeg,audio\/mp4,audio\/ogg,audio\/wav"/);});
 
 
 test('authenticated Supabase sessions subscribe to Feed changes and refresh an open Feed', () => {
@@ -878,7 +878,7 @@ test('direct chat attachments use private Supabase storage and render signed med
   const client = read('supabase-client.js');
   const app = read('app.js');
   assert.match(client, /async sendDirectAttachment/);
-  assert.match(client, /from\('chat-attachments'\)\.upload/);
+  assert.match(client, /uploadStorageObject\\('chat-attachments'/);
   assert.match(client, /attachment_path/);
   assert.match(client, /createSignedUrl/);
   assert.match(client, /25 \* 1024 \* 1024/);
@@ -915,7 +915,7 @@ test('signing out tears down user-scoped realtime subscriptions', () => {
 
 test('service worker refreshes app shell assets from network with offline fallback', () => {
   const worker = read('sw.js');
-  assert.match(worker, /const CACHE='linkedhub-shell-v41'/);
+  assert.match(worker, /const CACHE='linkedhub-shell-v42'/);
   assert.match(worker, /const SHELL_PATHS=CORE\.map/);
   assert.match(worker, /event\.request\.mode==='navigate'\|\|SHELL_PATHS\.includes/);
   assert.match(worker, /if\(isShellAsset\)\{/);
@@ -963,7 +963,7 @@ test('private conversation membership helper is executable only by authenticated
 test('profile photo and banner uploads persist to Supabase and removal cleans up staged uploads',()=>{ const app=read('app.js'),client=read('supabase-client.js'); assert.ok(app.includes('uploadProfileMedia(file,\'avatar\')')); assert.ok(app.includes('uploadProfileMedia(file,\'banner\')')); assert.ok(app.includes('p.avatarUrl||p.avatarMediaKey?\'\':\'hidden\'')); assert.ok(app.includes('if(uploadedAvatarPath)window.LinkedHubSupabase?.deleteProfileMedia(uploadedAvatarPath)')); assert.ok(app.includes('if(uploadedBannerPath)window.LinkedHubSupabase?.deleteProfileMedia(uploadedBannerPath)')); assert.ok(client.includes("from('profile-media').upload")); assert.ok(client.includes('avatar_url: values.avatar_url')); assert.ok(client.includes('banner_url: values.banner_url')); assert.match(app,/pendingProfileUploads\+\+;updateProfileSubmit\(\)/); assert.match(app,/profileSaveInProgress\|\|pendingProfileUploads>0/); assert.match(app,/profileMediaCommitted=true;renderProfileMini\(\);close\(true\)/); assert.match(app,/p\.bannerUrl\?'<img class="profile-banner-image" alt="Profile banner" src=/); assert.ok(app.includes("p.avatarUrl?'<img alt=\"'+esc(p.name||'Profile photo')+'\" src=\"'+esc(p.avatarUrl)+'\">")); });
 
 
-test('saved profile media is layered visibly and service worker refreshes the shell cache',()=>{const css=read('styles.css'),sw=read('sw.js');assert.match(css,/\.profile-cover\{position:relative;isolation:isolate;overflow:hidden\}/);assert.match(css,/\.avatar>img\{z-index:1;display:block\}/);assert.match(sw,/linkedhub-shell-v41/)});
+test('saved profile media is layered visibly and service worker refreshes the shell cache',()=>{const css=read('styles.css'),sw=read('sw.js');assert.match(css,/\.profile-cover\{position:relative;isolation:isolate;overflow:hidden\}/);assert.match(css,/\.avatar>img\{z-index:1;display:block\}/);assert.match(sw,/linkedhub-shell-v42/)});
 
 test('Feed post editing is owner-scoped in the client and database migration',()=>{
  const client=read('supabase-client.js'),app=read('app.js'),migration=read('supabase/migrations/20261231014658_allow_owner_feed_post_edits.sql');
@@ -1053,7 +1053,7 @@ test('media uploads use resumable TUS transfers above 6 MiB and preserve retry p
   const html = read('index.html');
   assert.ok(html.includes('tus-js-client@4.3.1/dist/tus.min.js'));
   assert.ok(client.includes('RESUMABLE_THRESHOLD = 6 * 1024 * 1024'));
-  assert.ok(client.includes('storage.supabase.co/storage/v1/upload/resumable'));
+  assert.ok(client.includes("replace('.supabase.co', '.storage.supabase.co') + '/storage/v1/upload/resumable'"));
   assert.ok(client.includes('retryDelays: [0, 3000, 5000, 10000, 20000]'));
   assert.ok(client.includes('chunkSize: RESUMABLE_THRESHOLD'));
   assert.ok(client.includes('findPreviousUploads()'));
