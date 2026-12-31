@@ -651,7 +651,9 @@
     },
     async setRemoteGroupTopicMessagePinned(messageId, pinned) {
       if (!messageId) throw new Error('A topic message is required.');
-      const { error } = await client.from('group_topic_messages').update({ pinned_at: pinned ? new Date().toISOString() : null }).eq('id', messageId);
+      const { error } = await client.rpc('set_group_topic_message_pin', {
+        p_message_id: messageId, p_pinned: !!pinned
+      });
       if (error) throw error;
     },
     async toggleRemoteGroupTopicReaction(messageId, emoji) {
