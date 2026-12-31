@@ -996,6 +996,7 @@ test('group forum topics, messages, pins, reactions and realtime sync are persis
   assert.match(client,/group_topic_messages/);
   assert.match(client,/group_topic_reactions/);
   assert.match(app,/listRemoteGroupTopics\(group\.remoteConversationId\)/);
+  assert.match(app,/group\.topics=await window\.LinkedHubSupabase\.listRemoteGroupTopics\(group\.remoteConversationId\)/);
   assert.match(app,/createRemoteGroupTopic\(group\.remoteConversationId/);
   assert.match(app,/createRemoteGroupTopicMessage\(group\.remoteConversationId/);
   assert.match(app,/toggleRemoteGroupTopicReaction\(/);
