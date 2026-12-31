@@ -39,6 +39,9 @@ test('core interaction entry points exist', () => {
   }
 });
 
+
+test('existing-account authentication defaults to password sign-in and routes sign-in before OTP signup',()=>{const client=read('supabase-client.js');assert.match(client,/let mode = 'signin', step = 'email', busy = false/);assert.match(client,/if \(mode === 'signup' && step === 'email'\)/);assert.match(client,/else if \(mode === 'signin' && step === 'email'\)/);assert.match(client,/api\.signInWithPassword\(email, password\)/);assert.match(client,/Already-signed-in sessions are restored automatically/);});
+
 test('local state migration fills missing settings and profile defaults', () => {
   const app = read('app.js');
   assert.match(app, /settings:\{\.\.\.defaults\.settings,\.\.\.\(x\.settings\|\|\{\}\)\}/);
@@ -356,6 +359,9 @@ test('settings navigation groups every preference, preserves the selected sectio
 });
 
 
+
+test('desktop and mobile Profile buttons route through the shared navigation controller',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/id="profileMini" data-view="profile"/);assert.match(html,/id="mobileProfileButton" data-view="profile" data-profile-self/);assert.match(app,/target\.closest\('button\[data-view\]'\)/);assert.match(app,/if\(view==='profile'\)showProfile\(\)/);assert.match(app,/target\.closest\('#miniMenu'\)/);});
+
 test('all navigation controls share one capture-phase route controller and remain keyboard accessible',()=>{
  const app=read('app.js'),html=read('index.html'),css=read('styles.css');
  assert.ok(app.includes("target.closest('button[data-view]')"));
@@ -468,7 +474,7 @@ test('community feed and profile are connected to authenticated Supabase workflo
 test('desktop and mobile primary navigation exclude Menu while Profile keeps it available',()=>{const html=read('index.html'),app=read('app.js'),css=read('styles.css');for(const view of ['chats','feed','groups','channels','saved','scheduled','settings'])assert.ok(html.includes('data-view="'+view+'"'));for(const view of ['contacts','calls'])assert.ok(html.includes('data-view="'+view+'"'));assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="chats"[\s\S]*?data-view="feed"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self/);assert.ok(!html.includes('data-mobile-more'));assert.match(app,/profile-menu-trigger[^]*data-mobile-more/);assert.ok(css.includes('.profile-menu-trigger'));});
 
 
-test('mobile navigation exposes Profile as its fourth and final primary destination',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self[\s\S]*?<\/nav>/);assert.doesNotMatch(html,/<nav class="mobile-nav"[\s\S]*?data-mobile-more/);assert.match(app,/\$\('#mobileProfileButton'\)\.onclick=\(\)=>showListView\('profile'\)/);assert.ok(app.includes("else if(view==='profile')showProfile()"));assert.ok(app.includes("'settings','profile'].includes(initialRoute)"));});
+test('mobile navigation exposes Profile as its fourth and final primary destination',()=>{const html=read('index.html'),app=read('app.js');assert.match(html,/<nav class="mobile-nav"[\s\S]*?data-view="groups"[\s\S]*?data-profile-self[\s\S]*?<\/nav>/);assert.doesNotMatch(html,/<nav class="mobile-nav"[\s\S]*?data-mobile-more/);assert.ok(html.includes('id="mobileProfileButton" data-view="profile" data-profile-self'));assert.ok(html.includes('id="profileMini" data-view="profile"'));assert.ok(app.includes("else if(view==='profile')showProfile()"));assert.ok(app.includes("'settings','profile'].includes(initialRoute)"));});
 
 
 
