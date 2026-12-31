@@ -84,6 +84,16 @@
         event: payload.eventType
       }));
     }
+    for (const table of ['channels', 'channel_members', 'channel_posts', 'channel_comments']) {
+      feedRealtimeChannel.on('postgres_changes', {
+        event: '*', schema: 'public', table
+      }, payload => announce({
+        status: 'channel-change',
+        table: payload.table,
+        channelId: payload.new?.channel_id || payload.old?.channel_id || payload.new?.id || payload.old?.id || null,
+        event: payload.eventType
+      }));
+    }
     feedRealtimeChannel.subscribe(status => {
       announce({ status: 'feed-realtime', state: status });
     });
