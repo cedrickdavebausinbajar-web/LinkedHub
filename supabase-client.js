@@ -675,7 +675,7 @@
       </section>`;
     document.body.append(root);
     const $ = selector => root.querySelector(selector);
-    let mode = 'signup', step = 'email', busy = false;
+    let mode = 'signin', step = 'email', busy = false;
     const setError = message => { $('#lh-auth-error').textContent = message || ''; };
     const setBusy = value => { busy = value; $('#lh-auth-submit').disabled = value; $('#lh-auth-submit').textContent = value ? 'Please wait…' : step === 'code' ? 'Verify code' : 'Continue with email'; };
     function renderMode() {
@@ -706,7 +706,7 @@
       event.preventDefault();
       if (busy) return;
       const email = $('#lh-auth-email').value.trim().toLowerCase();
-      if (step === 'email') {
+      if (mode === 'signup' && step === 'email') {
         if (!email) return setError('Enter your email address.');
         const full_name = $('#lh-auth-name').value.trim();
         const username = $('#lh-auth-username').value.trim();
