@@ -818,3 +818,8 @@ test('direct messages mark incoming rows read and hydrate outgoing read receipts
 
 
 test('authenticated accounts use isolated local app stores before loading profile and chats',()=>{const app=read('app.js');assert.match(app,/let STORE='linkedhub-v2'/);assert.match(app,/STORE='linkedhub-v2:'\+user\.id;state=load\(\)/);});
+
+
+test('real conversations never fall back to fake local message or attachment delivery',()=>{const app=read('app.js');assert.match(app,/This conversation is not connected to the server/);assert.match(app,/This conversation is not connected to secure media storage/);assert.match(app,/async function startVoiceRecording\(\)\{toast\('Voice messages are not enabled/);});
+
+test('demo reset controls and hard-coded sample identity are removed',()=>{const app=read('app.js');assert.doesNotMatch(app,/Reset demo data|Demo data restored|name:'Cedrick Bajar',username:'cedrick'/);});
