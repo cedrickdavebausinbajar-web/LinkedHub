@@ -149,6 +149,13 @@ test('stories support local creation, 24-hour expiry, and timed viewing', () => 
 test('channels load from Supabase and create, subscribe, and publish remotely',()=>{const app=read('app.js'),client=read('supabase-client.js'),html=read('index.html'),css=read('styles.css');assert.match(html,/data-view="channels"/);assert.match(app,/function renderChannels\(loadRemote=true\)/);assert.match(app,/async function openChannel\(id\)/);assert.match(app,/async function createChannel\(\)/);assert.match(app,/refreshRemoteChannels\(\)/);assert.match(client,/async loadRemoteChannels\(\)/);assert.match(client,/async createRemoteChannel\(/);assert.match(client,/async setChannelSubscription\(/);assert.match(client,/async createChannelPost\(/);assert.doesNotMatch(app,/ch\.subscribed=!ch\.subscribed/);assert.match(app,/channelPostForm/);assert.match(app,/type==='channel'/);assert.ok(css.includes('.channel-card'));assert.ok(css.includes('.channel-post'));});
 
 
+test('channel subscriber counts are loaded from the secured aggregate RPC', () => {
+  const client = read('supabase-client.js');
+  assert.match(client, /get_channel_subscriber_counts/);
+  assert.match(client, /subscriberCountMap\.get\(row\.id\)\s*\|\|\s*0/);
+  assert.doesNotMatch(client, /subscribers:\s*membership\s*\?\s*1\s*:\s*0/);
+});
+
 test('chat polls and quizzes render, accept votes, and can be closed', () => { const app=read('app.js'),html=read('index.html'),css=read('styles.css'); assert.match(html,/id="createPollButton"/); assert.match(app,/function renderPoll\(m\)/); assert.match(app,/function createPoll\(\)/); assert.match(app,/function votePoll\(/); assert.match(app,/function closePoll\(/); assert.match(app,/data-poll-vote/); assert.match(app,/correctOptionId/); assert.ok(css.includes('.poll-card')); });
 
 
