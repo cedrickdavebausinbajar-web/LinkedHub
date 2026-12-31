@@ -976,4 +976,11 @@ test('group moderation settings and member bans persist in Supabase and are enfo
   assert.match(rpcMigration,/manageSettings/);
   assert.match(rpcMigration,/manageMembers/);
   assert.match(rpcMigration,/The group owner cannot be banned/);
+  const muteMigration = read('supabase/migrations/20261231042700_persist_and_enforce_group_member_mutes.sql');
+  assert.match(client,/async setGroupMemberRestriction\(/);
+  assert.match(client,/set_group_member_restriction/);
+  assert.match(app,/setGroupMemberRestriction\(/);
+  assert.match(muteMigration,/set_group_member_restriction/);
+  assert.match(muteMigration,/restriction\.value ->> 'until'/);
+  assert.match(muteMigration,/members can send messages as themselves/i);
 });
