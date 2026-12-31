@@ -109,7 +109,7 @@
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
-      const [channels, memberships, posts, comments] = await Promise.all([
+      const [channels, memberships, posts, comments, reactions] = await Promise.all([
         client.from('channels').select('id,owner_id,name,handle,description,avatar_url,created_at').order('created_at', { ascending: false }).limit(200),
         client.from('channel_members').select('channel_id,user_id,role').eq('user_id', user.id),
         client.from('channel_posts').select('id,channel_id,author_id,body,created_at,pinned_at').order('created_at', { ascending: false }).limit(500),
