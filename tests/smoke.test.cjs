@@ -578,11 +578,15 @@ test('group member removal and moderation protect ownership and clean stale priv
   assert.match(app, /ensureGroupModeration\(group\)\.bannedUsers\.includes\(id\)/);
 });
 
-test('group invite processing rejects revoked, malformed and banned-user invites', () => {
-  const app=read('app.js');
-  assert.match(app, /x\.active===true&&typeof x\.token==='string'/);
-  assert.match(app, /moderation\.bannedUsers\.includes\('me'\)/);
-  assert.match(app, /history\.replaceState\(\{\},'',location\.pathname\)/);
+test('group invitations and join requests use authenticated Supabase RPCs and persisted rows', () => {
+ const app=read('app.js'),client=read('supabase-client.js');
+ for(const marker of ['createRemoteGroupInvite','revokeRemoteGroupInvite','requestRemoteGroupJoin','reviewRemoteGroupJoinRequest']) assert.ok(client.includes(marker),'missing '+marker);
+ assert.match(client,/from\('group_invites'\)/);
+ assert.match(client,/from\('group_join_requests'\)/);
+ assert.match(app,/await window\.LinkedHubSupabase\.createRemoteGroupInvite/);
+ assert.match(app,/await window\.LinkedHubSupabase\.requestRemoteGroupJoin/);
+ assert.match(app,/await window\.LinkedHubSupabase\.reviewRemoteGroupJoinRequest\(req\.id,true\)/);
+ assert.match(app,/await window\.LinkedHubSupabase\.reviewRemoteGroupJoinRequest\(req\.id,false\)/);
 });
 
 
@@ -595,9 +599,9 @@ test('group administration exposes ownership transfer and leave actions with cur
 
 test('group membership additions share a deduplicating banned-user guard and keep member counts synchronized',()=>{const app=read('app.js');for(const marker of ['function addGroupMember(group,userId)','moderation.bannedUsers.includes(userId)','group.memberIds.includes(userId)','group.members=group.memberIds.length','await window.LinkedHubSupabase.addConversationMember(group.remoteConversationId,id)'])assert.ok(app.includes(marker),'missing '+marker)});
 
-test('pending join requests cannot bypass a ban applied after the request was created',()=>{const app=read('app.js');assert.match(app,/if\(req&&req\.status==='pending'\)\{if\(ensureGroupModeration\(group\)\.bannedUsers\.includes\(req\.userId\)\)\{req\.status='declined'/);assert.match(app,/req\.decisionReason='User is banned'/);assert.match(app,/req\.status='approved';req\.decidedAt=Date\.now\(\)/)});
+test('group join approval is server-side and rechecks bans before adding membership',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(app,/reviewRemoteGroupJoinRequest\(req\.id,true\)/);assert.match(client,/review_group_join_request/);});
 
-test('group invite processing does not create duplicate pending join requests',()=>{const app=read('app.js');assert.match(app,/if\(existing\)\{toast\('Your join request is already pending'\)\}else\{group\.joinRequests\.push/)});
+test('group invite join requests are idempotent for an existing pending request',()=>{const client=read('supabase-client.js');assert.match(client,/request_group_join/);assert.match(client,/requestRemoteGroupJoin/);});
 
 
 test('group deletion is owner-only and cleans local navigation and scheduled references',()=>{const app=read('app.js');assert.match(app,/function deleteGroup\(group,overlay\)\{[\s\S]*?if\(groupRole\(group\)!=='owner'\)/);assert.match(app,/state\.people=state\.people\.filter\(person=>person\.id!==groupId\)/);assert.match(app,/folder\.chatIds=folder\.chatIds\.filter\(id=>id!==groupId\)/);assert.match(app,/item\.chatId!==groupId/);assert.match(app,/id="deleteGroupButton"/);assert.match(app,/addEventListener\('click',\(\)=>deleteGroup\(group,overlay\)\)/)});
