@@ -1181,26 +1181,26 @@
   function mountAuth(callback) {
     const style = document.createElement('style');
     style.textContent = `
-      #linkedhub-auth-root{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(circle at 15% 10%,#345b9b 0,transparent 42%),linear-gradient(145deg,#0b1730,#172c50 58%,#0d1b35);font-family:Inter,system-ui,sans-serif;font-size:16px;color:#17243a}
-      #linkedhub-auth-root .lh-auth-card{box-sizing:border-box;width:min(100%,480px);min-height:min(620px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);overflow-y:auto;display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid #ffffffb8;border-radius:26px;padding:clamp(26px,5vw,42px);box-shadow:0 18px 55px #0003}
-      .lh-auth-mark{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#eaf2ff,#dce9ff);color:#2866d8;font-size:25px;font-weight:850;box-shadow:inset 0 0 0 1px #d3e2ff}
-      .lh-auth-card h1{font-size:clamp(23px,5vw,27px);letter-spacing:-.6px;margin:18px 0 7px}.lh-auth-card p{color:#64748b;line-height:1.55;margin:0 0 20px}
-      .lh-auth-card label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
-      .lh-auth-card input{box-sizing:border-box;width:100%;min-height:47px;padding:13px 14px;border:1px solid #dbe3ef;border-radius:12px;font:inherit;color:#17243a;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
-      .lh-auth-card input:focus{border-color:#4c82df;box-shadow:0 0 0 3px #2866d81c}
-      .lh-auth-card button{width:100%;min-height:47px;border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#2866d8,#2454b5);color:#fff;font:inherit;font-weight:700;margin-top:17px;cursor:pointer;box-shadow:0 8px 18px #2866d82b}
-      .lh-auth-card button:disabled{opacity:.55;cursor:wait}.lh-auth-switch{background:transparent!important;color:#2866d8!important;margin-top:7px!important;box-shadow:none!important}
-      .lh-auth-error{min-height:20px;color:#b42318;font-size:13px;margin-top:10px}.lh-auth-note{font-size:12px;color:#64748b;line-height:1.5;margin-top:12px}
-      @media(max-width:600px){#linkedhub-auth-root{display:block;min-height:100dvh;height:100%;padding:0;background:#fff;color:#17243a;overflow-y:auto}#linkedhub-auth-root .lh-auth-card{width:100%;min-height:100dvh;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;padding:max(30px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));justify-content:center}#linkedhub-auth-root .lh-auth-card input{font-size:16px}#linkedhub-auth-root .lh-auth-card button{font-size:16px}}
+      #linkedhub-auth-root{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:32px 20px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#e9f0ff 0,transparent 55%),#f5f7fb;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;color:#15233b}
+      #linkedhub-auth-root .lh-auth-card{box-sizing:border-box;width:min(100%,420px);display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid #e8edf5;border-radius:24px;padding:42px 38px;box-shadow:0 24px 70px #1b315414}
+      .lh-auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:38px;font-size:19px;font-weight:800;letter-spacing:-.6px;color:#17243a}.lh-auth-brand span{color:#3978ef}.lh-auth-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#4d9cff,#6859e8);color:#fff;font-size:22px;font-weight:850;box-shadow:0 8px 18px #3978ef30}
+      .lh-auth-card h1{font-size:29px;letter-spacing:-1px;margin:0 0 26px;font-weight:800}.lh-auth-card p,.lh-auth-note{display:none}
+      .lh-auth-card label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px;color:#34445d}
+      .lh-auth-card input{box-sizing:border-box;width:100%;min-height:50px;padding:14px 15px;border:1px solid #dce4ef;border-radius:12px;font:inherit;color:#17243a;background:#fbfcfe;outline:none;transition:border-color .15s,box-shadow .15s}
+      .lh-auth-card input:focus{border-color:#4c82df;background:#fff;box-shadow:0 0 0 4px #2866d812}
+      .lh-auth-card button{width:100%;min-height:50px;border:0;border-radius:12px;padding:14px 16px;background:linear-gradient(135deg,#3978ef,#285dcc);color:#fff;font:inherit;font-weight:750;margin-top:22px;cursor:pointer;box-shadow:0 8px 18px #2866d820}
+      .lh-auth-card button:disabled{opacity:.55;cursor:wait}.lh-auth-switch{background:transparent!important;color:#315fbd!important;margin-top:10px!important;box-shadow:none!important;font-weight:650!important}
+      #lh-auth-reset{margin-top:4px!important;font-size:13px!important;font-weight:600!important;color:#65758e!important}.lh-auth-error{min-height:18px;color:#b42318;font-size:13px;margin-top:10px}
+      @media(max-width:600px){#linkedhub-auth-root{display:block;min-height:100dvh;height:100%;padding:0;background:#fff;color:#17243a;overflow-y:auto}#linkedhub-auth-root .lh-auth-card{width:100%;min-height:100dvh;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;padding:max(42px,env(safe-area-inset-top)) 28px max(32px,env(safe-area-inset-bottom));justify-content:center}#linkedhub-auth-root .lh-auth-card input{font-size:16px}#linkedhub-auth-root .lh-auth-card button{font-size:16px}.lh-auth-brand{margin-bottom:46px}}
     `;
     document.head.append(style);
     const root = document.createElement('div');
     root.id = 'linkedhub-auth-root';
     root.innerHTML = `
       <main class="lh-auth-card" aria-labelledby="lh-auth-title">
-        <div class="lh-auth-mark" aria-hidden="true">L</div>
-        <h1 id="lh-auth-title">Welcome to LinkedHub</h1>
-        <p id="lh-auth-description">Sign in or create your account using a one-time email code.</p>
+        <div class="lh-auth-brand"><div class="lh-auth-mark" aria-hidden="true">L</div><div>Linked<span>Hub</span></div></div>
+        <h1 id="lh-auth-title">Welcome back</h1>
+        <p id="lh-auth-description"></p>
         <form id="lh-auth-form">
           <div id="lh-auth-name-fields">
             <label for="lh-auth-name">Full name</label><input id="lh-auth-name" autocomplete="name" maxlength="80" placeholder="Your name">
@@ -1210,11 +1210,11 @@
           <div id="lh-auth-password-wrap" hidden><label for="lh-auth-password">Password</label><input id="lh-auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Your account password"></div>
           <div id="lh-auth-code-wrap" hidden><label for="lh-auth-code">Email verification code</label><input id="lh-auth-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter the code from your email"></div>
           <button id="lh-auth-submit" type="submit">Continue with email</button>
-          <button id="lh-auth-email-code" class="lh-auth-switch" type="button">Sign in with an email code</button>
+          <button id="lh-auth-email-code" class="lh-auth-switch" type="button" hidden>Sign in with an email code</button>
           <button id="lh-auth-switch" class="lh-auth-switch" type="button">Already have an account? Sign in</button>
           <button id="lh-auth-reset" class="lh-auth-switch" type="button" hidden>Forgot password? Email me a reset link</button>
           <div class="lh-auth-error" id="lh-auth-error" role="alert"></div>
-          <div class="lh-auth-note" id="lh-auth-note">We’ll send a one-time code. Never share it with anyone.</div>
+          <div class="lh-auth-note" id="lh-auth-note" hidden></div>
         </form>
       </main>`;
     document.body.append(root);
@@ -1226,13 +1226,14 @@
       $('#lh-auth-name-fields').hidden = mode !== 'signup' || step === 'code';
       $('#lh-auth-switch').hidden = step === 'code';
       $('#lh-auth-reset').hidden = mode !== 'signin' || step !== 'email';
-      $('#lh-auth-email-code').hidden = mode !== 'signin' || step !== 'email';
+      $('#lh-auth-email-code').hidden = true;
       $('#lh-auth-password-wrap').hidden = mode !== 'signin' || step !== 'email';
-      $('#lh-auth-switch').textContent = mode === 'signup' ? 'Already have an account? Sign in' : 'New to LinkedHub? Create an account';
-      $('#lh-auth-description').textContent = step === 'code' ? 'Enter the one-time code sent to your email address.' : mode === 'signup' ? 'Create your account using a one-time email code.' : 'Sign in with your existing account password. No email code is needed.';
+      $('#lh-auth-switch').textContent = mode === 'signup' ? 'Already have an account? Sign in' : 'Create account';
+      $('#lh-auth-title').textContent = step === 'code' ? 'Verify your email' : mode === 'signup' ? 'Create your account' : 'Welcome back';
+      $('#lh-auth-description').textContent = '';
       $('#lh-auth-code-wrap').hidden = step !== 'code';
-      $('#lh-auth-note').textContent = step === 'code' ? 'Check your inbox and spam folder. The code expires.' : mode === 'signup' ? 'New accounts are verified once during sign-up.' : 'Already-signed-in sessions are restored automatically. Use password reset if your account was created with an email code.';
-      $('#lh-auth-submit').textContent = mode === 'signin' && step === 'email' ? 'Sign in' : step === 'code' ? 'Verify code' : 'Continue with email';
+      $('#lh-auth-note').textContent = '';
+      $('#lh-auth-submit').textContent = mode === 'signin' && step === 'email' ? 'Sign in' : step === 'code' ? 'Verify code' : 'Create account';
       setBusy(false);
     }
     $('#lh-auth-switch').addEventListener('click', () => { mode = mode === 'signup' ? 'signin' : 'signup'; step = 'email'; setError(''); renderMode(); });
