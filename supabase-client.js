@@ -63,6 +63,13 @@
         event: payload.eventType
       }));
     }
+    feedRealtimeChannel.on('postgres_changes', {
+      event: '*', schema: 'public', table: 'profiles'
+    }, payload => announce({
+      status: 'profile-change',
+      profile: payload.new || payload.old || null,
+      event: payload.eventType
+    }));
     for (const table of ['conversation_members', 'messages']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
