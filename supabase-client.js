@@ -84,7 +84,7 @@
         event: payload.eventType
       }));
     }
-    for (const table of ['channels', 'channel_members', 'channel_posts', 'channel_comments']) {
+    for (const table of ['channels', 'channel_members', 'channel_posts', 'channel_comments', 'channel_comment_reactions']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
@@ -113,9 +113,10 @@
         client.from('channels').select('id,owner_id,name,handle,description,avatar_url,created_at').order('created_at', { ascending: false }).limit(200),
         client.from('channel_members').select('channel_id,user_id,role').eq('user_id', user.id),
         client.from('channel_posts').select('id,channel_id,author_id,body,created_at,pinned_at').order('created_at', { ascending: false }).limit(500),
-        client.from('channel_comments').select('id,post_id,author_id,parent_id,body,created_at,pinned_at').order('created_at', { ascending: true }).limit(1000)
+        client.from('channel_comments').select('id,post_id,author_id,parent_id,body,created_at,pinned_at').order('created_at', { ascending: true }).limit(1000),
+        client.from('channel_comment_reactions').select('comment_id,user_id,emoji').limit(5000)
       ]);
-      const failure = channels.error || memberships.error || posts.error || comments.error;
+      const failure = channels.error || memberships.error || posts.error || comments.error || reactions.error;
       if (failure) throw failure;
       const ids = [...new Set([...(channels.data || []).map(x => x.owner_id), ...(posts.data || []).map(x => x.author_id), ...(comments.data || []).map(x => x.author_id)])];
       const { data: profiles, error: profileError } = ids.length
@@ -130,11 +131,19 @@
         : { data: [], error: null };
       if (countError) throw countError;
       const subscriberCountMap = new Map((subscriberCounts || []).map(row => [row.channel_id, Number(row.subscriber_count) || 0]));
+      const reactionMap = new Map();
+      for (const row of reactions.data || []) {
+        const item = reactionMap.get(row.comment_id) || { counts: {}, mine: [] };
+        item.counts[row.emoji] = (item.counts[row.emoji] || 0) + 1;
+        if (row.user_id === user.id) item.mine.push(row.emoji);
+        reactionMap.set(row.comment_id, item);
+      }
       const commentsByPost = new Map();
       for (const row of comments.data || []) {
         const author = profileMap.get(row.author_id) || {};
+        const reaction = reactionMap.get(row.id) || { counts: {}, mine: [] };
         const list = commentsByPost.get(row.post_id) || [];
-        list.push({ id: row.id, authorId: row.author_id === user.id ? 'me' : row.author_id, authorName: author.full_name || author.username || 'Member', text: row.body, createdAt: new Date(row.created_at).getTime(), parentId: row.parent_id, pinned: !!row.pinned_at, reactions: {}, myReactions: [] });
+        list.push({ id: row.id, authorId: row.author_id === user.id ? 'me' : row.author_id, authorName: author.full_name || author.username || 'Member', text: row.body, createdAt: new Date(row.created_at).getTime(), parentId: row.parent_id, pinned: !!row.pinned_at, reactions: reaction.counts, myReactions: reaction.mine });
         commentsByPost.set(row.post_id, list);
       }
       const postsByChannel = new Map();
@@ -227,10 +236,22 @@
       const { error } = await client.from('channel_comments').delete().eq('id', commentId);
       if (error) throw error;
     },
+    async setChannelCommentReaction(commentId, emoji, selected) {
+      const allowed = ['👍', '❤️', '😂', '😮'];
+      if (!commentId || !allowed.includes(emoji)) throw new Error('Invalid comment reaction.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const result = selected
+        ? await client.from('channel_comment_reactions').delete().eq('comment_id', commentId).eq('user_id', user.id).eq('emoji', emoji)
+        : await client.from('channel_comment_reactions').upsert({ comment_id: commentId, user_id: user.id, emoji }, { onConflict: 'comment_id,user_id,emoji', ignoreDuplicates: true });
+      if (result.error) throw result.error;
+    },
     startChannelsRealtime() {
       if (channelsRealtimeChannel) client.removeChannel(channelsRealtimeChannel);
       channelsRealtimeChannel = client.channel('linkedhub-channels');
-      for (const table of ['channels', 'channel_members', 'channel_posts', 'channel_comments']) {
+      for (const table of ['channels', 'channel_members', 'channel_posts', 'channel_comments', 'channel_comment_reactions']) {
         channelsRealtimeChannel.on('postgres_changes', { event: '*', schema: 'public', table }, payload => announce({ status: 'channels-change', table, event: payload.eventType }));
       }
       channelsRealtimeChannel.subscribe(status => announce({ status: 'channels-realtime', state: status }));
