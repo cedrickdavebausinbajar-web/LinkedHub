@@ -316,6 +316,70 @@
         }];
       });
     },
+    async listRemoteGroups() {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data: mine, error: mineError } = await client.from('conversation_members')
+        .select('conversation_id').eq('user_id', user.id);
+      if (mineError) throw mineError;
+      const ids = [...new Set((mine || []).map(row => row.conversation_id))];
+      if (!ids.length) return [];
+      const { data: conversations, error: conversationsError } = await client.from('conversations')
+        .select('id,title,description,avatar_url,created_by,created_at')
+        .eq('is_group', true).in('id', ids).order('created_at', { ascending: false });
+      if (conversationsError) throw conversationsError;
+      const groupIds = (conversations || []).map(row => row.id);
+      if (!groupIds.length) return [];
+      const { data: members, error: membersError } = await client.from('conversation_members')
+        .select('conversation_id,user_id,role,joined_at').in('conversation_id', groupIds);
+      if (membersError) throw membersError;
+      const userIds = [...new Set((members || []).map(row => row.user_id))];
+      const { data: profiles, error: profilesError } = userIds.length
+        ? await client.from('profiles').select('id,username,full_name,avatar_url').in('id', userIds)
+        : { data: [], error: null };
+      if (profilesError) throw profilesError;
+      const byId = new Map((profiles || []).map(row => [row.id, row]));
+      return (conversations || []).map(conversation => ({
+        conversationId: conversation.id, title: conversation.title || 'Group',
+        description: conversation.description || '', avatarUrl: conversation.avatar_url || null,
+        ownerId: conversation.created_by, createdAt: conversation.created_at, currentUserId: user.id,
+        members: (members || []).filter(row => row.conversation_id === conversation.id).map(row => {
+          const profile = byId.get(row.user_id) || {};
+          return { id: row.user_id, role: row.role, joinedAt: row.joined_at,
+            name: profile.full_name || profile.username || 'Member',
+            username: profile.username || 'member', avatarUrl: profile.avatar_url || null };
+        })
+      }));
+    },
+    async addConversationMember(conversationId, userId) {
+      if (!conversationId || !userId) throw new Error('A group and member are required.');
+      const { error } = await client.from('conversation_members').insert({ conversation_id: conversationId, user_id: userId, role: 'member' });
+      if (error) throw error;
+    },
+    async removeConversationMember(conversationId, userId) {
+      if (!conversationId || !userId) throw new Error('A group and member are required.');
+      const { error } = await client.from('conversation_members').delete()
+        .eq('conversation_id', conversationId).eq('user_id', userId);
+      if (error) throw error;
+    },
+    async setConversationMemberRole(conversationId, userId, role) {
+      if (!conversationId || !userId || !['admin','member'].includes(role)) throw new Error('Invalid group role change.');
+      const { error } = await client.from('conversation_members').update({ role })
+        .eq('conversation_id', conversationId).eq('user_id', userId);
+      if (error) throw error;
+    },
+    async leaveRemoteGroup(conversationId) {
+      if (!conversationId) throw new Error('A group is required.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { error } = await client.from('conversation_members').delete()
+        .eq('conversation_id', conversationId).eq('user_id', user.id);
+      if (error) throw error;
+    },
     async loadDirectMessages(conversationId) {
       if (!conversationId) throw new Error('A conversation is required.');
       const { data, error } = await client.from('messages')
