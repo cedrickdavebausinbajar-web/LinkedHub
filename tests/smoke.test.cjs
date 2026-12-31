@@ -1041,3 +1041,5 @@ test('group forum topics, messages, pins, reactions and realtime sync are persis
   assert.match(enforcement,/parent\.topic_id = group_topic_messages\.topic_id/);
   assert.match(enforcement,/select count\(\*\)[\s\S]*< 8/);
 });
+
+test('authentication is a full-screen page on mobile and inputs do not trigger browser auto-zoom',()=>{const html=read('index.html');const client=read('supabase-client.js');assert.match(html,/interactive-widget=resizes-content/);assert.match(client,/#linkedhub-auth-root\{position:fixed;inset:0/);assert.match(client,/@media\(max-width:600px\)\{#linkedhub-auth-root\{display:block;min-height:100dvh/);assert.match(client,/\.lh-auth-card input\{font-size:16px\}/);assert.doesNotMatch(client,/lh-auth-card" role="dialog" aria-modal="true"/);});
