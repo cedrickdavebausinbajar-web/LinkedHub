@@ -73,7 +73,7 @@
       profile: payload.new || payload.old || null,
       event: payload.eventType
     }));
-    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings']) {
+    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
@@ -573,6 +573,41 @@
       if (!userId) throw new Error('Your session has expired. Please sign in again.');
       const { error } = await client.from('group_reports').update({ status: 'resolved', resolved_at: new Date().toISOString(), resolved_by: userId })
         .eq('id', reportId);
+      if (error) throw error;
+    },
+    async loadGroupAnnouncements(conversationId) {
+      if (!conversationId) return [];
+      const { error: publishError } = await client.rpc('publish_due_group_announcements', { p_conversation_id: conversationId });
+      if (publishError) throw publishError;
+      const { data, error } = await client.from('group_announcements')
+        .select('id,conversation_id,author_id,body,scheduled_for,published_at,cancelled_at,created_at')
+        .eq('conversation_id', conversationId).is('cancelled_at', null)
+        .order('created_at', { ascending: false }).limit(200);
+      if (error) throw error;
+      return data || [];
+    },
+    async createGroupAnnouncement(conversationId, body, scheduledFor = null) {
+      const text = String(body || '').trim();
+      if (!conversationId || !text || text.length > 2000) throw new Error('Announcement must contain 1–2000 characters.');
+      const schedule = scheduledFor ? new Date(scheduledFor) : null;
+      if (schedule && (!Number.isFinite(schedule.getTime()) || schedule.getTime() <= Date.now())) throw new Error('Choose a future schedule time.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Your session has expired. Please sign in again.');
+      const row = { conversation_id: conversationId, author_id: userId, body: text,
+        scheduled_for: schedule ? schedule.toISOString() : null,
+        published_at: schedule ? null : new Date().toISOString() };
+      const { data, error } = await client.from('group_announcements').insert(row)
+        .select('id,conversation_id,author_id,body,scheduled_for,published_at,created_at').single();
+      if (error) throw error;
+      return data;
+    },
+    async cancelGroupAnnouncement(announcementId) {
+      if (!announcementId) throw new Error('An announcement is required.');
+      const { error } = await client.from('group_announcements').update({
+        published_at: null, scheduled_for: null, cancelled_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      }).eq('id', announcementId);
       if (error) throw error;
     },
     async addConversationMember(conversationId, userId) {
