@@ -453,7 +453,7 @@
           createdAt: new Date(row.created_at).getTime(), editedAt: row.edited_at,
           replyTo: row.reply_to_id, type: row.message_type, pinned: !!row.pinned_at,
           reactions: reactionsByMessage.get(row.id)?.counts || {}, myReactions: reactionsByMessage.get(row.id)?.mine || [],
-          remoteMediaUrl: attachmentUrl, mediaKind: row.attachment_mime?.startsWith('video/') ? 'video' : 'image',
+          attachmentPath: row.attachment_path || null, remoteMediaUrl: attachmentUrl, mediaKind: row.attachment_mime?.startsWith('video/') ? 'video' : 'image',
           mediaName: row.attachment_name || 'Attachment', mediaSize: Number(row.attachment_size) || 0,
           deliveryStatus: row.sender_id === userId ? (readMessageIds.has(row.id) ? 'read' : 'sent') : 'read'
         };
@@ -509,6 +509,15 @@
       if (error) throw error;
       return data;
     },
+    async createDirectAttachmentUrl(path) {
+      if (!path) return null;
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session?.user) throw new Error('Your session has expired. Please sign in again.');
+      const { data, error } = await client.storage.from('chat-attachments').createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data?.signedUrl || null;
+    },
     async sendDirectAttachment(conversationId, file) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
@@ -534,12 +543,16 @@
         await client.storage.from('chat-attachments').remove([uploaded.path]).catch(() => {});
         throw error;
       }
-      const { data: signed, error: signedError } = await client.storage.from('chat-attachments').createSignedUrl(uploaded.path, 3600);
-      if (signedError) throw signedError;
+      let signedUrl = null;
+      try {
+        signedUrl = await api.createDirectAttachmentUrl(uploaded.path);
+      } catch (signedError) {
+        console.warn('Attachment was saved but signed URL could not be created:', signedError);
+      }
       return {
         id: data.id, remoteId: data.id, senderId: data.sender_id, from: 'me', text: data.content,
         time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        createdAt: new Date(data.created_at).getTime(), type: 'media', remoteMediaUrl: signed?.signedUrl || null,
+        createdAt: new Date(data.created_at).getTime(), type: 'media', attachmentPath: uploaded.path, remoteMediaUrl: signedUrl,
         mediaKind: file.type.startsWith('video/') ? 'video' : 'image', mediaName: file.name, mediaSize: file.size
       };
     },
