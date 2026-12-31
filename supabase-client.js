@@ -1176,6 +1176,10 @@
       if (error) throw error;
       return data;
     },
+    getProfileMediaUrl(path) {
+      if (!path) return null;
+      return client.storage.from('profile-media').getPublicUrl(String(path)).data.publicUrl;
+    },
     async uploadProfileMedia(file, kind) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
