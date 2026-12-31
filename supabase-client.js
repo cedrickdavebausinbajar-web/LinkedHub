@@ -637,6 +637,53 @@
     host.querySelector('p').textContent = message;
   }
 
+  let appAuthCallback = null;
+  let recoveryMounted = false;
+
+  function mountPasswordRecovery() {
+    if (recoveryMounted) return;
+    recoveryMounted = true;
+    const style = document.createElement('style');
+    style.textContent = `
+      #linkedhub-recovery-root{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(9,18,34,.76);backdrop-filter:blur(12px);font-family:Inter,system-ui,sans-serif;color:#17243a}
+      #linkedhub-recovery-root .lh-auth-card{width:min(100%,420px);background:#fff;border-radius:24px;padding:30px;box-shadow:0 24px 80px #0004}
+      #linkedhub-recovery-root label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+      #linkedhub-recovery-root input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #dbe3ef;border-radius:12px;font:inherit;color:#17243a;background:#fff}
+      #linkedhub-recovery-root button{width:100%;border:0;border-radius:12px;padding:13px 16px;background:#2866d8;color:#fff;font:inherit;font-weight:700;margin-top:17px;cursor:pointer}
+      #linkedhub-recovery-root button:disabled{opacity:.55}
+      #linkedhub-recovery-error{min-height:20px;color:#b42318;font-size:13px;margin-top:10px}
+    `;
+    const root=document.createElement('div');
+    root.id='linkedhub-recovery-root';
+    root.innerHTML='<section class="lh-auth-card" role="dialog" aria-modal="true" aria-labelledby="lh-recovery-title"><h1 id="lh-recovery-title">Choose a new password</h1><p>Use at least 8 characters. Your password will be updated securely.</p><form id="lh-recovery-form"><label for="lh-recovery-password">New password</label><input id="lh-recovery-password" type="password" minlength="8" autocomplete="new-password" required><label for="lh-recovery-confirm">Confirm password</label><input id="lh-recovery-confirm" type="password" minlength="8" autocomplete="new-password" required><button type="submit">Update password</button><div id="lh-recovery-error" role="alert"></div></form></section>';
+    document.head.append(style);document.body.append(root);
+    const form=root.querySelector('#lh-recovery-form'),submit=form.querySelector('button'),error=root.querySelector('#lh-recovery-error');
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const password=root.querySelector('#lh-recovery-password').value;
+      const confirm=root.querySelector('#lh-recovery-confirm').value;
+      if(password.length<8){error.textContent='Use at least 8 characters.';return}
+      if(password!==confirm){error.textContent='The passwords do not match.';return}
+      submit.disabled=true;submit.textContent='Updating…';error.textContent='';
+      try{
+        const {data,error:updateError}=await client.auth.updateUser({password});
+        if(updateError)throw updateError;
+        if(!data.user)throw new Error('Password update returned no account.');
+        await api.ensureProfile(data.user);
+        await api.startFeedRealtime();
+        root.remove();style.remove();recoveryMounted=false;
+        history.replaceState(history.state,'',location.pathname+location.search);
+        if(appAuthCallback)appAuthCallback(data.user);
+        announce({status:'password-updated'});
+      }catch(err){error.textContent=err.message||'Could not update your password.';submit.disabled=false;submit.textContent='Update password'}
+    });
+    root.querySelector('#lh-recovery-password').focus();
+  }
+
+  client.auth.onAuthStateChange((event)=>{
+    if(event==='PASSWORD_RECOVERY') mountPasswordRecovery();
+  });
+
   function mountAuth(callback) {
     const style = document.createElement('style');
     style.textContent = `
@@ -760,9 +807,11 @@
   }
 
   api.requireAuth = async callback => {
+    appAuthCallback = callback;
     try {
       const { data, error } = await api.getSession();
       if (error) throw error;
+      if (location.hash.includes('reset-password')) { mountPasswordRecovery(); return; }
       if (data.session?.user) {
         await api.ensureProfile(data.session.user);
         await api.startFeedRealtime();
