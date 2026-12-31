@@ -64,16 +64,57 @@ $$;
 drop policy if exists "Members can send messages as themselves" on public.messages;
 create policy "Members can send messages as themselves" on public.messages for insert to authenticated
 with check (
-  sender_id=(select auth.uid()) and private.is_conversation_member(conversation_id)
-  and exists(select 1 from public.conversations c left join public.conversation_group_settings gs on gs.conversation_id=c.id where c.id=messages.conversation_id and (
-    c.is_group=false or (
-      coalesce(gs.send_messages,true) and ((messages.attachment_path is null) or coalesce(gs.send_media,true))
-      and not (coalesce(gs.moderation_settings -> 'banned_user_ids','[]'::jsonb) ? (select auth.uid())::text)
-      and not exists(select 1 from jsonb_each(coalesce(gs.moderation_settings -> 'restrictions','{}'::jsonb)) restriction where restriction.key=(select auth.uid())::text and coalesce((restriction.value ->> 'until')::numeric,0)>extract(epoch from now())*1000)
-      and (coalesce(gs.moderation_settings ->> 'slow_mode_seconds','0') !~ '^[0-9]+$' or (coalesce(gs.moderation_settings ->> 'slow_mode_seconds','0'))::integer<=0 or not exists(select 1 from public.messages recent where recent.conversation_id=messages.conversation_id and recent.sender_id=(select auth.uid()) and recent.created_at>now()-make_interval(secs=>least(3600,(gs.moderation_settings ->> 'slow_mode_seconds')::integer))))
-      and (coalesce((gs.moderation_settings ->> 'anti_spam')::boolean,true)=false or nullif(btrim(messages.content),'') is null or (not exists(select 1 from public.messages duplicate where duplicate.conversation_id=messages.conversation_id and duplicate.sender_id=(select auth.uid()) and duplicate.created_at>now()-interval '30 seconds' and lower(btrim(duplicate.content))=lower(btrim(messages.content)) and (select count(*) from public.messages recent where recent.conversation_id=messages.conversation_id and recent.sender_id=(select auth.uid()) and recent.created_at>now()-interval '30 seconds')<8))
-    )
-  ))
+  sender_id = (select auth.uid())
+  and private.is_conversation_member(conversation_id)
+  and exists (
+    select 1 from public.conversations c
+    left join public.conversation_group_settings gs on gs.conversation_id = c.id
+    where c.id = messages.conversation_id
+      and (
+        c.is_group = false
+        or (
+          coalesce(gs.send_messages,true)
+          and ((messages.attachment_path is null) or coalesce(gs.send_media,true))
+          and not (coalesce(gs.moderation_settings -> 'banned_user_ids','[]'::jsonb) ? (select auth.uid())::text)
+          and not exists (
+            select 1 from jsonb_each(coalesce(gs.moderation_settings -> 'restrictions','{}'::jsonb)) restriction
+            where restriction.key = (select auth.uid())::text
+              and coalesce((restriction.value ->> 'until')::numeric,0) > extract(epoch from now()) * 1000
+          )
+          and (
+            coalesce(gs.moderation_settings ->> 'slow_mode_seconds','0') !~ '^[0-9]+$'
+            or (coalesce(gs.moderation_settings ->> 'slow_mode_seconds','0'))::integer <= 0
+            or not exists (
+              select 1 from public.messages recent
+              where recent.conversation_id = messages.conversation_id
+                and recent.sender_id = (select auth.uid())
+                and recent.created_at > now() - make_interval(
+                  secs => least(3600,(gs.moderation_settings ->> 'slow_mode_seconds')::integer)
+                )
+            )
+          )
+          and (
+            coalesce((gs.moderation_settings ->> 'anti_spam')::boolean,true) = false
+            or nullif(btrim(messages.content),'') is null
+            or (
+              not exists (
+                select 1 from public.messages duplicate
+                where duplicate.conversation_id = messages.conversation_id
+                  and duplicate.sender_id = (select auth.uid())
+                  and duplicate.created_at > now() - interval '30 seconds'
+                  and lower(btrim(duplicate.content)) = lower(btrim(messages.content))
+              )
+              and (
+                select count(*) from public.messages recent
+                where recent.conversation_id = messages.conversation_id
+                  and recent.sender_id = (select auth.uid())
+                  and recent.created_at > now() - interval '30 seconds'
+              ) < 8
+            )
+          )
+        )
+      )
+  )
 );
 
 revoke all on function public.update_group_moderation_settings(uuid,jsonb) from public,anon;
