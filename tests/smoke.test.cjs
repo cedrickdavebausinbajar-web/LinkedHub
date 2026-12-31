@@ -775,6 +775,16 @@ test('direct conversations are created atomically and the inbox synchronizes rem
   assert.match(app, /conversation-list-change/);
 });
 
+test('group conversation metadata changes trigger cross-account inbox synchronization', () => {
+  const client = read('supabase-client.js');
+  const app = read('app.js');
+  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages'\]\)/);
+  assert.match(client, /conversationId: payload\.new\?\.id \|\| payload\.old\?\.id \|\| payload\.new\?\.conversation_id \|\| payload\.old\?\.conversation_id \|\| null/);
+  assert.match(client, /status: 'conversation-list-change'/);
+  assert.match(app, /detail\.status==='conversation-list-change'/);
+  assert.match(app, /await syncRemoteDirectConversations\(\)/);
+});
+
 test('direct message hydration is restored when an existing conversation is opened', () => {
   const app = read('app.js');
   assert.match(app, /async function hydrateRemoteDirectChat/);
