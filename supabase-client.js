@@ -21,7 +21,7 @@
   async function ensureProfile(user, values = {}) {
     if (!user || !user.id) throw new Error('A signed-in user is required.');
     const { data: current, error: readError } = await client.from('profiles')
-      .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom').eq('id', user.id).maybeSingle();
+      .select('id,username,full_name,bio,avatar_url,banner_url,avatar_path,banner_path,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom').eq('id', user.id).maybeSingle();
     if (readError) throw readError;
     const meta = user.user_metadata || {};
     const row = {
@@ -29,8 +29,10 @@
       username: values.username || current?.username || meta.username || null,
       full_name: values.full_name || current?.full_name || meta.full_name || meta.name || user.email?.split('@')[0] || '',
       bio: current?.bio || '',
-      avatar_url: values.avatar_url || current?.avatar_url || meta.avatar_url || null,
-      banner_url: current?.banner_url || null,
+      avatar_url: values.avatar_url ?? current?.avatar_url ?? meta.avatar_url ?? null,
+      banner_url: values.banner_url ?? current?.banner_url ?? null,
+      avatar_path: values.avatar_path ?? current?.avatar_path ?? null,
+      banner_path: values.banner_path ?? current?.banner_path ?? null,
       avatar_position_x: current?.avatar_position_x ?? 50,
       avatar_position_y: current?.avatar_position_y ?? 50,
       avatar_zoom: current?.avatar_zoom ?? 100,
@@ -257,7 +259,7 @@
       if (!value) throw new Error('A username or profile ID is required.');
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
       let query = client.from('profiles')
-        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at');
+        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_path,banner_path,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at');
       query = uuid ? query.eq('id', value) : query.eq('username', value);
       const { data, error } = await query.maybeSingle();
       if (error) throw error;
@@ -747,6 +749,8 @@
           username, full_name, bio,
           avatar_url: values.avatar_url ?? null,
           banner_url: values.banner_url ?? null,
+          avatar_path: values.avatar_path ?? null,
+          banner_path: values.banner_path ?? null,
           avatar_position_x: number(values.avatar_position_x, 50, 0, 100),
           avatar_position_y: number(values.avatar_position_y, 50, 0, 100),
           avatar_zoom: number(values.avatar_zoom, 100, 100, 200),
