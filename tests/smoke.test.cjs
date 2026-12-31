@@ -892,3 +892,14 @@ test('private conversation membership helper is executable only by authenticated
 
 
 test('profile photo and banner uploads persist to Supabase and removal cleans up staged uploads',()=>{ const app=read('app.js'),client=read('supabase-client.js'); assert.ok(app.includes('uploadProfileMedia(file,\'avatar\')')); assert.ok(app.includes('uploadProfileMedia(file,\'banner\')')); assert.ok(app.includes('p.avatarUrl||p.avatarMediaKey?\'\':\'hidden\'')); assert.ok(app.includes('if(uploadedAvatarPath)window.LinkedHubSupabase?.deleteProfileMedia(uploadedAvatarPath)')); assert.ok(app.includes('if(uploadedBannerPath)window.LinkedHubSupabase?.deleteProfileMedia(uploadedBannerPath)')); assert.ok(client.includes("from('profile-media').upload")); assert.ok(client.includes('avatar_url: values.avatar_url')); assert.ok(client.includes('banner_url: values.banner_url')); });
+
+
+test('Feed post editing is owner-scoped in the client and database migration',()=>{
+ const client=read('supabase-client.js'),app=read('app.js'),migration=read('supabase/migrations/20261231014500_allow_owner_feed_post_edits.sql');
+ assert.match(client,/async updateFeedPost\(postId, body\)/);
+ assert.match(client,/\.eq\('author_id', user\.id\)/);
+ assert.match(client,/\.update\(\{ body: value \}\)/);
+ assert.match(app,/data-feed-edit=/);
+ assert.match(app,/updateFeedPost\(post\.id,value\)/);
+ assert.match(migration,/for update[\s\S]*using \(author_id = \(select auth\.uid\(\)\)\)[\s\S]*with check \(author_id = \(select auth\.uid\(\)\)\)/i);
+});
