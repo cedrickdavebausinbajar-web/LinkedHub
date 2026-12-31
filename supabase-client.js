@@ -505,7 +505,7 @@
         .select('conversation_id,user_id,role,joined_at').in('conversation_id', groupIds);
       if (membersError) throw membersError;
       const { data: settingsRows, error: settingsError } = await client.from('conversation_group_settings')
-        .select('conversation_id,send_messages,send_media,add_members,change_info,admin_permissions')
+        .select('conversation_id,send_messages,send_media,add_members,change_info,admin_permissions,moderation_settings')
         .in('conversation_id', groupIds);
       if (settingsError) throw settingsError;
       const settingsById = new Map((settingsRows || []).map(row => [row.conversation_id, row]));
@@ -523,6 +523,7 @@
         permissions: { sendMessages: settings.send_messages !== false, sendMedia: settings.send_media !== false,
           addMembers: settings.add_members !== false, changeInfo: settings.change_info !== false },
         adminPermissions: settings.admin_permissions || { manageMembers: true, manageReports: true, manageSettings: true, manageAnnouncements: true },
+        moderationSettings: settings.moderation_settings || { slow_mode_seconds: 0, anti_spam: true, rules: '', welcome_message: '', banned_user_ids: [] },
         ownerId: conversation.created_by, createdAt: conversation.created_at, currentUserId: user.id,
         members: (members || []).filter(row => row.conversation_id === conversation.id).map(row => {
           const profile = byId.get(row.user_id) || {};
@@ -532,7 +533,7 @@
         })
       });});
     },
-    async updateGroupSettings(conversationId, permissions, adminPermissions) {
+    async updateGroupSettings(conversationId, permissions, adminPermissions, moderationSettings) {
       if (!conversationId) throw new Error('A group is required.');
       const p = permissions || {};
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
@@ -546,6 +547,7 @@
         change_info: p.changeInfo !== false
       };
       if (adminPermissions && typeof adminPermissions === 'object') row.admin_permissions = adminPermissions;
+      if (moderationSettings && typeof moderationSettings === 'object') row.moderation_settings = moderationSettings;
       const { error } = await client.from('conversation_group_settings').upsert(row, { onConflict: 'conversation_id' });
       if (error) throw error;
     },
