@@ -73,7 +73,7 @@
       profile: payload.new || payload.old || null,
       event: payload.eventType
     }));
-    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements']) {
+    for (const table of ['conversations', 'conversation_members', 'messages', 'conversation_group_settings', 'group_announcements', 'group_topics', 'group_topic_messages', 'group_topic_reactions']) {
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
@@ -551,6 +551,123 @@
       if (moderationSettings && typeof moderationSettings === 'object') row.moderation_settings = moderationSettings;
       const { error } = await client.from('conversation_group_settings').upsert(row, { onConflict: 'conversation_id' });
       if (error) throw error;
+    },
+    async listRemoteGroupTopics(conversationId) {
+      if (!conversationId) return [];
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data: topics, error: topicError } = await client.from('group_topics')
+        .select('id,conversation_id,created_by,name,description,pinned,archived,created_at,updated_at')
+        .eq('conversation_id', conversationId).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(200);
+      if (topicError) throw topicError;
+      const topicIds = (topics || []).map(row => row.id);
+      if (!topicIds.length) return [];
+      const { data: messages, error: messageError } = await client.from('group_topic_messages')
+        .select('id,topic_id,conversation_id,sender_id,parent_id,content,created_at,edited_at,pinned_at')
+        .in('topic_id', topicIds).order('created_at', { ascending: true }).limit(2000);
+      if (messageError) throw messageError;
+      const messageIds = (messages || []).map(row => row.id);
+      const { data: reactions, error: reactionError } = messageIds.length
+        ? await client.from('group_topic_reactions').select('message_id,user_id,emoji').in('message_id', messageIds)
+        : { data: [], error: null };
+      if (reactionError) throw reactionError;
+      const authorIds = [...new Set((messages || []).map(row => row.sender_id))];
+      const { data: profiles, error: profileError } = authorIds.length
+        ? await client.from('profiles').select('id,full_name,username').in('id', authorIds)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      const profileById = new Map((profiles || []).map(row => [row.id, row]));
+      const reactionsByMessage = new Map();
+      for (const row of reactions || []) {
+        const current = reactionsByMessage.get(row.message_id) || {};
+        const users = current[row.emoji] || [];
+        users.push(row.user_id === user.id ? 'me' : row.user_id);
+        current[row.emoji] = users;
+        reactionsByMessage.set(row.message_id, current);
+      }
+      const messagesByTopic = new Map();
+      for (const row of messages || []) {
+        const profile = profileById.get(row.sender_id) || {};
+        const list = messagesByTopic.get(row.topic_id) || [];
+        list.push({
+          id: row.id, parentId: row.parent_id, authorId: row.sender_id === user.id ? 'me' : row.sender_id,
+          author: profile.full_name || profile.username || 'Member', text: row.content,
+          createdAt: Date.parse(row.created_at) || Date.now(), editedAt: row.edited_at ? Date.parse(row.edited_at) : null,
+          pinned: !!row.pinned_at, reactions: reactionsByMessage.get(row.id) || {}
+        });
+        messagesByTopic.set(row.topic_id, list);
+      }
+      return (topics || []).map(row => ({
+        id: row.id, name: row.name, description: row.description || '',
+        createdAt: Date.parse(row.created_at) || Date.now(), lastReadAt: 0,
+        pinned: !!row.pinned, archived: !!row.archived, messages: messagesByTopic.get(row.id) || []
+      }));
+    },
+    async createRemoteGroupTopic(conversationId, name, description = '') {
+      const topicName = String(name || '').trim();
+      const about = String(description || '').trim();
+      if (!conversationId || !topicName || topicName.length > 64 || about.length > 140) throw new Error('Topic name or description is invalid.');
+      const { data, error } = await client.from('group_topics').insert({
+        conversation_id: conversationId, name: topicName, description: about
+      }).select('id,conversation_id,name,description,pinned,archived,created_at').single();
+      if (error) throw error;
+      return data;
+    },
+    async updateRemoteGroupTopic(topicId, changes) {
+      if (!topicId || !changes || typeof changes !== 'object') throw new Error('Invalid topic update.');
+      const patch = {};
+      for (const key of ['name','description','pinned','archived']) if (Object.prototype.hasOwnProperty.call(changes,key)) patch[key] = changes[key];
+      if (!Object.keys(patch).length) return;
+      patch.updated_at = new Date().toISOString();
+      const { error } = await client.from('group_topics').update(patch).eq('id', topicId);
+      if (error) throw error;
+    },
+    async createRemoteGroupTopicMessage(conversationId, topicId, content, parentId = null) {
+      const body = String(content || '').trim();
+      if (!conversationId || !topicId || !body || body.length > 4000) throw new Error('Topic message must contain 1–4000 characters.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const { data, error } = await client.from('group_topic_messages').insert({
+        conversation_id: conversationId, topic_id: topicId, sender_id: user.id,
+        parent_id: parentId || null, content: body
+      }).select('id,topic_id,conversation_id,sender_id,parent_id,content,created_at,edited_at,pinned_at').single();
+      if (error) throw error;
+      return data;
+    },
+    async updateRemoteGroupTopicMessage(messageId, content) {
+      const body = String(content || '').trim();
+      if (!messageId || !body || body.length > 4000) throw new Error('Topic message must contain 1–4000 characters.');
+      const { error } = await client.from('group_topic_messages').update({ content: body, edited_at: new Date().toISOString() }).eq('id', messageId);
+      if (error) throw error;
+    },
+    async deleteRemoteGroupTopicMessage(messageId) {
+      if (!messageId) throw new Error('A topic message is required.');
+      const { error } = await client.from('group_topic_messages').delete().eq('id', messageId);
+      if (error) throw error;
+    },
+    async setRemoteGroupTopicMessagePinned(messageId, pinned) {
+      if (!messageId) throw new Error('A topic message is required.');
+      const { error } = await client.from('group_topic_messages').update({ pinned_at: pinned ? new Date().toISOString() : null }).eq('id', messageId);
+      if (error) throw error;
+    },
+    async toggleRemoteGroupTopicReaction(messageId, emoji) {
+      if (!messageId || !['👍','❤️','😂','😮'].includes(emoji)) throw new Error('Invalid topic reaction.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Your session has expired. Please sign in again.');
+      const { data: existing, error: readError } = await client.from('group_topic_reactions')
+        .select('message_id').eq('message_id', messageId).eq('user_id', userId).eq('emoji', emoji).maybeSingle();
+      if (readError) throw readError;
+      const result = existing
+        ? await client.from('group_topic_reactions').delete().eq('message_id', messageId).eq('user_id', userId).eq('emoji', emoji)
+        : await client.from('group_topic_reactions').insert({ message_id: messageId, user_id: userId, emoji });
+      if (result.error) throw result.error;
+      return !existing;
     },
     async updateGroupModerationSettings(conversationId, settings) {
       if (!conversationId || !settings || typeof settings !== 'object') throw new Error('Invalid group moderation settings.');
