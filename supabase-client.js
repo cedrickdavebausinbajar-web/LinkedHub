@@ -88,7 +88,7 @@
       feedRealtimeChannel.on('postgres_changes', {
         event: '*', schema: 'public', table
       }, payload => announce({
-        status: 'channel-change',
+        status: 'channels-change',
         table: payload.table,
         channelId: payload.new?.channel_id || payload.old?.channel_id || payload.new?.id || payload.old?.id || null,
         event: payload.eventType
