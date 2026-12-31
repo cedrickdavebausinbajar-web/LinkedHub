@@ -1047,3 +1047,18 @@ test('group forum topics, messages, pins, reactions and realtime sync are persis
 });
 
 test('authentication is full-screen on mobile and input text prevents browser auto-zoom',()=>{const html=read('index.html');const client=read('supabase-client.js');assert.ok(html.includes('interactive-widget=resizes-content'));assert.ok(client.includes('#linkedhub-auth-root{position:fixed;inset:0'));assert.ok(client.includes('@media(max-width:520px){#linkedhub-auth-root{display:block;min-height:100dvh'));assert.ok(client.includes('font-size:16px;color:#17243a;background:#fbfcfe'));const authMarkup=client.slice(client.indexOf('function mountAuth'),client.indexOf('api.requireAuth'));assert.doesNotMatch(authMarkup,/role="dialog"|aria-modal="true"/);});
+
+test('media uploads use resumable TUS transfers above 6 MiB and preserve retry paths', () => {
+  const client = read('supabase-client.js');
+  const html = read('index.html');
+  assert.match(html, /tus-js-client@4\\.3\\.1\\/dist\\/tus\\.min\\.js/);
+  assert.match(client, /RESUMABLE_THRESHOLD = 6 \\* 1024 \\* 1024/);
+  assert.match(client, /storage\\.supabase\\.co\\/storage\\/v1\\/upload\\/resumable/);
+  assert.match(client, /retryDelays: \\[0, 3000, 5000, 10000, 20000\\]/);
+  assert.match(client, /chunkSize: RESUMABLE_THRESHOLD/);
+  assert.match(client, /findPreviousUploads\\(\\)/);
+  assert.match(client, /resumeFromPreviousUpload/);
+  assert.match(client, /uploadStorageObject\\('feed-media'/);
+  assert.match(client, /uploadStorageObject\\('chat-attachments'/);
+  assert.match(client, /uploadStorageObject\\('profile-media'/);
+});
