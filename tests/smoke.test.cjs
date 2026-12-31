@@ -699,7 +699,7 @@ test('public profile lookup uses an explicit public field allowlist and supports
  assert.match(client,/async loadPublicProfile\(identifier\)/);
  assert.match(client,/select\('id,username,full_name,bio,avatar_url,banner_url/);
  assert.match(client,/query = uuid \? query\.eq\('id', value\) : query\.eq\('username', value\)/);
- assert.match(app,/loadPublicProfile\(id\)\.then\(remote=>/);
+ assert.match(app,/Promise\.all\(\[window\.LinkedHubSupabase\.loadPublicProfile\(id\),window\.LinkedHubSupabase\.loadFeedPosts\?\.\(\)\.catch\(\(\)=>null\)\]\)/);
  assert.match(app,/Profile not found/);
 });
 test('follow relationships use authenticated Supabase rows rather than local demo-only state for remote profiles',()=>{
