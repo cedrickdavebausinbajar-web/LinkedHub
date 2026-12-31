@@ -779,7 +779,7 @@ test('direct conversations are created atomically and the inbox synchronizes rem
 test('group conversation metadata changes trigger cross-account inbox synchronization', () => {
   const client = read('supabase-client.js');
   const app = read('app.js');
-  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages'\]\)/);
+  assert.match(client, /for \(const table of \['conversations', 'conversation_members', 'messages', 'conversation_group_settings'\]\)/);
   assert.match(client, /conversationId: payload\.new\?\.id \|\| payload\.old\?\.id \|\| payload\.new\?\.conversation_id \|\| payload\.old\?\.conversation_id \|\| null/);
   assert.match(client, /status: 'conversation-list-change'/);
   assert.match(app, /detail\.status==='conversation-list-change'/);
