@@ -798,6 +798,23 @@ test('remote DM replies, edits, deletes, reactions and pins use Supabase persist
 
 test('groups are created and synchronized remotely with ownership, roles, membership and leave operations',()=>{const client=read('supabase-client.js'),app=read('app.js');for(const method of ['createRemoteGroup','listRemoteGroups','addConversationMember','removeConversationMember','setConversationMemberRole','leaveRemoteGroup','transferGroupOwnership'])assert.match(client,new RegExp(method));assert.match(client,/rpc\('create_group_conversation'/);assert.match(app,/listRemoteGroups\(\)/);assert.match(app,/createRemoteGroup\(name,members\)/);assert.match(app,/setConversationMemberRole/);assert.match(app,/removeConversationMember/);assert.match(app,/leaveRemoteGroup/);assert.match(app,/await transferGroupOwnership\(group,target\)/);});
 
+test('group permission controls load and persist in Supabase with database-enforced messaging and membership rules',()=>{
+ const client=read('supabase-client.js'),app=read('app.js');
+ const settings=read('supabase/migrations/20261231040000_persist_group_permissions_server_side.sql');
+ const enforcement=read('supabase/migrations/20261231040100_enforce_group_permission_flags.sql');
+ assert.match(client,/async updateGroupSettings\(conversationId, permissions, adminPermissions\)/);
+ assert.match(client,/from\('conversation_group_settings'\)/);
+ assert.match(client,/admin_permissions/);
+ assert.match(app,/updateGroupSettings\(group\.remoteConversationId,group\.permissions/);
+ assert.match(app,/permissions:remote\.permissions/);
+ assert.match(settings,/enable row level security/i);
+ assert.match(settings,/Group owners can update group settings/);
+ assert.match(enforcement,/private\.is_conversation_admin/);
+ assert.match(enforcement,/messages\.attachment_path is null or coalesce\(gs\.send_media, true\)/i);
+ assert.match(enforcement,/coalesce\(gs\.add_members, true\)/i);
+});
+
+
 test('Android APK packages the Supabase client required by the local app shell', () => {
   const html = read('index.html');
   const workflow = read('.github/workflows/android-debug.yml');
