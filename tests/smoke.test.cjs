@@ -965,6 +965,13 @@ test('Feed post editing is owner-scoped in the client and database migration',()
 });
 
 
+test('channel content and membership changes are subscribed to Supabase realtime',()=>{
+  const client=read('supabase-client.js');
+  assert.match(client,/\['channels', 'channel_members', 'channel_posts', 'channel_comments'\]/);
+  assert.match(client,/status: 'channel-change'/);
+  assert.match(client,/payload\.new\?\.channel_id \|\| payload\.old\?\.channel_id/);
+});
+
 test('group member Follow uses the authenticated Supabase follow relationship instead of local-only state',()=>{const app=read('app.js'),client=read('supabase-client.js');assert.match(app,/groupMemberFollow[\s\S]*?await window\.LinkedHubSupabase\.followProfile\(userId\)/);assert.match(app,/await window\.LinkedHubSupabase\.unfollowProfile\(userId\)/);assert.match(app,/This member does not have a linked public profile yet/);assert.match(client,/async followProfile\(profileId\)/);assert.match(client,/async unfollowProfile\(profileId\)/)});
 
 test('group moderation settings and member bans persist in Supabase and are enforced by message RLS', () => {
