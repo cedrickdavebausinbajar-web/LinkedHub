@@ -724,7 +724,7 @@
       const user = sessionData.session?.user;
       if (!user) throw new Error('Your session has expired. Please sign in again.');
       const { data, error } = await client.from('profiles')
-        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at')
+        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_path,banner_path,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at')
         .eq('id', user.id).single();
       if (error) throw error;
       return data;
@@ -760,7 +760,7 @@
           updated_at: new Date().toISOString()
         })
         .eq('id', user.id)
-        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at')
+        .select('id,username,full_name,bio,avatar_url,banner_url,avatar_path,banner_path,avatar_position_x,avatar_position_y,avatar_zoom,banner_position_x,banner_position_y,banner_zoom,updated_at')
         .single();
       if (error) throw error;
       return data;
