@@ -877,3 +877,9 @@ test('remote chat media retries signed URLs and opens received attachments by me
   assert.match(app, /createDirectAttachmentUrl\(node\.dataset\.remoteAttachmentPath\)/);
   assert.match(app, /m\.mediaKey===id\|\|m\.id===id/);
 });
+
+test('direct conversation SECURITY DEFINER RPC pins pg_catalog before application schemas', () => {
+  const migration = read('supabase/migrations/20261231012000_harden_direct_conversation_rpc_search_path.sql');
+  assert.match(migration, /alter function public\.open_direct_conversation\(uuid\)/);
+  assert.match(migration, /set search_path = pg_catalog, public, pg_temp/i);
+});
