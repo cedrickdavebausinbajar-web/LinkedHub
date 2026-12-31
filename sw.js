@@ -1,4 +1,4 @@
-const CACHE='linkedhub-shell-v40';
+const CACHE='linkedhub-shell-v41';
 const CORE=['./','./index.html','./styles.css','./supabase-client.js','./app.js','./manifest.webmanifest','./icon.svg'];
 const SHELL_PATHS=CORE.map(path=>new URL(path,self.registration.scope).pathname);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
