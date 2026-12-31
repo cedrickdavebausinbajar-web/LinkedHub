@@ -93,6 +93,12 @@
     verifyEmailOtp(email, token) {
       return client.auth.verifyOtp({ email: String(email || '').trim().toLowerCase(), token: String(token || '').trim(), type: 'email' });
     },
+    signInWithPassword(email, password) {
+      return client.auth.signInWithPassword({ email: String(email || '').trim().toLowerCase(), password: String(password || '') });
+    },
+    resetAccountPassword(email) {
+      return client.auth.resetPasswordForEmail(String(email || '').trim().toLowerCase(), { redirectTo: location.origin + location.pathname + '#reset-password' });
+    },
     getSession: () => client.auth.getSession(),
     signOut: () => client.auth.signOut(),
     transferGroupOwnership(conversationId, newOwnerId) {
@@ -658,9 +664,11 @@
             <label for="lh-auth-username">Username</label><input id="lh-auth-username" autocomplete="username" maxlength="24" placeholder="3–24 letters, numbers or _">
           </div>
           <label for="lh-auth-email">Email address</label><input id="lh-auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+          <div id="lh-auth-password-wrap" hidden><label for="lh-auth-password">Password</label><input id="lh-auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Your account password"></div>
           <div id="lh-auth-code-wrap" hidden><label for="lh-auth-code">Email verification code</label><input id="lh-auth-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter the code from your email"></div>
           <button id="lh-auth-submit" type="submit">Continue with email</button>
           <button id="lh-auth-switch" class="lh-auth-switch" type="button">Already have an account? Sign in</button>
+          <button id="lh-auth-reset" class="lh-auth-switch" type="button" hidden>Forgot password? Email me a reset link</button>
           <div class="lh-auth-error" id="lh-auth-error" role="alert"></div>
           <div class="lh-auth-note" id="lh-auth-note">We’ll send a one-time code. Never share it with anyone.</div>
         </form>
@@ -673,13 +681,27 @@
     function renderMode() {
       $('#lh-auth-name-fields').hidden = mode !== 'signup' || step === 'code';
       $('#lh-auth-switch').hidden = step === 'code';
+      $('#lh-auth-reset').hidden = mode !== 'signin' || step !== 'email';
+      $('#lh-auth-password-wrap').hidden = mode !== 'signin' || step !== 'email';
       $('#lh-auth-switch').textContent = mode === 'signup' ? 'Already have an account? Sign in' : 'New to LinkedHub? Create an account';
-      $('#lh-auth-description').textContent = step === 'code' ? 'Enter the one-time code sent to your email address.' : mode === 'signup' ? 'Create your account using a one-time email code.' : 'Sign in using a one-time email code.';
+      $('#lh-auth-description').textContent = step === 'code' ? 'Enter the one-time code sent to your email address.' : mode === 'signup' ? 'Create your account using a one-time email code.' : 'Sign in with your existing account password. No email code is needed.';
       $('#lh-auth-code-wrap').hidden = step !== 'code';
-      $('#lh-auth-note').textContent = step === 'code' ? 'Check your inbox and spam folder. The code expires.' : 'We’ll send a one-time code. Never share it with anyone.';
+      $('#lh-auth-note').textContent = step === 'code' ? 'Check your inbox and spam folder. The code expires.' : mode === 'signup' ? 'New accounts are verified once during sign-up.' : 'Already-signed-in sessions are restored automatically. Use password reset if your account was created with an email code.';
+      $('#lh-auth-submit').textContent = mode === 'signin' && step === 'email' ? 'Sign in' : step === 'code' ? 'Verify code' : 'Continue with email';
       setBusy(false);
     }
-    $('#lh-auth-switch').addEventListener('click', () => { mode = mode === 'signup' ? 'signin' : 'signup'; setError(''); renderMode(); });
+    $('#lh-auth-switch').addEventListener('click', () => { mode = mode === 'signup' ? 'signin' : 'signup'; step = 'email'; setError(''); renderMode(); });
+    $('#lh-auth-reset').addEventListener('click', async () => {
+      const email = $('#lh-auth-email').value.trim().toLowerCase();
+      if (!email) return setError('Enter your account email first.');
+      setBusy(true); setError('');
+      try {
+        const { error } = await api.resetAccountPassword(email);
+        if (error) throw error;
+        setError('Password reset link sent. Open it on this device, set a password, then sign in.');
+      } catch (error) { setError(error.message || 'Could not send the password reset link.'); }
+      finally { setBusy(false); }
+    });
     $('#lh-auth-form').addEventListener('submit', async event => {
       event.preventDefault();
       if (busy) return;
@@ -698,6 +720,21 @@
           step = 'code'; renderMode(); $('#lh-auth-code').focus();
         } catch (error) {
           setError(error.message || 'Could not send the email code. Check Supabase email settings and try again.');
+          setBusy(false);
+        }
+      } else if (mode === 'signin' && step === 'email') {
+        const password = $('#lh-auth-password').value;
+        if (!password) return setError('Enter your account password.');
+        setBusy(true); setError('');
+        try {
+          const { data, error } = await api.signInWithPassword(email, password);
+          if (error) throw error;
+          if (!data.user) throw new Error('Sign-in did not return an account.');
+          await api.ensureProfile(data.user);
+          await api.startFeedRealtime();
+          root.remove(); style.remove(); callback(data.user);
+        } catch (error) {
+          setError(error.message || 'Could not sign in. Check your email and password.');
           setBusy(false);
         }
       } else {
