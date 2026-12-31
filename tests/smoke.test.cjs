@@ -833,3 +833,12 @@ test('authenticated accounts use isolated local app stores before loading profil
 test('real conversations never fall back to fake local message or attachment delivery',()=>{const app=read('app.js');assert.match(app,/This conversation is not connected to the server/);assert.match(app,/This conversation is not connected to secure media storage/);assert.match(app,/async function startVoiceRecording\(\)\{toast\('Voice messages are not enabled/);});
 
 test('demo reset controls and hard-coded sample identity are removed',()=>{const app=read('app.js');assert.doesNotMatch(app,/Reset demo data|Demo data restored|name:'Cedrick Bajar',username:'cedrick'/);});
+\ntest('signing out tears down user-scoped realtime subscriptions', () => {
+  const client = read('supabase-client.js');
+  assert.match(client, /if\(event==='SIGNED_OUT'\)/);
+  assert.match(client, /feedRealtimeChannel=null/);
+  assert.match(client, /directRealtimeChannel=null/);
+  assert.match(client, /removeChannel\(feedChannel\)/);
+  assert.match(client, /removeChannel\(directChannel\)/);
+});
+
