@@ -224,6 +224,23 @@
         throw error;
       }
     },
+    async updateFeedPost(postId, body) {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('Your session has expired. Please sign in again.');
+      const value = String(body || '').trim();
+      if (value.length > 2000) throw new Error('Posts can contain up to 2000 characters.');
+      const { data, error } = await client.from('feed_posts')
+        .update({ body: value })
+        .eq('id', postId)
+        .eq('author_id', user.id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('This post no longer exists or you do not own it.');
+      return data;
+    },
     async deleteFeedPost(postId) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if(sessionError) throw sessionError;
