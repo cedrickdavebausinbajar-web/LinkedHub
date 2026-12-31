@@ -1,4 +1,5 @@
 name: LinkedHub Android release bundle
+# Builds an AAB; signing is applied only when all four Android release secrets exist.
 
 on:
   workflow_dispatch:
