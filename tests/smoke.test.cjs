@@ -40,7 +40,7 @@ test('core interaction entry points exist', () => {
 });
 
 
-test('existing-account authentication defaults to password sign-in and routes sign-in before OTP signup',()=>{const client=read('supabase-client.js');assert.match(client,/let mode = 'signin', step = 'email', busy = false/);assert.match(client,/if \(mode === 'signup' && step === 'email'\)/);assert.match(client,/else if \(mode === 'signin' && step === 'email'\)/);assert.match(client,/api\.signInWithPassword\(email, password\)/);assert.match(client,/api\.requireAuth = async callback =>/);assert.match(client,/const \{ data, error \} = await api\.getSession\(\)/);assert.match(client,/if \(data\.session\?\.user\)/);assert.match(client,/await api\.ensureProfile\(data\.session\.user\)/);});
+test('authentication defaults to password login and uses the shared session gate for signup and recovery',()=>{const client=read('supabase-client.js');assert.match(client,/let mode = 'login', busy = false/);assert.match(client,/api\\.signInWithPassword\\(email,password\\)/);assert.match(client,/api\\.signUpWithPassword\\(email,password,\\{full_name,username\\}\\)/);assert.match(client,/verifyEmailOtp\\(email,token,type\\)/);assert.match(client,/api\\.requireAuth = async callback =>/);assert.match(client,/const \\{ data, error \\} = await api\\.getSession\\(\\)/);assert.match(client,/if \\(data\\.session\\?\\.user\\)/);});
 
 test('local state migration fills missing settings and profile defaults', () => {
   const app = read('app.js');
@@ -585,7 +585,7 @@ test('group member removal and moderation protect ownership and clean stale priv
   assert.match(app, /ensureGroupModeration\(group\)\.bannedUsers\.includes\(id\)/);
 });
 
-test('login screen supports password and email-code sign-in with mobile-safe layout',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-email-code"/);assert.match(client,/api\.sendEmailOtp\(email, \{\}, false\)/);assert.match(client,/#linkedhub-auth-root\{display:block;min-height:100dvh;height:100%;padding:0/);assert.match(client,/lh-auth-card\{width:100%;min-height:100dvh;max-height:none/);assert.match(client,/id="lh-auth-reset"/);});
+test('login screen keeps password login, create-account and forgot-password entry points',()=>{const client=read('supabase-client.js');assert.match(client,/id="lh-auth-forgot"/);assert.match(client,/id="lh-auth-switch"/);assert.match(client,/id="lh-auth-submit" type="submit">Log in/);assert.match(client,/id="lh-auth-code-wrap" hidden/);assert.match(client,/mode==='forgot'/);assert.match(client,/mode==='verify-recovery'/);});
 
 test('open group administration refreshes persisted invites and join requests on Supabase realtime changes',()=>{const app=read('app.js');const start=app.indexOf('function openGroupManagement()'),end=app.indexOf('function ensureGroupTopics',start),panel=app.slice(start,end);assert.match(panel,/groupAdminRealtimeHandler=event=>/);assert.match(panel,/detail\.status!=='conversation-list-change'/);assert.match(panel,/window\.addEventListener\('linkedhub:supabase',groupAdminRealtimeHandler\)/);assert.match(panel,/removeEventListener\('linkedhub:supabase',groupAdminRealtimeHandler\)/)});
 
@@ -1046,4 +1046,4 @@ test('group forum topics, messages, pins, reactions and realtime sync are persis
   assert.match(enforcement,/select count\(\*\)[\s\S]*< 8/);
 });
 
-test('authentication is a full-screen page on mobile and inputs do not trigger browser auto-zoom',()=>{const html=read('index.html');const client=read('supabase-client.js');assert.match(html,/interactive-widget=resizes-content/);assert.match(client,/#linkedhub-auth-root\{position:fixed;inset:0/);assert.match(client,/@media\(max-width:600px\)\{#linkedhub-auth-root\{display:block;min-height:100dvh/);assert.match(client,/\.lh-auth-card input\{font-size:16px\}/);const authMarkup=client.slice(client.indexOf("function mountAuth"),client.indexOf("function mountPasswordRecovery"));assert.doesNotMatch(authMarkup,/role="dialog"|aria-modal="true"/);});
+test('authentication is full-screen on mobile and input text prevents browser auto-zoom',()=>{const html=read('index.html');const client=read('supabase-client.js');assert.match(html,/interactive-widget=resizes-content/);assert.match(client,/#linkedhub-auth-root\\{position:fixed;inset:0/);assert.match(client,/@media\\(max-width:520px\\)\\{#linkedhub-auth-root\\{display:block;min-height:100dvh/);assert.match(client,/font-size:16px/);const authMarkup=client.slice(client.indexOf("function mountAuth"),client.indexOf("api.requireAuth"));assert.doesNotMatch(authMarkup,/role="dialog"|aria-modal="true"/);});
