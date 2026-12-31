@@ -18,6 +18,86 @@
     realtime: { params: { eventsPerSecond: 10 } }
   });
 
+  const RESUMABLE_THRESHOLD = 6 * 1024 * 1024;
+  const RESUMABLE_PATHS_KEY = 'linkedhub-resumable-object-paths-v1';
+  function resumablePath(bucket, ownerId, file, createPath) {
+    const key = [bucket, ownerId, file.name, file.size, file.lastModified, file.type].join('|');
+    let paths = {};
+    try { paths = JSON.parse(localStorage.getItem(RESUMABLE_PATHS_KEY) || '{}') || {}; } catch {}
+    if (paths[key]) return { path: paths[key], key };
+    const path = createPath();
+    paths[key] = path;
+    try { localStorage.setItem(RESUMABLE_PATHS_KEY, JSON.stringify(paths)); } catch {}
+    return { path, key };
+  }
+  function clearResumablePath(key) {
+    try {
+      const paths = JSON.parse(localStorage.getItem(RESUMABLE_PATHS_KEY) || '{}') || {};
+      delete paths[key];
+      localStorage.setItem(RESUMABLE_PATHS_KEY, JSON.stringify(paths));
+    } catch {}
+  }
+  async function uploadStorageObject(bucket, path, file, pathKey) {
+    if (file.size <= RESUMABLE_THRESHOLD) {
+      const { data, error } = await client.storage.from(bucket).upload(path, file, {
+        contentType: file.type, cacheControl: '3600', upsert: false
+      });
+      if (error) throw error;
+      if (pathKey) clearResumablePath(pathKey);
+      return data;
+    }
+    const tus = window.tus;
+    if (!tus || typeof tus.Upload !== 'function') {
+      throw new Error('Resumable upload support did not load. Reload the app and try again; your file was not uploaded.');
+    }
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    const session = sessionData.session;
+    if (!session?.access_token) throw new Error('Your session has expired. Please sign in again.');
+    const endpoint = SUPABASE_URL.replace('.supabase.co', '.storage.supabase.co') + '/storage/v1/upload/resumable';
+    const fingerprint = async () => ['linkedhub', bucket, path, file.name, file.size, file.lastModified].join(':');
+    return new Promise((resolve, reject) => {
+      const upload = new tus.Upload(file, {
+        endpoint,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        headers: {
+          authorization: 'Bearer ' + session.access_token,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          'x-upsert': 'false'
+        },
+        uploadDataDuringCreation: true,
+        removeFingerprintOnSuccess: true,
+        fingerprint,
+        metadata: {
+          bucketName: bucket,
+          objectName: path,
+          contentType: file.type,
+          cacheControl: '3600'
+        },
+        chunkSize: RESUMABLE_THRESHOLD,
+        onError(error) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        },
+        onProgress(bytesUploaded, bytesTotal) {
+          announce({
+            status: 'storage-upload-progress', bucket, fileName: file.name,
+            bytesUploaded, bytesTotal,
+            percent: bytesTotal ? Math.round(bytesUploaded / bytesTotal * 100) : 0
+          });
+        },
+        onSuccess() {
+          clearResumablePath(pathKey);
+          announce({ status: 'storage-upload-complete', bucket, fileName: file.name, path });
+          resolve({ path });
+        }
+      });
+      upload.findPreviousUploads().then(previous => {
+        if (previous.length) upload.resumeFromPreviousUpload(previous[0]);
+        upload.start();
+      }).catch(reject);
+    });
+  }
+
   async function ensureProfile(user, values = {}) {
     if (!user || !user.id) throw new Error('A signed-in user is required.');
     const { data: current, error: readError } = await client.from('profiles')
@@ -391,9 +471,10 @@
       if(file){
         mediaKind=allowed[file.type][0];mediaType=file.type;
         const ext=allowed[file.type][1],suffix=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2,12);
-        mediaPath=user.id+'/'+suffix+'.'+ext;
-        const {data:uploaded,error:uploadError}=await client.storage.from('feed-media').upload(mediaPath,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-        if(uploadError) throw uploadError;
+        const basePath=()=>user.id+'/'+suffix+'.'+ext;
+        const resumable=file.size>RESUMABLE_THRESHOLD?resumablePath('feed-media',user.id,file,basePath):null;
+        mediaPath=resumable?.path||basePath();
+        const uploaded=await uploadStorageObject('feed-media',mediaPath,file,resumable?.key);
         mediaPath=uploaded.path;
       }
       try {
@@ -1000,11 +1081,10 @@
       if (file.size > 100 * 1024 * 1024) throw new Error('Chat attachments must be 100 MB or smaller.');
       if (!conversationId) throw new Error('A conversation is required.');
       const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8) || 'bin';
-      const path = conversationId + '/' + user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-      const { data: uploaded, error: uploadError } = await client.storage.from('chat-attachments').upload(path, file, {
-        contentType: file.type, cacheControl: '3600', upsert: false
-      });
-      if (uploadError) throw uploadError;
+      const basePath = () => conversationId + '/' + user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+      const resumable = file.size > RESUMABLE_THRESHOLD ? resumablePath('chat-attachments', user.id + ':conversation:' + conversationId, file, basePath) : null;
+      const path = resumable?.path || basePath();
+      const uploaded = await uploadStorageObject('chat-attachments', path, file, resumable?.key);
       const label = file.type.startsWith('video/') ? 'Video' : 'Photo';
       const { data, error } = await client.from('messages').insert({
         conversation_id: conversationId, sender_id: user.id, content: label + ': ' + file.name,
@@ -1096,6 +1176,10 @@
       if (error) throw error;
       return data;
     },
+    getProfileMediaUrl(path) {
+      if (!path) return null;
+      return client.storage.from('profile-media').getPublicUrl(String(path)).data.publicUrl;
+    },
     async uploadProfileMedia(file, kind) {
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
       if (sessionError) throw sessionError;
@@ -1105,11 +1189,10 @@
       if (file.size > 25 * 1024 * 1024) throw new Error('Choose an image smaller than 25 MB.');
       if (!['avatar','banner'].includes(kind)) throw new Error('Invalid profile image type.');
       const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
-      const path = user.id + '/' + kind + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-      const { data, error } = await client.storage.from('profile-media').upload(path, file, {
-        contentType: file.type, cacheControl: '3600', upsert: false
-      });
-      if (error) throw error;
+      const basePath = () => user.id + '/' + kind + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+      const resumable = file.size > RESUMABLE_THRESHOLD ? resumablePath('profile-media', user.id + ':profile:' + kind, file, basePath) : null;
+      const path = resumable?.path || basePath();
+      const data = await uploadStorageObject('profile-media', path, file, resumable?.key);
       const publicResult = client.storage.from('profile-media').getPublicUrl(data.path);
       return { path: data.path, url: publicResult.data.publicUrl };
     },
